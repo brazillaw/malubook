@@ -21,8 +21,8 @@ const RAW_DB = [
   ['HEM','Hemácias / Eritrócitos','Hematologia','milhões/mm³',3.8,5.8,'hem[aá]cias(?:\\s+totais)?|eritr[oó]citos|\\brbc\\b','rotina','Contagem eritrocitária elevada com VCM baixo sugere traço talassêmico (Índice de Mentzer VCM/Hem < 13).'],
   ['VCM','Volume Corpuscular Médio (VCM)','Hematologia','fL',75,98,'\\bvcm\\b|volume\\s+corpuscular\\s+m[eé]dio','rotina','Microcitose (<75–80): ferropriva, talassemia. Macrocitose (>98–100): B12/folato, RN fisiológico, hipotireoidismo.'],
   ['HCM','Hemoglobina Corpuscular Média (HCM)','Hematologia','pg',25,33,'\\bhcm\\b|hemoglobina\\s+corpuscular\\s+m[eé]dia','rotina','Reduzida nas anemias hipocrômicas.'],
-  ['CHCM','Conc. Hb Corpuscular Média (CHCM)','Hematologia','g/dL',31,36,'\\bchcm\\b','rotina','CHCM > 36 g/dL sugere esferocitose hereditária ou crioaglutininas.'],
-  ['RDW','RDW (Índice de Anisocitose)','Hematologia','%',11.5,15.0,'\\brdw\\b(?:[\\s-]*cv)?','rotina','RDW elevado (>15%) favorece anemia ferropriva frente ao traço talassêmico (RDW normal).'],
+  ['CHCM','Conc. Hb Corpuscular Média (CHCM)','Hematologia','g/dL',31,36,'\\bchcm\\b|concentra[cç][aã]o\s+de\s+hemoglobina\s+corpuscular(?:\s+m[eé]dia)?','rotina','CHCM > 36 g/dL sugere esferocitose hereditária ou crioaglutininas.'],
+  ['RDW','RDW (Índice de Anisocitose)','Hematologia','%',11.5,15.0,'\\brdw\\b(?:[\\s-]*cv|[\\s-]*sd)?|coeficiente\s+de\s+varia[cç][aã]o\s+do\s+volume\s+eritrocit[aá]rio','rotina','RDW elevado (>15%) favorece anemia ferropriva frente ao traço talassêmico (RDW normal).'],
   ['RETIC','Reticulócitos (%)','Hematologia','%',0.5,2.2,'reticul[oó]citos(?:\\s+relativos)?|\\bretic\\b','rotina','Diferencia anemias hiperproliferativas (hemólise/sangramento) das hipoproliferativas (carencial/aplasia).'],
   ['RETIC_ABS','Reticulócitos Absolutos','Hematologia','/mm³',25000,100000,'reticul[oó]citos\\s+absolutos','rotina','>100.000/mm³ indica resposta medular regenerativa adequada.'],
   ['ERITROBL','Eritroblastos / Hemácias Nucleadas','Hematologia','/100 leuco',0,0,'eritroblastos|\\bnrbc\\b','rotina','Comuns em RN nos primeiros dias; fora do período neonatal sugerem hemólise intensa, hipóxia ou infiltração medular.'],
@@ -40,8 +40,8 @@ const RAW_DB = [
   ['EOS','Eosinófilos','Hematologia','%',0,5,'eosin[oó]filos|\\beos\\b','dif','Elevados em atopia/asma, parasitoses invasivas (helmintos), alergia medicamentosa/DRESS e Chlamydia no lactente.'],
   ['BASO','Basófilos','Hematologia','%',0,2,'bas[oó]filos|\\bbaso\\b','dif','Basofilia persistente investigar síndromes mieloproliferativas.'],
   ['I/T','Relação I/T (Imaturos/Totais)','Hematologia','',0,0.19,'rela[cç][aã]o\\s+i\\/t|\\bi\\/t\\b','dif','No RN, relação I/T ≥ 0,20 pontua para sepse neonatal (Escore de Rodwell).'],
-  ['PLAQ','Plaquetas','Hematologia','/mm³',150000,450000,'plaquetas|\\bplaq\\b|\\bplt\\b','rotina','<50.000 risco de sangramento; <20.000 risco espontâneo; >450.000 trombocitose reacional (ferropriva, Kawasaki, infecção).'],
-  ['VPM','Volume Plaquetário Médio (VPM)','Hematologia','fL',7.2,11.5,'\\bvpm\\b|volume\\s+plaquet[aá]rio','rotina','VPM alto sugere destruição periférica (PTI); VPM muito baixo pensar em Wiskott-Aldrich.'],
+  ['PLAQ','Plaquetas','Hematologia','/mm³',150000,450000,'(?:total\\s+de\\s+|contagem\\s+de\\s+)?plaquetas|\\bplaq\\b|\\bplt\\b','rotina','<50.000 risco de sangramento; <20.000 risco espontâneo; >450.000 trombocitose reacional (ferropriva, Kawasaki, infecção).'],
+  ['VPM','Volume Plaquetário Médio (VPM)','Hematologia','fL',7.2,11.5,'\\bvpm\\b|\\bmpv\\b|volume\\s+plaquet[aá]rio(?:\\s+m[eé]dio)?','rotina','VPM alto sugere destruição periférica (PTI); VPM muito baixo pensar em Wiskott-Aldrich.'],
   ['G6PD','G6PD (Glicose-6-Fosfato Desidrogenase)','Hematologia','U/g Hb',6.0,20.0,'\\bg6pd\\b|glicose[\\s-]*6[\\s-]*fosfato','rotina','Colher fora da crise hemolítica aguda (reticulócitos jovens podem mascarar deficiência!).'],
   ['HAPTO','Haptoglobina','Hematologia','mg/dL',30,200,'haptoglobina','rotina','Consumida (<25 mg/dL) na hemólise intravascular e extravascular significativa.'],
   ['HB_LIVRE','Hemoglobina Livre no Plasma','Hematologia','mg/dL',0,5,'hemoglobina\\s+livre','rotina','Elevada na hemólise intravascular.'],
@@ -51,7 +51,7 @@ const RAW_DB = [
   ['COOMBS_I','Teste de Coombs Indireto (PAI)','Hematologia','',null,null,'coombs\\s+indireto|pesquisa\\s+de\\s+anticorpos\\s+irregulares|\\bpai\\b','soro','Rastreio de aloimunização materna em gestantes Rh negativo.'],
 
   // 2. METABOLISMO DO FERRO (6)
-  ['FERRO','Ferro Sérico','Metabolismo do Ferro','mcg/dL',50,170,'ferro\\s+s[eé]rico','rotina','Varia com dieta e ritmo circadiano; interpretar sempre junto à ferritina e IST.'],
+  ['FERRO','Ferro Sérico','Metabolismo do Ferro','mcg/dL',50,170,'ferro\\s+s[eé]rico|\\bferro\\b(?:\\s*,\\s*soro)?(?!\\s*(?:elementar|quelato|polimalt|sulfato|oral|gotas|capacidade|liga[cç][aã]o|medular))','rotina','Varia com dieta e ritmo circadiano; interpretar sempre junto à ferritina e IST.'],
   ['FERRITINA','Ferritina Sérica','Metabolismo do Ferro','ng/mL',20,200,'ferritina','rotina','<12–15 ng/mL em <5a ou <15–30 em maiores confirma ferropenia. Proteína de fase aguda (checar PCR!).'],
   ['TRANSF','Transferrina','Metabolismo do Ferro','mg/dL',200,360,'\\btransferrina\\b(?!.*satura|.*receptor)','rotina','Eleva-se na deficiência de ferro e reduz na inflamação crônica/desnutrição.'],
   ['CTLF','Capacidade Total Ligação Ferro (CTLF/TIBC)','Metabolismo do Ferro','mcg/dL',250,450,'\\bctlf\\b|\\btibc\\b|capacidade\\s+total\\s+de\\s+liga[cç][aã]o\\s+do\\s+ferro','rotina','Aumentada (>400) na anemia ferropriva.'],
@@ -120,7 +120,7 @@ const RAW_DB = [
   ['TOTG_120','TOTG 75g — 120 min (2h)','Glicemia & Lipídios','mg/dL',70,139,'totg[^\\n]{0,20}(?:120\\s*min|2\\s*h)','rotina','Gestante (DMG): ≥ 153 mg/dL | Adulto não gestante: 140–199 intolerância; ≥ 200 DM.'],
   ['HBA1C','Hemoglobina Glicada (HbA1c)','Glicemia & Lipídios','%',4.0,5.6,'hemoglobina\\s+glicada|\\bhba1c\\b|\\ba1c\\b','rotina','Normal <5,7%; Pré-DM 5,7–6,4%; DM ≥6,5%. Meta DM1 pediátrico e DM2 geral <7,0%.'],
   ['FRUTOSAM','Frutosamina','Glicemia & Lipídios','mcmol/L',200,285,'frutosamina','rotina','Reflete glicemia das últimas 2–3 semanas; útil em hemoglobinopatias onde HbA1c é imprecisa.'],
-  ['INSULINA','Insulina Basal','Glicemia & Lipídios','mcUI/mL',2.0,20.0,'insulina\\s+(?:basal|jejum|s[eé]rica)','rotina','Não é critério diagnóstico isolado de resistência insulínica na infância/puberdade.'],
+  ['INSULINA','Insulina Basal','Glicemia & Lipídios','mcUI/mL',2.0,20.0,'insulina(?:\\s+basal|\\s+jejum|\\s+s[eé]rica|,\\s*soro)?(?!\\s*(?:anti|anticorpo|regular|nph|glargina|lispro|asparte|degludeca))','rotina','Não é critério diagnóstico isolado de resistência insulínica na infância/puberdade.'],
   ['HOMA_IR','Índice HOMA-IR','Glicemia & Lipídios','',0,2.7,'homa[\\s-]*ir','rotina','Calculado = (Glicemia mmol/L × Insulina) / 22,5.'],
   ['PEP_C','Peptídeo C','Glicemia & Lipídios','ng/mL',0.9,4.0,'pept[ií]deo\\s+c','rotina','Baixo/indetectável no DM1; normal/alto no DM2 e hiperinsulinismo endógeno.'],
   ['BETA_OHB','Beta-Hidroxibutirato (Cetonemia)','Glicemia & Lipídios','mmol/L',0,0.5,'beta[\\s-]*hidroxibutirato|cetonemia','rotina','≥3,0 mmol/L compatível com Cetoacidose Diabética (CAD); <0,6 indica resolução da cetose.'],
@@ -167,10 +167,10 @@ const RAW_DB = [
   ['AG_GASO','Ânion Gap','Gasometria','mEq/L',8,12,'[aâ]nion\\s+gap','gaso','AG > 12 mEq/L: MUDPILES / GOLDMARK (cetoacidose, lactato, uremia, salicilato, metanol/etilenoglicol).'],
 
   // 9. ENDOCRINOLOGIA — TIREOIDE & PARATIREOIDE (9)
-  ['TSH','TSH Ultra-sensível','Endocrinologia','mUI/L',0.45,4.5,'\\btsh\\b|tireoestimulante','rotina','No RN há pico fisiológico nas primeiras 48h (Teste do Pezinho ideal 3º–5º dia).'],
-  ['T4L','T4 Livre','Endocrinologia','ng/dL',0.8,1.8,'t4\\s+livre|\\bt4l\\b|tiroxina\\s+livre','rotina','Interpretar sempre com curvas específicas para idade pediátrica/trimestre gestacional.'],
+  ['TSH','TSH Ultra-sensível','Endocrinologia','mUI/L',0.45,4.5,'\\btsh\\b|(?:horm[oô]nio\\s+)?tire?oestimulante','rotina','No RN há pico fisiológico nas primeiras 48h (Teste do Pezinho ideal 3º–5º dia).'],
+  ['T4L','T4 Livre','Endocrinologia','ng/dL',0.8,1.8,'t4\\s+livre|\\bt4l\\b|\\bft4\\b|tiroxina\\s*(?:\\(t4\\)\\s*)?livre','rotina','Interpretar sempre com curvas específicas para idade pediátrica/trimestre gestacional.'],
   ['T4T','T4 Total','Endocrinologia','mcg/dL',4.5,12.0,'t4\\s+total|tiroxina\\s+total','rotina','Sofre influência da TBG (sobe na gestação e uso de anticoncepcional oral).'],
-  ['T3L','T3 Livre','Endocrinologia','pg/mL',2.3,4.2,'t3\\s+livre|\\bt3l\\b','rotina','Útil na suspeita de T3-toxicose.'],
+  ['T3L','T3 Livre','Endocrinologia','pg/mL',2.3,4.2,'t3\\s+livre|\\bt3l\\b|\\bft3\\b|triiodotironina\\s*(?:\\(t3\\)\\s*)?livre','rotina','Útil na suspeita de T3-toxicose.'],
   ['T3T','T3 Total','Endocrinologia','ng/dL',80,200,'t3\\s+total|triiodotironina','rotina','Reduz na síndrome do eutireoideo doente.'],
   ['TIREOGLOB','Tireoglobulina Sérica','Endocrinologia','ng/mL',1,55,'\\btireoglobulina\\b(?!.*anti)','rotina','Seguimento pós-tireoidectomia por carcinoma diferenciado de tireoide.'],
   ['CALCITONINA','Calcitonina Sérica','Endocrinologia','pg/mL',0,10,'calcitonina','rotina','Marcador de carcinoma medular de tireoide (NEM 2).'],
@@ -178,7 +178,7 @@ const RAW_DB = [
   ['CTX','CTX (Telopeptídeo C-Terminal)','Endocrinologia','pg/mL',100,600,'\\bctx\\b|telopept[ií]deo','rotina','Marcador de reabsorção óssea.'],
 
   // 10. ENDOCRINOLOGIA — HIPÓFISE, GONADAL, ADRENAL & CRESCIMENTO (24)
-  ['FSH','FSH (Folículo-Estimulante)','Endocrinologia','mUI/mL',null,null,'\\bfsh\\b|fol[ií]culo[\\s-]*estimulante','rotina','Interpretar conforme estágio de Tanner e fase do ciclo menstrual.'],
+  ['FSH','FSH (Folículo-Estimulante)','Endocrinologia','mUI/mL',null,null,'\\bfsh\\b|(?:horm[oô]nio\\s+)?fol[ií]culo[\\s-]*estimulante','rotina','Interpretar conforme estágio de Tanner e fase do ciclo menstrual.'],
   ['LH','LH (Luteinizante)','Endocrinologia','mUI/mL',null,null,'\\blh\\b|horm[oô]nio\\s+luteinizante','rotina','LH basal > 0,3 UI/L (ICMA/ECLIA) em meninas <8a ou meninos <9a sugere Puberdade Precoce Central.'],
   ['E2','Estradiol (E2)','Endocrinologia','pg/mL',null,null,'estradiol|\\be2\\b','rotina','Varia com estágio puberal e fase folicular/ovulatória/lútea.'],
   ['ESTRONA','Estrona (E1)','Endocrinologia','pg/mL',null,null,'estrona','rotina','Estrogênio predominante na conversão periférica/pós-menopausa.'],
@@ -189,10 +189,10 @@ const RAW_DB = [
   ['TESTO_L','Testosterona Livre','Endocrinologia','ng/dL',null,null,'testosterona\\s+livre','rotina','Útil na investigação de SOP/hirsutismo e hipogonadismo com alteração de SHBG.'],
   ['DHT','Di-hidrotestosterona (DHT)','Endocrinologia','ng/dL',null,null,'di[\\s-]*hidrotestosterona|\\bdht\\b','rotina','Avaliação de DDS 46,XY (deficiência de 5-alfa-redutase).'],
   ['SHBG','SHBG (Globulina Ligadora)','Endocrinologia','nmol/L',18,110,'\\bshbg\\b','rotina','Reduz na obesidade/resistência insulínica e hipotireoidismo; sobe com estrogênios e hipertireoidismo.'],
-  ['SDHEA','DHEA-S (SDHEA)','Endocrinologia','mcg/dL',null,null,'\\bsdhea\\b|dhea[\\s-]*s|sulfato\\s+de\\s+deidroepiandrosterona','rotina','Principal marcador de adrenarca; elevações muito acentuadas (>700 mcg/dL) investigar tumor adrenal.'],
+  ['SDHEA','DHEA-S (SDHEA)','Endocrinologia','mcg/dL',null,null,'\\bsdhea\\b|dhea[\\s-]*s|sulfato\\s+de\\s+deh?idroepiandrosterona','rotina','Principal marcador de adrenarca; elevações muito acentuadas (>700 mcg/dL) investigar tumor adrenal.'],
   ['DHEA','DHEA','Endocrinologia','ng/mL',null,null,'\\bdhea\\b(?![\\s-]*s)','rotina','Androgênio adrenal precursor.'],
   ['ANDROST','Androstenediona','Endocrinologia','ng/dL',null,null,'androstenediona','rotina','Precursor androgênico adrenal e ovariano/testicular.'],
-  ['17OHP','17-Hidroxiprogesterona (17-OHP)','Endocrinologia','ng/dL',null,200,'17[\\s-]*(?:oh|hidroxi)[\\s-]*progesterona|17[\\s-]*ohp','rotina','Rastreio e controle de Hiperplasia Adrenal Congênita (deficiência de 21-hidroxilase).'],
+  ['17OHP','17-Hidroxiprogesterona (17-OHP)','Endocrinologia','ng/dL',null,200,'17[\\s-]*(?:alfa[\\s-]*)?(?:oh|hidroxi)[\\s-]*progesterona|17[\\s-]*(?:alfa[\\s-]*)?ohp','rotina','Rastreio e controle de Hiperplasia Adrenal Congênita (deficiência de 21-hidroxilase).'],
   ['CORTISOL','Cortisol Matinal (8h)','Endocrinologia','mcg/dL',5,23,'cortisol(?:\\s+basal|\\s+matinal|\\s+8h|\\s+s[eé]rico)?(?!\\s*livre|\\s*salivar)','rotina','<3–5 mcg/dL às 8h sugere insuficiência adrenal; >18 mcg/dL afasta na maioria dos casos.'],
   ['CORT_SALIV','Cortisol Salivar à Meia-Noite (23h)','Endocrinologia','ng/dL',0,100,'cortisol\\s+salivar','rotina','Rastreio de Síndrome de Cushing.'],
   ['CORT_LIV_U','Cortisol Livre Urinário 24h','Endocrinologia','mcg/24h',10,90,'cortisol\\s+livre\\s+urin','urina_fezes','Rastreio de hipercortisolismo endógeno.'],
@@ -255,10 +255,10 @@ const RAW_DB = [
   ['TTG_IGG','Anti-Transglutaminase Tecidual IgG','Autoimunidade & Alergia','U/mL',0,10,'transglutaminase[^\\n]{0,18}igg|\\bttg[\\s-]*igg\\b','rotina','Usar quando há deficiência seletiva de IgA (<7 mg/dL).'],
   ['ANTI_EMA','Anti-Endomísio IgA (EMA)','Autoimunidade & Alergia','',null,null,'anti[\\s-]*endom[ií]sio','soro','Altíssima especificidade (~99%) para confirmação sorológica de Doença Celíaca.'],
   ['ANTI_DGP','Anti-Gliadina Deaminada (IgG / IgA)','Autoimunidade & Alergia','U/mL',0,15,'gliadina\\s+deaminada|\\bdgp\\b','rotina','Útil em crianças <2 anos e na deficiência de IgA.'],
-  ['IGA','Imunoglobulina A (IgA Total)','Autoimunidade & Alergia','mg/dL',70,400,'imunoglobulina\\s+a|\\biga\\s+(?:total|s[eé]rica)\\b','rotina','Obrigatório junto ao tTG-IgA para afastar falso-negativo por deficiência seletiva de IgA.'],
-  ['IGG','Imunoglobulina G (IgG Total)','Autoimunidade & Alergia','mg/dL',600,1600,'imunoglobulina\\s+g|\\bigg\\s+(?:total|s[eé]rica)\\b','rotina','Avaliar conforme faixa etária (hipogamaglobulinemia fisiológica do lactente ocorre entre 3–6m).'],
-  ['IGM','Imunoglobulina M (IgM Total)','Autoimunidade & Alergia','mg/dL',40,230,'imunoglobulina\\s+m|\\bigm\\s+(?:total|s[eé]rica)\\b','rotina','Primeira classe produzida na resposta primária.'],
-  ['IGE','Imunoglobulina E (IgE Total)','Autoimunidade & Alergia','UI/mL',0,100,'imunoglobulina\\s+e|\\bige\\s+(?:total|s[eé]rica)\\b','rotina','Elevada em atopias, parasitoses e síndrome de hiper-IgE.'],
+  ['IGA','Imunoglobulina A (IgA Total)','Autoimunidade & Alergia','mg/dL',70,400,'imunoglobulina\\s+a(?:\\s*\\(iga\\))?|\\biga\\b(?:\\s+total|\\s+s[eé]rica|,\\s*soro)','rotina','Obrigatório junto ao tTG-IgA para afastar falso-negativo por deficiência seletiva de IgA.'],
+  ['IGG','Imunoglobulina G (IgG Total)','Autoimunidade & Alergia','mg/dL',600,1600,'imunoglobulina\\s+g(?:\\s*\\(igg\\))?|\\bigg\\b(?:\\s+total|\\s+s[eé]rica|,\\s*soro)','rotina','Avaliar conforme faixa etária (hipogamaglobulinemia fisiológica do lactente ocorre entre 3–6m).'],
+  ['IGM','Imunoglobulina M (IgM Total)','Autoimunidade & Alergia','mg/dL',40,230,'imunoglobulina\\s+m(?:\\s*\\(igm\\))?|\\bigm\\b(?:\\s+total|\\s+s[eé]rica|,\\s*soro)','rotina','Primeira classe produzida na resposta primária.'],
+  ['IGE','Imunoglobulina E (IgE Total)','Autoimunidade & Alergia','UI/mL',0,100,'imunoglobulina\\s+e(?:\\s*\\(ige\\))?|\\bige\\b(?:\\s+total|\\s+s[eé]rica|,\\s*soro)','rotina','Elevada em atopias, parasitoses e síndrome de hiper-IgE.'],
   ['IGE_ESP','IgE Específica (ImmunoCAP — Leite/Ovo/Ácaro/etc.)','Autoimunidade & Alergia','kU/L',0,0.35,'ige\\s+espec[ií]fica|immunocap|\\brast\\b','rotina','Indica sensibilização IgE-mediada (≥0,35 kU/L) — correlacionar sempre com história clínica (não diagnostica APLV não-IgE!).'],
   ['TRIPTASE','Triptase Sérica','Autoimunidade & Alergia','ng/mL',0,11.4,'triptase','rotina','Eleva-se entre 15 min e 3h após anafilaxia (mas diagnóstico de anafilaxia na emergência é 100% clínico!).'],
   ['FAN','FAN (Fator Antinúcleo — HEp-2)','Autoimunidade & Alergia','',null,null,'\\bfan\\b|fator\\s+antin[uú]cleo|anticorpos\\s+antinucleares','soro','Analisar título (≥1:80) e padrão (nuclear homogêneo/pontilhado fino denso DFS70 comum em saudáveis).'],
@@ -271,8 +271,8 @@ const RAW_DB = [
   ['ANTI_RNP','Anti-RNP','Autoimunidade & Alergia','',null,null,'anti[\\s-]*rnp','soro','Associado a Doença Mista do Tecido Conjuntivo.'],
   ['CARDIOLIP','Anticardiolipina (IgG / IgM) & Anti-Beta2GP1','Autoimunidade & Alergia','',null,null,'anticardiolipina|beta[\\s-]*2[\\s-]*glicoprote[ií]na','soro','Pesquisa de Síndrome Antifosfolípide (SAF) — confirmar persistência após 12 semanas.'],
   ['ANCA','ANCA (c-ANCA / PR3 e p-ANCA / MPO)','Autoimunidade & Alergia','',null,null,'\\b[cp]?[\\s-]*anca\\b|antiproteinase\\s+3|antimieloperoxidase','soro','Vasculites associadas ao ANCA e DII.'],
-  ['C3','Complemento C3','Autoimunidade & Alergia','mg/dL',90,180,'complemento\\s+c3|\\bc3\\s+s[eé]rico\\b','rotina','Consumido na GNPE (normaliza em 6–8 semanas!) e no LES em atividade (junto com C4).'],
-  ['C4','Complemento C4','Autoimunidade & Alergia','mg/dL',10,40,'complemento\\s+c4|\\bc4\\s+s[eé]rico\\b','rotina','Tipicamente normal na GNPE clássica e reduzido no LES, crioglobulinemia e angioedema hereditário.'],
+  ['C3','Complemento C3','Autoimunidade & Alergia','mg/dL',90,180,'complemento\\s+c3|fra[cç][aã]o\\s+c3|\\bc3\\b(?:\\s*,\\s*soro|\\s+s[eé]rico)','rotina','Consumido na GNPE (normaliza em 6–8 semanas!) e no LES em atividade (junto com C4).'],
+  ['C4','Complemento C4','Autoimunidade & Alergia','mg/dL',10,40,'complemento\\s+c4|fra[cç][aã]o\\s+c4|\\bc4\\b(?:\\s*,\\s*soro|\\s+s[eé]rico)','rotina','Tipicamente normal na GNPE clássica e reduzido no LES, crioglobulinemia e angioedema hereditário.'],
   ['CH50','Complemento Total (CH50)','Autoimunidade & Alergia','U/mL',30,75,'\\bch50\\b','rotina','Triagem funcional da via clássica do complemento.'],
   ['C1_INH','Inibidor de C1-Esterase (Quantitativo/Funcional)','Autoimunidade & Alergia','mg/dL',21,39,'c1[\\s-]*esterase','rotina','Diagnóstico de Angioedema Hereditário (angioedema recorrente sem urticária, refratário a anti-histamínico/adrenalina).'],
   ['ASLO','ASLO (Antiestreptolisina O)','Autoimunidade & Alergia','UI/mL',0,200,'\\baslo\\b|antiestreptolisina','rotina','Indica contato prévio com Streptococcus pyogenes (NÃO indica amigdalite aguda isolada; útil em Febre Reumática e GNPE).'],
@@ -509,23 +509,33 @@ const EXTRA_ITEMS = [
 
 const ALL_RAW = RAW_DB.concat(EXTRA_ITEMS);
 
-const CATALOG = ALL_RAW.map(r => ({
-  sigla: r[0],
-  nome: r[1],
-  grupo: r[2],
-  unit: r[3],
-  min: r[4],
-  max: r[5],
-  reStr: r[6],
-  cat: r[7],
-  dica: r[8] || '',
-  valRe: new RegExp('(?:' + r[6] + ')[\\s:=-]*(?:resultado[\\s:=-]*)?([<>]?\\s*-?\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|[<>]?\\s*-?\\d+(?:[.,]\\d+)?)', 'i'),
-  qualRe: new RegExp('(?:' + r[6] + ')[\\s:=-]+([^\\n]{2,115})', 'i')
-}));
+// Unidades laboratoriais reconhecidas nos laudos brasileiros (Fleury/a+/Alta, Dasa/Delboni/Lavoisier, Dr. Consulta, Afya, SUS)
+const UNIT_PAT = '(?:%|microg\\/L|microg\\/dL|mcg\\/dL|mcg\\/L|mcg\\/g|mcg\\/24h|[µμ]g\\/L|[µμ]g\\/dL|ng\\/dL|ng\\/mL|ng\\/L|pg\\/mL|pg|mUI\\/L|mUI\\/mL|mcUI\\/mL|[µμ]UI\\/mL|uUI\\/mL|UI\\/L|UI\\/mL|U\\/L|U\\/mL|U\\/g\\s*Hb|kU\\/L|mg\\/dL|mg\\/L|mg\\/g|mg\\/24h|mg\\/mg|g\\/dL|g\\/L|g\\/24h|mmol\\/L|mcmol\\/L|[µμ]mol\\/L|nmol\\/L|nmol\\/min\\/mL|nmol\\/h\\/mL|pmol\\/L|mEq\\/L|mOsm\\/kg|fL|mm\\/h|mmHg|milh[oõ]es\\/mm[³3]|mil\\/mm[³3]|\\/mm[³3]|c[eé]l\\/mm[³3]|c[oó]pias\\/mL|c[oó]pias\\/mcL|ppm|seg|s)';
+
+const CATALOG = ALL_RAW.map(r => {
+  const reStr = r[6];
+  // Permite opcionalmente ", soro / sangue total / plasma", pontilhados "......:", "Material: ...", "Método: ..." e cabeçalho "RESULTADO"
+  const skipMeta = '(?:\\s*,\\s*(?:soro|sangue(?:\\s+total)?|plasma|urina|fezes|l[ií]quor|saliva))?(?:[\\s.:=-]+|\\n\\s*(?:material|m[eé]todo|metodologia|amostra)[^\\n]*\\n|\\n\\s*resultado(?:\\s+valores\\s+de\\s+refer[eê]ncia)?\\s*\\n)*';
+  return {
+    sigla: r[0],
+    nome: r[1],
+    grupo: r[2],
+    unit: r[3],
+    min: r[4],
+    max: r[5],
+    reStr,
+    cat: r[7],
+    dica: r[8] || '',
+    headerRe: new RegExp('^(?:' + reStr + ')(?:\\b|\\s*[,:(]|\\s*$)', 'i'),
+    anyRe: new RegExp('(?:' + reStr + ')', 'i'),
+    valRe: new RegExp('(?:' + reStr + ')' + skipMeta + '(?:resultado[\\s:=-]*)?([<>]?\\s*-?\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|[<>]?\\s*-?\\d+(?:[.,]\\d+)?)', 'i'),
+    qualRe: new RegExp('(?:' + reStr + ')[\\s:=-]+([^\\n]{2,115})', 'i')
+  };
+});
 
 const GROUPS = Array.from(new Set(CATALOG.map(c => c.grupo)));
 
-const NOISE_RE = /^(?:paciente|nome|idade|sexo|data|coleta|cadastro|emiss[aã]o|libera[cç][aã]o|m[eé]dico|solicitante|conv[eê]nio|unidade|material|m[eé]todo|metodologia|valor(?:es)?\s+de\s+refer[eê]ncia|refer[eê]ncia|assinado|crm|cpf|rg|prontu[aá]rio|registro|leito|enfermaria|p[aá]gina|nota|observa[cç][aã]o|laudo|resultado|amostra|atendimento|nascimento|dn|hora|impresso|protocolo|c[oó]digo|laborat[oó]rio|respons[aá]vel|endereço|telefone|cep)\b/i;
+const NOISE_RE = /^(?:paciente|cliente|nome|idade|sexo|data|coleta|cadastro|emiss[aã]o|libera[cç][aã]o|recebido|m[eé]dico|solicitante|conv[eê]nio|unidade|material|m[eé]todo|metodologia|valor(?:es)?\s+de\s+refer[eê]ncia|refer[eê]ncia|padr[aã]o\s+de\s+refer[eê]ncia|assinado|assinatura|crm|cnes|cpf|rg|prontu[aá]rio|registro|ficha|leito|enfermaria|p[aá]gina|nota|notas|observa[cç][aã]o|laudo|resultado|resultados\s+anteriores|[uú]ltimos\s+resultados|amostra|atendimento|nascimento|dn|hora|impresso|protocolo|c[oó]digo|laborat[oó]rio|respons[aá]vel|endere[cç]o|avenida|rua|al[oô]\s+a\+|telefone|cep|mulheres|homens|adultos|crian[cç]as|rec[eé]m-nascidos|indiv[ií]duos|desej[aá]vel|fase\s+folicular|fase\s+l[uú]tea|pico\s+ovulat|menopausa|primeiro\s+trimestre|segundo\s+trimestre|terceiro\s+trimestre|[123]o\.\s*trimestre|acima\s+de|maior\s+que|menor\s+que|com\s+ou\s+sem\s+jejum|com\s+jejum|sem\s+jejum|caracteres\s+morfol|s[eé]rie\s+branca|s[eé]rie\s+vermelha|eritrograma|leucograma|exame\s+liberado|a\s+interpreta[cç][aã]o)\b/i;
 
 function toNum(v){
   if (v == null || v === '') return NaN;
@@ -534,15 +544,40 @@ function toNum(v){
   return m ? parseFloat(m[0]) : NaN;
 }
 
-function parseUniversalRef(nome, valor, unit, refStr){
-  let min = null, max = null;
-  if (refStr) {
-    const mRange = refStr.match(/(\d+(?:[.,]\d+)?)\s*(?:a|-|até)\s*(\d+(?:[.,]\d+)?)/i);
-    const mLt = refStr.match(/<\s*=?\s*(\d+(?:[.,]\d+)?)/);
-    const mGt = refStr.match(/>\s*=?\s*(\d+(?:[.,]\d+)?)/);
-    if (mRange) { min = toNum(mRange[1]); max = toNum(mRange[2]); }
-    else if (mLt) { max = toNum(mLt[1]); }
-    else if (mGt) { min = toNum(mGt[1]); }
+function extractRefBounds(refText){
+  if (!refText) return { min: null, max: null, refStr: '' };
+  const clean = String(refText).replace(/\s+/g, ' ').trim();
+  // Prioriza faixas explícitas "X a Y" (ignorando faixas de idade como "20 a 59 anos", "1 a 12 meses", "10 a 14 a:")
+  const rangeRe = /(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)\s*(?:a|até|-)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?!\s*(?:anos?|meses|dias|horas|semanas|\ba\s*:))/gi;
+  let m;
+  while ((m = rangeRe.exec(clean)) !== null) {
+    // Checa se imediatamente antes não há "de idade" ou similar
+    const a = toNum(m[1]), b = toNum(m[2]);
+    if (!isNaN(a) && !isNaN(b) && b >= a) {
+      return { min: a, max: b, refStr: `${m[1]} a ${m[2]}` };
+    }
+  }
+  const mUpTo = clean.match(/(?:at[eé]|menor\s+que|inferior\s+a|<\s*=?)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/i);
+  if (mUpTo) {
+    const mx = toNum(mUpTo[1]);
+    if (!isNaN(mx)) return { min: null, max: mx, refStr: `< ${mUpTo[1]}` };
+  }
+  const mAbove = clean.match(/(?:acima\s+de|maior\s+que|superior\s+a|>\s*=?)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/i);
+  if (mAbove) {
+    const mn = toNum(mAbove[1]);
+    if (!isNaN(mn)) return { min: mn, max: null, refStr: `> ${mAbove[1]}` };
+  }
+  return { min: null, max: null, refStr: '' };
+}
+
+function parseUniversalRef(nome, valor, unit, refStr, explicitMin, explicitMax){
+  let min = explicitMin !== undefined ? explicitMin : null;
+  let max = explicitMax !== undefined ? explicitMax : null;
+  let finalRefStr = refStr || '';
+  if (min == null && max == null && refStr) {
+    const eb = extractRefBounds(refStr);
+    min = eb.min; max = eb.max;
+    if (!finalRefStr && eb.refStr) finalRefStr = eb.refStr;
   }
   const n = toNum(valor);
   let status = '● No ideal';
@@ -552,8 +587,123 @@ function parseUniversalRef(nome, valor, unit, refStr){
     else if (max != null && n > max) { status = '▲ Acima do ideal'; obs = 'Acima da faixa de referência do laudo — correlacionar com o quadro clínico.'; }
     else if (min != null || max != null) { obs = 'Dentro da faixa de referência informada pelo laboratório.'; }
   }
-  const sigla = nome.length <= 16 ? nome.toUpperCase() : nome.split(/[\s(]+/).slice(0, 2).join(' ').toUpperCase();
-  return { sigla, nome, valor, unit, refStr, min, max, status, obs };
+  const cleanName = String(nome).replace(/,\s*(?:soro|sangue(?:\s+total)?|plasma|urina.*|fezes|l[ií]quor|saliva)$/i, '').trim();
+  const sigla = cleanName.length <= 16 ? cleanName.toUpperCase() : cleanName.split(/[\s(]+/).slice(0, 2).join(' ').toUpperCase();
+  return { sigla, nome: cleanName, valor: String(valor).trim(), unit: String(unit || '').trim(), refStr: finalRefStr, min, max, status, obs };
+}
+
+// Reconhece blocos estruturados de laudos (Fleury/a+/Alta, Dasa/Delboni/Lavoisier/Pardini/Sabin, Dr. Consulta/Afya/SUS)
+function extractStructuredBlocks(cleanedText){
+  const lines = String(cleanedText || '').split('\n').map(l => l.trim()).filter(Boolean);
+  const blockMatches = []; // { item (from CATALOG or null), rawTitle, valor, unit, min, max, refStr }
+  const valLineRe = new RegExp('^(?:resultado\\s*[:=-]?\\s*)?([<>]?\\s*-?\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|[<>]?\\s*-?\\d+(?:[.,]\\d+)?)\\s*(' + UNIT_PAT + ')(?:\\b|$)(?!\\s*(?:a|at[eé])\\s*\\d)', 'i');
+  const panelSkipRe = /^(?:hemograma|eritrograma|leucograma|s[eé]rie\s+branca|s[eé]rie\s+vermelha|plaquetas|perfil\s+lip[ií]dico|gasometria|urina\s+tipo|sum[aá]rio\s+de\s+urina|\beas\b|laudo\s+evolutivo)/i;
+
+  const findCatalogForTitle = (title) => {
+    const cleanT = title.replace(/,\s*(?:soro|sangue(?:\s+total)?|plasma|urina.*|fezes|l[ií]quor|saliva).*$/i, '').trim();
+    if (panelSkipRe.test(cleanT)) return null;
+    // Prioriza match ancorado no início do título; ordena por tamanho de reStr para preferir exames específicos (ex: T4 Livre antes de T4, DHEA-S antes de DHEA, Cálcio Iônico antes de Cálcio)
+    let best = null, bestScore = -1;
+    for (const item of CATALOG) {
+      if (item.cat !== 'rotina' && item.cat !== 'gaso') continue;
+      if (item.headerRe.test(cleanT)) {
+        const sc = 100 + item.reStr.length;
+        if (sc > bestScore) { best = item; bestScore = sc; }
+      } else if (item.anyRe.test(cleanT) && cleanT.length <= 68) {
+        const sc = item.reStr.length;
+        if (sc > bestScore) { best = item; bestScore = sc; }
+      }
+    }
+    return best;
+  };
+
+  const isBlockHeader = (idx) => {
+    const ln = lines[idx];
+    if (ln.length < 3 || ln.length > 85 || NOISE_RE.test(ln) || panelSkipRe.test(ln)) return false;
+    // Padrão 1: Fleury / a+ / Alta -> "NOME DO EXAME, soro" ou "NOME, sangue total"
+    if (/^[A-ZÀ-Ÿ0-9][A-ZÀ-Ÿ0-9\s\-()/.,+]{1,72},\s*(?:soro|sangue(?:\s+total)?|plasma|urina\b[^\n]*|fezes|l[ií]quor|saliva)\s*$/i.test(ln)) return true;
+    // Padrão 2: Dasa / Delboni / Lavoisier / Sabin / Pardini -> Título seguido de Material:, Método: ou RESULTADO nas próximas 3 linhas
+    if (/^[A-ZÀ-Ÿ0-9][A-ZÀ-Ÿ0-9\s\-()/,+]{2,68}$/.test(ln) && !/\d+\s*(?:mg|g|mcg|microg|ng|pg|UI|mUI|U|mmol|mEq|%)\b/i.test(ln)) {
+      for (let k = idx + 1; k <= Math.min(lines.length - 1, idx + 3); k++) {
+        if (/^(?:material|m[eé]todo|metodologia|resultado\b)/i.test(lines[k])) return true;
+      }
+    }
+    return false;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    if (!isBlockHeader(i)) continue;
+    const title = lines[i];
+    const catItem = findCatalogForTitle(title);
+
+    // Coleta linhas do bloco até o próximo exame ou rodapé
+    const bodyLines = [];
+    let j = i + 1;
+    for (; j < Math.min(lines.length, i + 22); j++) {
+      const cur = lines[j];
+      if (/^(?:RECEBIDO\/COLETADO|Exame\s+liberado|Assinatura\s+digital|Resultados?\s+Anteriores?|[UÚ]ltimos?\s+Resultados?|NOTA\s*(?:\(\d+\))?\s*:)/i.test(cur)) break;
+      if (j > i + 1 && isBlockHeader(j)) break;
+      bodyLines.push(cur);
+    }
+
+    let foundVal = '', foundUnit = '', refAccum = [];
+    for (const bLine of bodyLines) {
+      // Caso 1: Linha reconstruída por coordenada PDF "RESULTADO: 189 microg/dL | VALORES DE REFERÊNCIA: ..."
+      const mSplit = bLine.match(/^RESULTADO\s*:\s*([<>]?\s*-?\d{1,3}(?:\.\d{3})+(?:,\d+)?|[<>]?\s*-?\d+(?:[.,]\d+)?)\s*([^\s|]+)?(?:\s*\|\s*VALORES?\s+DE\s+REFER[EÊ]NCIA\s*:\s*(.*))?$/i);
+      if (mSplit && !foundVal) {
+        foundVal = mSplit[1].trim();
+        foundUnit = (mSplit[2] || '').trim();
+        if (mSplit[3]) refAccum.push(mSplit[3].trim());
+        continue;
+      }
+      if (/^VALORES?\s+DE\s+REFER[EÊ]NCIA\s*:/i.test(bLine)) {
+        refAccum.push(bLine.replace(/^VALORES?\s+DE\s+REFER[EÊ]NCIA\s*:\s*/i, ''));
+        continue;
+      }
+      // Ignora linha de idade pura ex: "10 a 14 anos : 34 a 280" para não tomar idade como resultado, mas guarda para referência
+      if (/^\d+\s*(?:a|-|até)\s*\d+\s*(?:anos?|meses|dias)\b/i.test(bLine) || /^(?:acima\s+de|maior\s+que|menor\s+que|mulheres|homens|sexo\s+feminino|sexo\s+masculino|fase\s+|pico\s+|menopausa|desej[aá]vel)/i.test(bLine)) {
+        refAccum.push(bLine);
+        continue;
+      }
+      if (!foundVal) {
+        // Divide caso a linha tenha resultado à esquerda e referência à direita separados por 2+ espaços ou "|"
+        const leftPart = bLine.split(/\s*\|\s*|\s{3,}/)[0].trim();
+        const rightPart = bLine.slice(leftPart.length).replace(/^\s*\|\s*/, '').trim();
+        const mv = leftPart.match(valLineRe) || bLine.match(valLineRe);
+        if (mv) {
+          foundVal = mv[1].trim();
+          foundUnit = (mv[2] || '').trim();
+          const restOfLine = rightPart || bLine.slice(mv[0].length).trim();
+          if (restOfLine) refAccum.push(restOfLine);
+          continue;
+        }
+        // Dasa com pontilhado: "PROLACTINA .......: 31,0 ng/mL"
+        const mDots = bLine.match(/^[A-Za-zÀ-ÿ0-9\s\-()/]{2,48}?[.:=-]{2,}\s*([<>]?\s*-?\d+(?:[.,]\d+)?)\s*([A-Za-z%/µμ²³]+)/);
+        if (mDots) {
+          foundVal = mDots[1].trim();
+          foundUnit = (mDots[2] || '').trim();
+          continue;
+        }
+      } else {
+        refAccum.push(bLine);
+      }
+    }
+
+    if (foundVal) {
+      const refJoined = refAccum.join(' | ');
+      const eb = extractRefBounds(refJoined);
+      blockMatches.push({
+        item: catItem,
+        rawTitle: title,
+        valor: foundVal,
+        unit: foundUnit || (catItem ? catItem.unit : ''),
+        min: eb.min,
+        max: eb.max,
+        refStr: eb.refStr
+      });
+    }
+  }
+  return blockMatches;
 }
 
 // Extrator universal para laudos brasileiros (reconhece até exames raros não cadastrados!)
@@ -561,15 +711,13 @@ function extractUniversalExams(rawText, alreadyMatchedSiglas){
   const lines = String(rawText || '').split('\n').map(l => l.trim()).filter(Boolean);
   const found = [];
   const seenNames = new Set();
+  const unitLineRe = new RegExp('^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9\\s\\-()/]{2,48}?)\\s*(?:[:.=]{1,12}|\\s{2,}|\\s*\\|\\s*)\\s*([<>]?\\s*\\d{1,3}(?:\\.\\d{3})+(?:,\\d+)?|[<>]?\\s*\\d+(?:[.,]\\d+)?)\\s*(' + UNIT_PAT + ')\\b(.*)$', 'i');
 
   const isAlreadyCovered = (nameStr) => {
-    const clean = nameStr.toLowerCase();
+    const clean = nameStr.replace(/,\s*(?:soro|sangue(?:\s+total)?|plasma|urina.*|fezes|l[ií]quor|saliva).*$/i, '').trim().toLowerCase();
     for (const item of CATALOG) {
       if (alreadyMatchedSiglas.has(item.sigla)) {
-        try {
-          const checkRe = new RegExp('^(?:' + item.reStr + ')\\b', 'i');
-          if (checkRe.test(clean) || item.nome.toLowerCase().includes(clean)) return true;
-        } catch(e){}
+        if (item.headerRe.test(clean) || item.anyRe.test(clean) || item.nome.toLowerCase().includes(clean)) return true;
       }
     }
     return false;
@@ -577,39 +725,22 @@ function extractUniversalExams(rawText, alreadyMatchedSiglas){
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (line.length < 4 || line.length > 145 || NOISE_RE.test(line)) continue;
+    if (line.length < 4 || line.length > 160 || NOISE_RE.test(line)) continue;
+    if (/^\d+\s*(?:a|-|até)\s*\d+\s*(?:anos?|meses|dias)\b/i.test(line)) continue;
 
-    // 1) Formato em linha única: "Exame .... 12,4 mg/dL (Ref: 5 a 20)"
-    const mInline = line.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9\s\-()/]{2,44}?)\s*(?:[:.=]{1,8}|\s{2,})\s*([<>]?\s*\d+(?:[.,]\d+)?)\s*([a-zA-Z%/µμ²³]+(?:\/[a-zA-Z0-9²³]+))(?:\s*.*?(?:ref\.?|vr|refer[eê]ncia)[:\s]*([<>]?\s*\d+(?:[.,]\d+)?(?:\s*(?:a|-|até)\s*\d+(?:[.,]\d+)?)?))?/i);
+    // 1) Formato tabular em linha única (Dr. Consulta / Afya / SUS Tasy / MV / Matrix): "EXAME   12,4 mg/dL   10 a 50"
+    const mInline = line.match(unitLineRe);
     if (mInline) {
-      const nm = mInline[1].replace(/\.+$/, '').trim();
+      const nm = mInline[1].replace(/[.:\-]+$/, '').trim();
       const val = mInline[2].trim();
       const unit = (mInline[3] || '').trim();
-      const refStr = (mInline[4] || '').trim();
-      if (nm.length >= 3 && !NOISE_RE.test(nm) && !/\d{2}\/\d{2}\/\d{2,4}/.test(nm)) {
+      const tail = (mInline[4] || '').trim();
+      if (nm.length >= 3 && !NOISE_RE.test(nm) && !/\d{2}\/\d{2}\/\d{2,4}/.test(nm) && !/^(?:entre|de|até|menor|maior|acima|abaixo)\b/i.test(nm)) {
         const key = nm.toUpperCase();
         if (!seenNames.has(key) && !isAlreadyCovered(nm)) {
           seenNames.add(key);
-          found.push(parseUniversalRef(nm, val, unit, refStr));
-        }
-      }
-      continue;
-    }
-
-    // 2) Formato multilinha (Fleury / Dasa / Sabin): Título na linha i, "Resultado: X un" na linha i+1, "Valor de referência: ..." na i+2/i+3
-    if (/^[A-ZÀ-Ÿ][A-Za-zÀ-ÿ0-9\s\-(),/]{3,52}$/.test(line) && !NOISE_RE.test(line) && i + 1 < lines.length) {
-      const next1 = lines[i + 1];
-      const mRes = next1.match(/^(?:resultado[\s:=-]+)?([<>]?\s*\d+(?:[.,]\d+)?)\s+([a-zA-Z%/µμ²³]+(?:\/[a-zA-Z0-9²³]+)?)$/i);
-      if (mRes && !isAlreadyCovered(line)) {
-        let refStr = '';
-        for (let k = i + 2; k <= Math.min(lines.length - 1, i + 4); k++) {
-          const mRef = lines[k].match(/(?:refer[eê]ncia|vr|normal|desej[aá]vel)[:\s]*([<>]?\s*\d+(?:[.,]\d+)?(?:\s*(?:a|-|até)\s*\d+(?:[.,]\d+)?)?)/i);
-          if (mRef) { refStr = mRef[1]; break; }
-        }
-        const key = line.toUpperCase();
-        if (!seenNames.has(key)) {
-          seenNames.add(key);
-          found.push(parseUniversalRef(line, mRes[1], mRes[2], refStr));
+          const eb = extractRefBounds(tail);
+          found.push(parseUniversalRef(nm, val, unit, eb.refStr, eb.min, eb.max));
         }
       }
     }
@@ -620,6 +751,10 @@ function extractUniversalExams(rawText, alreadyMatchedSiglas){
 window.EXAM_DICTIONARY = {
   CATALOG,
   GROUPS,
+  UNIT_PAT,
+  extractRefBounds,
+  parseUniversalRef,
+  extractStructuredBlocks,
   extractUniversalExams,
   toNum
 };
