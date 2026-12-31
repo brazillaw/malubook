@@ -1,5 +1,5 @@
 /* =========================================================================
-   MALUBOOK UNIFICADO — ETAPA 7A (PARTE 1: DICIONÁRIO AMPLO DE EXAMES)
+   MALUBOOK UNIFICADO — DICIONÁRIO AMPLO DE EXAMES (v5 CALIBRADO)
    - Mais de 360 exames estruturados (Padrão Laboratorial BR / TUSS / LOINC)
    - 16 Grupos: Hematologia, Ferro, Coagulação/Trombofilias, Inflamatórios/Cardio,
      Renal/Eletrólitos, Glicemia/Lipídios, Hepático/Pancreático, Gasometria,
@@ -113,7 +113,7 @@ const RAW_DB = [
   ['FENA','Fração de Excreção de Sódio (FENa)','Renal & Eletrólitos','%',0,1.0,'fra[cç][aã]o\\s+de\\s+excre[cç][aã]o\\s+de\\s+s[oó]dio|\\bfena\\b','rotina','<1% sugere LRA pré-renal; >2% sugere NTA (usar FEUreia <35% se em uso de diurético).'],
 
   // 6. GLICEMIA, METABOLISMO & PERFIL LIPÍDICO (19)
-  ['GLIC','Glicemia de Jejum','Glicemia & Lipídios','mg/dL',70,99,'glicemia(?:\\s+de\\s+jejum)?|glicose\\s+(?:s[eé]rica|plasm[aá]tica|jejum)|\\bglic\\b','rotina','Jejum: normal <100 (gestante <92); pré-DM 100–125; DM ≥126 mg/dL.'],
+  ['GLIC','Glicemia de Jejum','Glicemia & Lipídios','mg/dL',70,99,'glicemia(?:\\s+de\\s+jejum)?|\\bglicose\\b(?:\\s+(?:s[eé]rica|plasm[aá]tica|de\\s+jejum|jejum))?(?!\\s*(?:6[\\s-]*fosfato|urin|no\\s+l[ií]quor|lcr))|\\bglic\\b','rotina','Jejum: normal <100 (gestante <92); pré-DM 100–125; DM ≥126 mg/dL.'],
   ['GLIC_POS','Glicemia Pós-Prandial (2h)','Glicemia & Lipídios','mg/dL',70,139,'glicemia\\s+p[oó]s[\\s-]*prandial','rotina','Meta geral pós-prandial no diabetes < 180 mg/dL (gestante 1h <140 / 2h <120).'],
   ['TOTG_0','TOTG 75g — Basal (0 min)','Glicemia & Lipídios','mg/dL',70,91,'totg[^\\n]{0,20}(?:jejum|basal|0\\s*min)','rotina','Gestante (DMG MS/FEBRASGO): alterado se Jejum ≥ 92 mg/dL.'],
   ['TOTG_60','TOTG 75g — 60 min (1h)','Glicemia & Lipídios','mg/dL',70,179,'totg[^\\n]{0,20}(?:60\\s*min|1\\s*h)','rotina','Gestante (DMG): alterado se 1h ≥ 180 mg/dL.'],
@@ -546,28 +546,73 @@ function toNum(v){
 
 function extractRefBounds(refText){
   if (!refText) return { min: null, max: null, refStr: '' };
-  const clean = String(refText).replace(/\s+/g, ' ').trim();
-  // Prioriza faixas explícitas "X a Y" (ignorando faixas de idade como "20 a 59 anos", "1 a 12 meses", "10 a 14 a:")
-  const rangeRe = /(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)\s*(?:a|até|-)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?!\s*(?:anos?|meses|dias|horas|semanas|\ba\s*:))/gi;
-  let m;
-  while ((m = rangeRe.exec(clean)) !== null) {
-    // Checa se imediatamente antes não há "de idade" ou similar
-    const a = toNum(m[1]), b = toNum(m[2]);
-    if (!isNaN(a) && !isNaN(b) && b >= a) {
-      return { min: a, max: b, refStr: `${m[1]} a ${m[2]}` };
+  let clean = String(refText).replace(/\s+/g, ' ').trim();
+  // 1. Remove prefixos de faixa etária e tempo de jejum ("Maior que 20 anos:", "Acima de 12 anos:", "20 - 59 a:", "12 horas:")
+  clean = clean
+    .replace(/(?:acima\s+de|maior\s+que|menor\s+que|a\s+partir\s+de|de)?\s*\d+\s*(?:(?:a|até|-)\s*\d+\s*)?(?:anos?|meses|dias|semanas|\ba\s*:)\s*:?/gi, ' ')
+    .replace(/(?:com\s+ou\s+sem|com|sem)\s+jejum(?:\s+de\s+\d+\s*horas?)?\s*:?/gi, ' ')
+    .replace(/\b[123]o\.\s*trimestre\s*:/gi, ' trim_gest: ');
+
+  // 2. Hormônios com múltiplas fases fisiológicas do ciclo menstrual (Folicular / Ovulatório / Lútea):
+  // usa o envelope fisiológico do ciclo (excluindo menopausa e faixas neonatais/pré-púberes) p/ não gerar falso alerta!
+  if (/fase\s+folicular/i.test(clean) && /(?:fase\s+l[uú]tea|pico\s+ovulat)/i.test(clean)) {
+    const cycCut = clean.split(/(?:menopausa|rec[eé]m-nascidos|crian[cç]as\s+pr[eé])/i)[0];
+    let cMin = Infinity, cMax = -Infinity, hasUpTo = false;
+    const rRe = /(\d+(?:[.,]\d+)?)\s*(?:a|até|-)\s*(\d+(?:[.,]\d+)?)/gi;
+    let mr;
+    while ((mr = rRe.exec(cycCut)) !== null) {
+      const a = toNum(mr[1]), b = toNum(mr[2]);
+      if (!isNaN(a) && !isNaN(b) && b >= a) { if (a < cMin) cMin = a; if (b > cMax) cMax = b; }
+    }
+    const uRe = /(?:at[eé]|menor\s+que|<\s*=?)\s*(\d+(?:[.,]\d+)?)/gi;
+    while ((mr = uRe.exec(cycCut)) !== null) {
+      const mx = toNum(mr[1]);
+      if (!isNaN(mx)) { hasUpTo = true; cMin = 0; if (mx > cMax) cMax = mx; }
+    }
+    if (cMax > -Infinity) {
+      const minOut = (hasUpTo || cMin === Infinity || cMin === 0) ? null : cMin;
+      const maxFmt = String(cMax).replace('.', ',');
+      return {
+        min: minOut,
+        max: cMax,
+        refStr: minOut != null ? `${String(minOut).replace('.', ',')} a ${maxFmt} (fases do ciclo)` : `até ${maxFmt} (fases do ciclo)`
+      };
     }
   }
-  const mUpTo = clean.match(/(?:at[eé]|menor\s+que|inferior\s+a|<\s*=?)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/i);
-  if (mUpTo) {
-    const mx = toNum(mUpTo[1]);
-    if (!isNaN(mx)) return { min: null, max: mx, refStr: `< ${mUpTo[1]}` };
+
+  // 3. Corta segmentos de categorias patológicas/pré-diabetes/gestação quando vêm após a faixa normal/desejável
+  const normalZone = clean.split(/(?:risco\s+aumentado|pr[eé]-diabetes|consistente\s+com\s+diabetes|indiv[ií]duos\s+com\s+diabetes|em\s+mulheres\s+gestantes|menopausa\s*:)/i)[0];
+  const target = normalZone.trim().length >= 4 ? normalZone : clean;
+
+  // 4. Coleta candidatos na ordem em que aparecem no laudo (assim "Menor que 5,7%" vence "5,7 a 6,4%")
+  const cands = [];
+  const reRange = /(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)\s*(?:a|até|-)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?!\s*(?:anos?|meses|dias|horas?|semanas|\ba\s*:))/gi;
+  let m;
+  while ((m = reRange.exec(target)) !== null) {
+    const a = toNum(m[1]), b = toNum(m[2]);
+    if (!isNaN(a) && !isNaN(b) && b >= a) {
+      cands.push({ idx: m.index, min: a, max: b, refStr: `${m[1]} a ${m[2]}` });
+    }
   }
-  const mAbove = clean.match(/(?:acima\s+de|maior\s+que|superior\s+a|>\s*=?)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/i);
-  if (mAbove) {
-    const mn = toNum(mAbove[1]);
-    if (!isNaN(mn)) return { min: mn, max: null, refStr: `> ${mAbove[1]}` };
+  const reUp = /(?:at[eé]|menor\s+que|inferior\s+a|abaixo\s+de|<\s*=?)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?!\s*(?:anos?|meses|dias|horas?|semanas|\ba\s*:))/gi;
+  while ((m = reUp.exec(target)) !== null) {
+    const mx = toNum(m[1]);
+    if (!isNaN(mx)) cands.push({ idx: m.index, min: null, max: mx, refStr: `< ${m[1]}` });
   }
-  return { min: null, max: null, refStr: '' };
+  const reAb = /(?:acima\s+de|maior\s+que|superior\s+a|>\s*=?)\s*(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)(?!\s*(?:anos?|meses|dias|horas?|semanas|\ba\s*:))/gi;
+  while ((m = reAb.exec(target)) !== null) {
+    const mn = toNum(m[1]);
+    if (!isNaN(mn)) cands.push({ idx: m.index, min: mn, max: null, refStr: `> ${m[1]}` });
+  }
+
+  if (!cands.length) return { min: null, max: null, refStr: '' };
+  const desIdx = target.search(/desej[aá]vel\s*:/i);
+  if (desIdx >= 0) {
+    const afterDes = cands.filter(c => c.idx >= desIdx).sort((a, b) => a.idx - b.idx);
+    if (afterDes.length) return { min: afterDes[0].min, max: afterDes[0].max, refStr: afterDes[0].refStr };
+  }
+  cands.sort((a, b) => a.idx - b.idx);
+  return { min: cands[0].min, max: cands[0].max, refStr: cands[0].refStr };
 }
 
 function parseUniversalRef(nome, valor, unit, refStr, explicitMin, explicitMax){

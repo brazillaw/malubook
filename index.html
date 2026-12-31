@@ -449,7 +449,28 @@ body.dark .res-big{color:var(--primary);}
 .gbar{position:relative;height:13px;border-radius:999px;background:linear-gradient(90deg,#DC2626 0%,#D97706 12%,#047857 25%,#047857 75%,#D97706 88%,#DC2626 100%);margin:10px 0 4px;}
 .gbar-pin{position:absolute;top:-4px;width:4px;height:21px;background:#0F172A;border:1px solid #fff;border-radius:2px;transform:translateX(-50%);}
 .tl-item{border-left:3px solid var(--primary);padding:6px 0 6px 11px;margin-bottom:10px;}
-.tl-meta{font-size:11.5px;color:var(--muted);font-weight:700;}
+.tl-card{
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--primary);
+  border-radius:9px;padding:11px 13px;margin-bottom:10px;cursor:pointer;
+  transition:border-color .14s,background .14s,box-shadow .14s;
+}
+.tl-card:hover{border-color:var(--primary);background:var(--zebra);box-shadow:0 3px 10px rgba(15,23,42,.07);}
+.tl-card.b-exames{border-left-color:var(--blue);}
+.tl-card.b-prescricoes{border-left-color:var(--green);}
+.tl-card.b-documentos{border-left-color:var(--amber-bd);}
+.tl-card.b-alerta{border-left-color:var(--red-bd);}
+.tl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
+.tl-meta{font-size:11.5px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.tl-hint{font-size:11.3px;color:var(--primary);font-weight:700;opacity:.88;}
+.tl-title{font-size:14.2px;font-weight:800;color:var(--navy);line-height:1.3;}
+body.dark .tl-title{color:#F8FAFC;}
+.tl-preview{
+  font-size:13px;white-space:pre-line;margin-top:4px;color:var(--text);line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;
+}
+.tl-more{font-size:11.8px;font-weight:700;color:var(--primary);margin-top:4px;}
+.tl-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);}
+.modal.wide{max-width:740px;}
 .rx-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);}
 .rx-item:last-child{border-bottom:none;}
 .tpl-head b{color:var(--navy);font-size:14.5px;font-weight:800;}
@@ -629,48 +650,75 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   .mod-nav-inner,.subtabs,.pills{scrollbar-width:thin;scrollbar-color:#94A3B8 #E8EDF3;}
 }
 
-/* MOTOR DE IMPRESSÃO A4 ELÁSTICO MULTIPÁGINA (TIMBRADO vs LIMPO SUS) */
+/* MOTOR DE IMPRESSÃO A4 ELÁSTICO MULTIPÁGINA (TIMBRADO COM <IMG> REAL vs LIMPO SUS) */
 #printSheet,#rx-print-sheet{display:none;}
+@media screen{
+  body.doc-printing #printSheet{
+    display:block !important;position:fixed !important;left:-12000px !important;top:0 !important;
+    width:210mm !important;opacity:0.01 !important;pointer-events:none !important;z-index:-1 !important;
+  }
+}
 @media print{
   @page{size:A4 portrait;margin:0;}
+  html,body.doc-printing{
+    width:210mm !important;padding:0 !important;margin:0 !important;
+    background:#fff !important;color:#1E293B !important;
+    -webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;
+  }
   body.doc-printing > *:not(#printSheet){display:none !important;}
-  body.doc-printing{padding:0 !important;margin:0 !important;background:#fff !important;color:#1E293B !important;}
   body.doc-printing #printSheet{
-    display:block !important;width:210mm;background:#fff !important;color:#1E293B !important;
+    display:block !important;position:static !important;left:auto !important;top:auto !important;
+    opacity:1 !important;z-index:auto !important;width:210mm !important;margin:0 !important;padding:0 !important;
+    background:#fff !important;color:#1E293B !important;
     font-family:'Nunito',-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif !important;
-    -webkit-print-color-adjust:exact;print-color-adjust:exact;
+    -webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;
+  }
+  body.doc-printing #printSheet *{
+    -webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;
   }
   .timb-page{
-    width:210mm;min-height:296.5mm;box-sizing:border-box;position:relative;
-    page-break-after:always;break-after:page;display:flex;flex-direction:column;
+    width:210mm !important;box-sizing:border-box !important;position:relative !important;
+    page-break-after:always !important;break-after:page !important;
+    page-break-inside:avoid !important;break-inside:avoid !important;
+    margin:0 !important;padding:0 !important;background:#fff !important;
   }
-  .timb-page:last-child{page-break-after:auto;break-after:auto;}
+  .timb-page:last-child{page-break-after:auto !important;break-after:auto !important;}
   #printSheet.with-timbrado .timb-page{
-    background-image:url('./timbrado.jpg');
-    background-size:210mm 297mm;
-    background-repeat:no-repeat;
-    background-position:top left;
-    padding:48mm 18mm 34mm 18mm;
+    height:296.5mm !important;max-height:296.5mm !important;overflow:hidden !important;display:block !important;
+  }
+  #printSheet.with-timbrado .timb-bg{
+    position:absolute !important;top:0 !important;left:0 !important;
+    width:210mm !important;height:296.5mm !important;object-fit:fill !important;
+    z-index:0 !important;pointer-events:none !important;display:block !important;margin:0 !important;padding:0 !important;
+  }
+  #printSheet.with-timbrado .timb-inner{
+    position:relative !important;z-index:1 !important;
+    width:210mm !important;height:296.5mm !important;box-sizing:border-box !important;
+    padding:55.5mm 18mm 37.5mm 18mm !important;
+    display:flex !important;flex-direction:column !important;
   }
   #printSheet.clean-mode .timb-page{
-    padding:16mm 18mm 18mm 18mm;
-    min-height:auto;
+    min-height:auto !important;height:auto !important;overflow:visible !important;
+    padding:15mm 18mm 16mm 18mm !important;display:block !important;
+  }
+  #printSheet.clean-mode .timb-inner{
+    position:relative !important;z-index:1 !important;padding:0 !important;display:flex !important;flex-direction:column !important;
   }
   #printSheet .ps-title{
-    font-size:13pt;font-weight:800;color:#6E1D34;margin:0 0 8px 0;
-    border-bottom:1.5px solid #CBD5E1;padding-bottom:4px;text-transform:uppercase;letter-spacing:.3px;
+    font-size:12.2pt;font-weight:800;color:#6E1D34;margin:0 0 6px 0;
+    border-bottom:1.5px solid #CBD5E1;padding-bottom:3px;text-transform:uppercase;letter-spacing:.3px;
   }
   #printSheet.clean-mode .ps-title{color:#1E293B;}
-  #printSheet .ps-meta{font-size:9.5pt;color:#475569;margin-bottom:12px;font-weight:600;}
-  #printSheet .ps-body{white-space:pre-wrap;font-size:10.5pt;line-height:1.54;color:#1E293B;flex:1;}
-  #printSheet .ps-rich{font-size:10pt;line-height:1.45;color:#1E293B;flex:1;}
+  #printSheet .ps-meta{font-size:9.3pt;color:#475569;margin-bottom:9px;font-weight:600;}
+  #printSheet .ps-body{white-space:pre-wrap;font-size:10.2pt;line-height:1.48;color:#1E293B;flex:1;}
+  #printSheet .ps-rich{font-size:9.8pt;line-height:1.42;color:#1E293B;flex:1;}
   #printSheet .ps-sign{
-    margin-top:18mm;width:76mm;margin-left:auto;margin-right:auto;
-    border-top:1px solid #475569;padding-top:4px;text-align:center;font-size:9.2pt;color:#334155;
+    margin-top:9mm;width:76mm;margin-left:auto;margin-right:auto;
+    border-top:1px solid #475569;padding-top:4px;text-align:center;font-size:9.1pt;color:#334155;
   }
   .devol-print-row{
-    border:1px solid #CBD5E1;border-radius:7px;padding:7px 10px;margin-bottom:6px;
-    break-inside:avoid;page-break-inside:avoid;background:#FAFAFA;
+    border:1px solid #CBD5E1;border-radius:7px;padding:5.5px 9px;margin-bottom:5px;
+    break-inside:avoid;page-break-inside:avoid;background:rgba(250,250,250,0.94);
   }
   /* Impressão direta de Folhas A4 (Unidade 7) */
   body:not(.doc-printing) #pin-screen,
@@ -948,6 +996,8 @@ let activeUnit = 'u1';
 let currentView = 'home'; // 'home' | 'mod:<id>' | 'prontuario'
 let ptTab = 'evolucao';   // 'evolucao' | 'conduta' | 'prescricao' | 'exames' | 'sync'
 let ptListFilter = 'all';
+let tlSubTab = 'all';
+let tlSearch = '';
 let subTab = {};
 let isSyncing = false;
 let deferredInstallPrompt = null;
@@ -1315,73 +1365,147 @@ function paginateTextForTimbrado(text, maxLinesPerPage=34){
   return pages.length ? pages : [''];
 }
 
-function printDocument(title, bodyText, useTimbrado=true){
+// Pré-carrega timbrado.jpg em memória (DataURL) para impressão instantânea e 100% independente de "Gráficos de segundo plano"
+let _timbradoDataUrl = '';
+let _timbradoLoadPromise = null;
+function preloadTimbradoAsset(){
+  if (_timbradoDataUrl) return Promise.resolve(_timbradoDataUrl);
+  if (_timbradoLoadPromise) return _timbradoLoadPromise;
+  _timbradoLoadPromise = fetch('./timbrado.jpg', { cache: 'force-cache' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
+    .then(blob => new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => { _timbradoDataUrl = String(fr.result || ''); resolve(_timbradoDataUrl); };
+      fr.onerror = reject;
+      fr.readAsDataURL(blob);
+    }))
+    .catch(() => { _timbradoLoadPromise = null; return './timbrado.jpg'; });
+  return _timbradoLoadPromise;
+}
+setTimeout(preloadTimbradoAsset, 250);
+
+async function printDocument(title, bodyText, useTimbrado=true, opts={}){
   const sheet = document.getElementById('printSheet');
   if (!sheet) { window.print(); return; }
-  const allowTimbrado = useTimbrado && !isSusMode();
-  if (useTimbrado && isSusMode()) {
-    toast('🏥 Modo SUS ativo: imprimindo LIMPO (sem logo/timbrado particular).');
-  }
+  // Botões genéricos (doPrintRx) já passam !isSusMode(); botões explícitos "Imprimir no Timbrado A4" imprimem sempre com timbrado!
+  const allowTimbrado = Boolean(useTimbrado);
+  const timbSrc = allowTimbrado ? (await preloadTimbradoAsset() || './timbrado.jpg') : '';
   const p = activePt();
+  if (p && !(opts && opts.skipAutoLog) && !/^PRONTU[AÁ]RIO\s+CL[IÍ]NICO/i.test(String(title||''))) {
+    autoArchiveToTimeline(title || 'DOCUMENTO MÉDICO', bodyText || '');
+  }
   const pacName = p ? p.name : (STATE.doc4Patient || '');
-  const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${new Date().toLocaleDateString('pt-BR')}${p && p.reg ? ' • Reg: '+p.reg : ''}`;
+  const dateLbl = (opts && opts.dateStr) ? opts.dateStr : new Date().toLocaleDateString('pt-BR');
+  const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${dateLbl}${p && p.reg ? ' • Reg: '+p.reg : ''}`;
   const signTxt = allowTimbrado ? `${CFG.DOCTOR.name} • ${CFG.DOCTOR.crm}` : 'Assinatura e Carimbo (CRM)';
 
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
   if (!allowTimbrado) {
-    sheet.innerHTML = `<div class="timb-page">
+    sheet.innerHTML = `<div class="timb-page"><div class="timb-inner">
       <div class="ps-title">${esc(title)}</div>
       <div class="ps-meta">${esc(meta)}</div>
       <div class="ps-body">${esc(bodyText)}</div>
       <div class="ps-sign">${esc(signTxt)}</div>
-    </div>`;
+    </div></div>`;
   } else {
-    const pages = paginateTextForTimbrado(bodyText, 32);
+    const pages = paginateTextForTimbrado(bodyText, 29);
     sheet.innerHTML = pages.map((pgTxt, idx) => `<div class="timb-page">
-      <div class="ps-title">${esc(title)}${pages.length > 1 ? ` (Folha ${idx+1}/${pages.length})` : ''}</div>
-      <div class="ps-meta">${esc(meta)}</div>
-      <div class="ps-body">${esc(pgTxt)}</div>
-      ${idx === pages.length - 1 ? `<div class="ps-sign">${esc(signTxt)}</div>` : `<div style="font-size:8.5pt;color:#64748B;text-align:right;margin-top:6mm;">Continua na folha ${idx+2}/${pages.length} →</div>`}
+      <img class="timb-bg" src="${timbSrc}" loading="eager" decoding="sync" alt="">
+      <div class="timb-inner">
+        <div class="ps-title">${esc(title)}${pages.length > 1 ? ` (Folha ${idx+1}/${pages.length})` : ''}</div>
+        <div class="ps-meta">${esc(meta)}</div>
+        <div class="ps-body">${esc(pgTxt)}</div>
+        ${idx === pages.length - 1 ? `<div class="ps-sign">${esc(signTxt)}</div>` : `<div style="font-size:8.5pt;color:#64748B;text-align:right;margin-top:4mm;">Continua na folha ${idx+2}/${pages.length} →</div>`}
+      </div>
     </div>`).join('');
   }
-  triggerSheetPrint();
+  await triggerSheetPrint(sheet, allowTimbrado);
 }
 
 // Impressão rica com paginação automática de cartões (ex.: Devolutiva Visual com 5, 15 ou 30 exames!)
-function printRichPages(title, itemBlocksHtmlArray, itemsPerPage=7, useTimbrado=true){
+async function printRichPages(title, itemBlocksHtmlArray, itemsPerPage=6, useTimbrado=true, opts={}){
   const sheet = document.getElementById('printSheet');
   if (!sheet) { window.print(); return; }
-  const allowTimbrado = useTimbrado && !isSusMode();
+  const allowTimbrado = Boolean(useTimbrado);
+  const timbSrc = allowTimbrado ? (await preloadTimbradoAsset() || './timbrado.jpg') : '';
   const p = activePt();
+  if (p && !(opts && opts.skipAutoLog) && /devolutiva/i.test(String(title||'')) && Array.isArray(window._devolRows)) {
+    const rows = window._devolRows.filter(r => r && (r.nome || r.valor));
+    if (rows.length) {
+      const noteEl = document.getElementById('u5_devol_note');
+      const note = noteEl ? noteEl.value.trim() : '';
+      const txt = 'DEVOLUTIVA COMENTADA DE EXAMES\n\n' +
+        rows.map(r => `• ${r.nome}: ${r.valor} [${r.status}]\n  ↳ ${r.obs}`).join('\n\n') +
+        (note ? `\n\nConclusão: ${note}` : '');
+      autoArchiveToTimeline('Devolutiva Comentada de Exames', txt, { kind:'devolutiva', rows: JSON.parse(JSON.stringify(rows)), note });
+    }
+  }
   const pacName = p ? p.name : (STATE.doc4Patient || '');
-  const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${new Date().toLocaleDateString('pt-BR')}`;
+  const dateLbl = (opts && opts.dateStr) ? opts.dateStr : new Date().toLocaleDateString('pt-BR');
+  const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${dateLbl}`;
   const signTxt = allowTimbrado ? `${CFG.DOCTOR.name} • ${CFG.DOCTOR.crm}` : 'Assinatura e Carimbo (CRM)';
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
 
   const chunks = [];
-  const step = allowTimbrado ? itemsPerPage : 999;
+  // Máximo 6 cartões por página no timbrado (respeitando 55,5mm topo e 37,5mm rodapé) e 10 por página no modo limpo
+  const step = allowTimbrado ? Math.min(itemsPerPage || 6, 6) : 10;
   for (let i = 0; i < itemBlocksHtmlArray.length; i += step) {
     chunks.push(itemBlocksHtmlArray.slice(i, i + step));
   }
   if (!chunks.length) chunks.push(['']);
 
   sheet.innerHTML = chunks.map((ch, idx) => `<div class="timb-page">
-    <div class="ps-title">${esc(title)}${chunks.length > 1 ? ` (Folha ${idx+1}/${chunks.length})` : ''}</div>
-    <div class="ps-meta">${esc(meta)}</div>
-    <div class="ps-rich">${ch.join('')}</div>
-    ${idx === chunks.length - 1 ? `<div class="ps-sign">${esc(signTxt)}</div>` : `<div style="font-size:8.5pt;color:#64748B;text-align:right;margin-top:4mm;">Continua na folha ${idx+2}/${chunks.length} →</div>`}
+    ${allowTimbrado ? `<img class="timb-bg" src="${timbSrc}" loading="eager" decoding="sync" alt="">` : ''}
+    <div class="timb-inner">
+      <div class="ps-title">${esc(title)}${chunks.length > 1 ? ` (Folha ${idx+1}/${chunks.length})` : ''}</div>
+      <div class="ps-meta">${esc(meta)}</div>
+      <div class="ps-rich">${ch.join('')}</div>
+      ${idx === chunks.length - 1 ? `<div class="ps-sign">${esc(signTxt)}</div>` : `<div style="font-size:8.5pt;color:#64748B;text-align:right;margin-top:3mm;">Continua na folha ${idx+2}/${chunks.length} →</div>`}
+    </div>
   </div>`).join('');
-  triggerSheetPrint();
+  await triggerSheetPrint(sheet, allowTimbrado);
 }
 
-function triggerSheetPrint(){
+async function triggerSheetPrint(sheet, checkImages=false){
   document.body.classList.add('doc-printing');
+  if (checkImages && sheet) {
+    const imgs = Array.from(sheet.querySelectorAll('img.timb-bg'));
+    await Promise.race([
+      Promise.all(imgs.map(img => new Promise(resolve => {
+        const done = () => {
+          if (typeof img.decode === 'function') img.decode().catch(()=>{}).finally(resolve);
+          else resolve();
+        };
+        if (img.complete && img.naturalWidth > 0) done();
+        else { img.onload = done; img.onerror = resolve; }
+      }))),
+      new Promise(r => setTimeout(r, 1500))
+    ]);
+    if (imgs.length && imgs[0].naturalWidth === 0) {
+      toast('⚠️ Não foi possível carregar ./timbrado.jpg — verifique se o arquivo timbrado.jpg está na raiz do GitHub.');
+    }
+  }
+  let cleaned = false;
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     document.body.classList.remove('doc-printing');
     window.removeEventListener('afterprint', cleanup);
+    window.removeEventListener('pointerdown', cleanup, true);
+    window.removeEventListener('keydown', cleanup, true);
   };
   window.addEventListener('afterprint', cleanup);
-  setTimeout(() => { window.print(); setTimeout(cleanup, 1400); }, 80);
+  await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  setTimeout(() => {
+    window.print();
+    // Fallback suave para navegadores mobile que não disparam afterprint: limpa apenas quando o usuário voltar a tocar na tela
+    setTimeout(() => {
+      if (!cleaned) {
+        window.addEventListener('pointerdown', cleanup, true);
+        window.addEventListener('keydown', cleanup, true);
+      }
+    }, 800);
+  }, 60);
 }
 
 let PRINT_BANK = [];
@@ -1404,11 +1528,158 @@ function saveState(){
   updateSyncUI();
 }
 
-function addTimeline(title, detail, category='Cálculo'){
+// Classifica automaticamente cada registro nas 4 subabas clínicas da Linha do Tempo
+function inferTimelineCategoryFromTitle(title, fallback='Documento'){
+  const t = String(title || '');
+  if (/receit|prescri[cç][aã]o|suplementa[cç][aã]o|esquema\s+insulina|insulina\s+hospitalar|profilaxia\s+hiv|protocolo\s+cad/i.test(t)) return 'Prescrição';
+  if (/exames?|devolutiva/i.test(t)) return 'Exame';
+  if (/evolu[cç][aã]o|passagem|i-pass|sbar/i.test(t)) return 'Evolução';
+  return fallback;
+}
+
+function getTimelineBucket(t){
+  if (!t) return 'evolucao';
+  if (t.bucket && ['evolucao','exames','prescricoes','documentos'].includes(t.bucket)) return t.bucket;
+  const cat = String(t.category || '').toLowerCase();
+  const ttl = String(t.title || '').toLowerCase();
+  if (cat === 'prescrição' || cat === 'prescricao' || cat === 'receita' || /receit|prescri[cç][aã]o|suplementa[cç][aã]o|esquema\s+insulina|insulina\s+hospitalar|profilaxia\s+hiv|protocolo\s+cad/i.test(ttl)) {
+    return 'prescricoes';
+  }
+  if (cat === 'exame' || cat === 'alerta' || /(?:^|\b)(?:exames?|devolutiva|solicita[cç][aã]o\s+de\s+exames|pedido\s+de\s+exames)/i.test(ttl)) {
+    return 'exames';
+  }
+  if (cat === 'documento' || cat === 'orientação' || cat === 'orientacao' || cat === 'checklist' || /atestado|declara[cç][aã]o|relat[oó]rio|laudo|encaminhamento|plano\s+de\s+(?:alta|cuidados)|folha\s+a4|guia\s+(?:entregue|passo)|f[oó]rmula\s+especial|\bpei\b/i.test(ttl)) {
+    return 'documentos';
+  }
+  return 'evolucao';
+}
+
+function bucketToCategoryLabel(bucket, origCat){
+  if (bucket === 'exames') return origCat === 'Alerta' ? 'Alerta / Exame' : 'Exame';
+  if (bucket === 'prescricoes') return 'Prescrição / Receita';
+  if (bucket === 'documentos') return (origCat && origCat !== 'Cálculo') ? origCat : 'Documento';
+  return origCat || 'Evolução';
+}
+
+function bucketBadgeClass(bucket, origCat){
+  if (origCat === 'Alerta') return 'red';
+  if (bucket === 'exames') return 'blue';
+  if (bucket === 'prescricoes') return 'green';
+  if (bucket === 'documentos') return 'amber';
+  return 'gray';
+}
+
+function ensureTimelineIds(p){
+  if (!p || !Array.isArray(p.timeline)) return [];
+  let touched = false;
+  p.timeline.forEach((t, idx) => {
+    if (t && !t.id) { t.id = 'tl_' + idx + '_' + Date.now().toString(36); touched = true; }
+  });
+  if (touched) saveState();
+  return p.timeline;
+}
+
+// Reconstrói cartões visuais da Devolutiva a partir do texto salvo na Linha do Tempo (compatível inclusive com registros antigos!)
+function parseDevolutivaFromText(detail){
+  let text = String(detail || '').replace(/\r\n?/g, '\n');
+  let note = '';
+  const mConc = text.match(/\n\s*Conclus[aã]o(?:\s*&\s*Orienta[cç][oõ]es\s*Gerais)?\s*:\s*([\s\S]+)$/i);
+  if (mConc) {
+    note = mConc[1].trim();
+    text = text.slice(0, mConc.index);
+  }
+  const rows = [];
+  let cur = null;
+  text.split('\n').forEach(raw => {
+    const ln = raw.trim();
+    if (!ln || /^DEVOLUTIVA\s+COMENTADA/i.test(ln)) return;
+    const m = ln.match(/^[•\-*]\s*(.+?):\s+(.+?)\s*\[((?:●|▼|▲)[^\]]+)\]\s*$/);
+    if (m) {
+      if (cur) rows.push(cur);
+      cur = { nome: m[1].trim(), valor: m[2].trim(), status: m[3].trim(), obs: '' };
+      return;
+    }
+    if (cur && (ln.startsWith('↳') || !/^[•\-*]/.test(ln))) {
+      const obsLn = ln.replace(/^↳\s*/, '').trim();
+      cur.obs = cur.obs ? (cur.obs + ' ' + obsLn) : obsLn;
+    }
+  });
+  if (cur) rows.push(cur);
+  return { rows, note };
+}
+
+function buildDevolutivaPrintBlocks(rows, note){
+  const blocks = (rows || []).map(r => {
+    const st = String(r.status || '● No ideal');
+    const color = st.includes('Abaixo') ? '#B45309' : (st.includes('Acima') ? '#B91C1C' : '#047857');
+    const bg = st.includes('Abaixo') ? '#FFFBEB' : (st.includes('Acima') ? '#FEF2F2' : '#ECFDF5');
+    return `<div class="devol-print-row">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px;">
+        <strong style="font-size:10.1pt;color:#0F172A;">${esc(r.nome)} — <span style="color:#521024;">${esc(r.valor)}</span></strong>
+        <span style="font-size:8.6pt;font-weight:800;padding:2px 8px;border-radius:999px;background:${bg};color:${color};border:1px solid ${color};white-space:nowrap;">${esc(st)}</span>
+      </div>
+      ${r.obs ? `<div style="font-size:9.1pt;color:#334155;">${esc(r.obs)}</div>` : ''}
+    </div>`;
+  });
+  if (note) {
+    blocks.push(`<div class="devol-print-row" style="background:#FDF6F7;border-color:#B67B88;margin-top:6px;">
+      <strong style="color:#6E1D34;">Conclusão &amp; Orientações Gerais:</strong><br>
+      <span style="white-space:pre-wrap;">${esc(note)}</span>
+    </div>`);
+  }
+  return blocks;
+}
+
+function autoArchiveToTimeline(title, detail, metaObj=null){
+  const p = activePt();
+  const cleanDetail = String(detail || '').trim();
+  if (!p || !cleanDetail || cleanDetail === 'Sem itens prescritos.') return false;
+  p.timeline = p.timeline || [];
+  const norm = s => String(s || '').replace(/\s+/g, ' ').trim();
+  const targetNorm = norm(cleanDetail);
+  const dup = p.timeline.slice(0, 8).find(it => it && norm(it.detail) === targetNorm);
+  if (dup) {
+    if (metaObj && !dup.meta) { dup.meta = metaObj; saveState(); }
+    return false;
+  }
+  const cat = inferTimelineCategoryFromTitle(title, 'Documento');
+  const entry = {
+    id: 't' + Date.now() + Math.random().toString(36).slice(2, 6),
+    at: new Date().toISOString(),
+    category: cat,
+    title: String(title || 'Documento').trim(),
+    detail: cleanDetail
+  };
+  if (metaObj) entry.meta = metaObj;
+  p.timeline.unshift(entry);
+  p.updatedAt = new Date().toISOString();
+  p.synced = false;
+  saveState();
+  renderPtStrip();
+  scheduleAutoSync();
+  return true;
+}
+
+function addTimeline(title, detail, category='Cálculo', metaObj=null){
   const p = activePt();
   if (!p) { toast('Modo Avulso: vincule um paciente acima para salvar no prontuário.'); return false; }
   p.timeline = p.timeline || [];
-  p.timeline.unshift({ id: 't'+Date.now()+Math.random().toString(36).slice(2,5), at: new Date().toISOString(), category, title, detail });
+  let finalCat = category;
+  if (category === 'Cálculo') {
+    const inferred = inferTimelineCategoryFromTitle(title, 'Cálculo');
+    if (inferred !== 'Cálculo') finalCat = inferred;
+  }
+  let finalMeta = metaObj;
+  if (!finalMeta && /devolutiva/i.test(String(title||'')) && Array.isArray(window._devolRows)) {
+    const rows = window._devolRows.filter(r => r && (r.nome || r.valor));
+    if (rows.length) {
+      const noteEl = document.getElementById('u5_devol_note');
+      finalMeta = { kind:'devolutiva', rows: JSON.parse(JSON.stringify(rows)), note: noteEl ? noteEl.value.trim() : '' };
+    }
+  }
+  const entry = { id: 't'+Date.now()+Math.random().toString(36).slice(2,6), at: new Date().toISOString(), category: finalCat, title, detail };
+  if (finalMeta) entry.meta = finalMeta;
+  p.timeline.unshift(entry);
   p.updatedAt = new Date().toISOString();
   p.synced = false;
   saveState();
@@ -2001,14 +2272,7 @@ function renderProntuario(){
         <button class="btn-primary btn-block" data-action="add-evo">💾 Salvar Evolução</button>
       </div>
 
-      <div class="card"><h3>🕒 Linha do Tempo (${(p.timeline||[]).length})</h3>
-        ${(p.timeline||[]).length ? p.timeline.map(t=>`
-          <div class="tl-item">
-            <div class="tl-meta">${fmtDateTime(t.at)} • <span class="badge gray">${esc(t.category)}</span></div>
-            <strong>${esc(t.title)}</strong>
-            <div style="font-size:13px;white-space:pre-line;margin-top:2px;">${esc(t.detail)}</div>
-          </div>`).join('') : '<p class="muted">Nenhum registro ainda.</p>'}
-      </div>`;
+      ${renderTimelineSection(p)}`;
   } else if (ptTab === 'conduta') {
     const alerts = computeAlerts(p);
     html += `<div class="card"><h3>⚠️ Conduta Clínica &amp; Avisos Automáticos (${alerts.length})</h3>
@@ -2032,6 +2296,7 @@ function renderProntuario(){
       <div class="field" style="margin-top:12px;"><label>Adicionar item livre à prescrição</label><input type="text" id="rx_new" placeholder="Ex.: Dipirona gotas / Dieta / Cuidados..."></div>
       <div class="btn-row">
         <button class="btn-primary btn-sm" data-action="add-rx-manual">+ Adicionar Item</button>
+        ${rxs.length ? `<button class="btn-outline btn-sm" data-action="archive-rx-timeline">💾 Salvar Receita no Histórico</button>` : ''}
         <button class="btn-primary btn-sm" data-action="print-rx-timb">🖨️ Imprimir Receita (Timbrado)</button>
         <button class="btn-outline btn-sm" data-action="print-rx-clean">📄 Imprimir Limpa (SUS)</button>
         <button class="btn-outline btn-sm" data-action="copy-rx">📋 Copiar</button>
@@ -2041,6 +2306,195 @@ function renderProntuario(){
     </div>`;
   }
   return html;
+}
+
+function renderTimelineCardItems(list){
+  if (!list.length) {
+    return `<p class="muted" style="padding:8px 2px;">Nenhum registro nesta subaba${tlSearch ? ` para "${esc(tlSearch)}"` : ''}.</p>`;
+  }
+  return list.map(t => {
+    const b = getTimelineBucket(t);
+    const badgeCls = bucketBadgeClass(b, t.category);
+    const catLbl = bucketToCategoryLabel(b, t.category);
+    const detailStr = String(t.detail || '');
+    const lineCount = detailStr.split('\n').length;
+    const isLong = lineCount > 4 || detailStr.length > 290;
+    const cardCls = t.category === 'Alerta' ? 'b-alerta' : ('b-' + b);
+    return `
+      <div class="tl-card ${cardCls}" data-open-tl="${esc(t.id)}" title="Clique para abrir, editar ou reimprimir">
+        <div class="tl-head">
+          <div class="tl-meta">
+            <span>📅 ${fmtDateTime(t.at)}</span>
+            <span class="badge ${badgeCls}">${esc(catLbl)}</span>
+          </div>
+          <span class="tl-hint">👁️ Clique p/ abrir ou reimprimir</span>
+        </div>
+        <div class="tl-title">${esc(t.title || 'Registro Clínico')}</div>
+        <div class="tl-preview">${esc(detailStr)}</div>
+        ${isLong ? `<div class="tl-more">▸ Ler registro completo (${lineCount} linhas)...</div>` : ''}
+        <div class="tl-actions">
+          <button class="btn-outline btn-sm" data-action="tl-open" data-tlid="${esc(t.id)}">👁️ Abrir / Editar</button>
+          <button class="btn-primary btn-sm" data-action="tl-quick-print" data-tlid="${esc(t.id)}" data-mode="timbrado">🖨️ Timbrado A4</button>
+          <button class="btn-outline btn-sm" data-action="tl-quick-print" data-tlid="${esc(t.id)}" data-mode="limpo">📄 Limpo (SUS)</button>
+          <button class="btn-outline btn-sm" data-action="tl-quick-copy" data-tlid="${esc(t.id)}">📋 Copiar</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function getFilteredTimeline(p){
+  const all = ensureTimelineIds(p);
+  const q = tlSearch.trim().toLowerCase();
+  return all.filter(t => {
+    if (!t) return false;
+    if (tlSubTab !== 'all' && getTimelineBucket(t) !== tlSubTab) return false;
+    if (q) {
+      const hay = `${t.title||''} ${t.detail||''} ${t.category||''} ${fmtDateTime(t.at)}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function renderTimelineSection(p){
+  const all = ensureTimelineIds(p);
+  const counts = { all: all.length, evolucao: 0, exames: 0, prescricoes: 0, documentos: 0 };
+  all.forEach(t => {
+    const b = getTimelineBucket(t);
+    counts[b] = (counts[b] || 0) + 1;
+  });
+  const subTabs = [
+    ['all', `📋 Todos (${counts.all})`],
+    ['evolucao', `📝 Evoluções (${counts.evolucao})`],
+    ['exames', `🧪 Exames (${counts.exames})`],
+    ['prescricoes', `💊 Prescrições / Receitas (${counts.prescricoes})`],
+    ['documentos', `📜 Outros Documentos (${counts.documentos})`]
+  ];
+  const filtered = getFilteredTimeline(p);
+
+  return `<div class="card" id="tlCardSection">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <h3 style="margin:0;">🕒 Linha do Tempo &amp; Documentos Arquivados (${counts.all})</h3>
+      <button class="btn-outline btn-sm" data-action="open-new-tl-doc">+ Novo Documento / Receita Livre</button>
+    </div>
+    <div class="subtabs" style="margin-bottom:10px;">
+      ${subTabs.map(([k, lbl]) => `<button class="subtab ${tlSubTab===k?'active':''}" data-tlsub="${k}">${lbl}</button>`).join('')}
+    </div>
+    ${counts.all > 2 ? `<div class="filter-bar" style="margin-bottom:10px;">
+      <input id="tl_search_inp" type="search" value="${esc(tlSearch)}" placeholder="🔍 Buscar no histórico deste paciente (exame, medicação, atestado, data)...">
+    </div>` : ''}
+    <div id="tlListZone">${counts.all ? renderTimelineCardItems(filtered) : '<p class="muted">Nenhum registro salvo ainda. Evoluções, exames, receitas e atestados impressos ou salvos aparecerão organizados aqui.</p>'}</div>
+  </div>`;
+}
+
+function reprintTimelineRecord(title, detail, useTimbrado, dateStr, metaObj=null){
+  const parsedDevol = parseDevolutivaFromText(detail);
+  const isDevol = /devolutiva/i.test(String(title||'')) || parsedDevol.rows.length >= 2 || (metaObj && metaObj.kind === 'devolutiva');
+  if (isDevol) {
+    const rows = parsedDevol.rows.length ? parsedDevol.rows : ((metaObj && metaObj.rows) || []);
+    const note = parsedDevol.rows.length ? parsedDevol.note : ((metaObj && metaObj.note) || '');
+    if (rows.length) {
+      const blocks = buildDevolutivaPrintBlocks(rows, note);
+      printRichPages(title || 'DEVOLUTIVA COMENTADA DE EXAMES', blocks, 6, useTimbrado, { dateStr, skipAutoLog: true });
+      return;
+    }
+  }
+  printDocument(title || 'DOCUMENTO MÉDICO', detail || '', useTimbrado, { dateStr, skipAutoLog: true });
+}
+
+function openTimelineItemModal(tlId){
+  const p = activePt();
+  if (!p) return;
+  const all = ensureTimelineIds(p);
+  const t = all.find(x => x && x.id === tlId);
+  if (!t) return;
+
+  const b = getTimelineBucket(t);
+  const origDateOnly = t.at ? new Date(t.at).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR');
+  const todayDateOnly = new Date().toLocaleDateString('pt-BR');
+  const parsedDevol = parseDevolutivaFromText(t.detail);
+  const isDevol = (/devolutiva/i.test(String(t.title||'')) && parsedDevol.rows.length >= 1) || (t.meta && t.meta.kind === 'devolutiva');
+  const isRx = b === 'prescricoes';
+
+  document.querySelector('#modalBg .modal')?.classList.add('wide');
+  openModal(`
+    <div class="modal-hd">
+      <h3>📄 Registro do Prontuário (${fmtDateTime(t.at)})</h3>
+      <button class="btn-outline btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Título do Registro / Cabeçalho A4</label>
+        <input id="tlm_title" value="${esc(t.title || '')}">
+      </div>
+      <div class="field"><label>Subaba na Linha do Tempo</label>
+        <select id="tlm_bucket">
+          <option value="evolucao" ${b==='evolucao'?'selected':''}>📝 Evoluções</option>
+          <option value="exames" ${b==='exames'?'selected':''}>🧪 Exames</option>
+          <option value="prescricoes" ${b==='prescricoes'?'selected':''}>💊 Prescrições / Receitas</option>
+          <option value="documentos" ${b==='documentos'?'selected':''}>📜 Outros Documentos (Atestados / Declarações)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Data a exibir no cabeçalho da impressão A4</label>
+      <select id="tlm_datemode">
+        <option value="${esc(origDateOnly)}">📅 Manter data original do registro (${esc(origDateOnly)})</option>
+        ${todayDateOnly !== origDateOnly ? `<option value="${esc(todayDateOnly)}">📅 Atualizar impressão para a data de hoje (${esc(todayDateOnly)})</option>` : `<option value="${esc(todayDateOnly)}">📅 Data de hoje (${esc(todayDateOnly)})</option>`}
+      </select>
+    </div>
+    <div class="field">
+      <label>Conteúdo Completo (você pode ler ou ajustar o texto abaixo antes de reimprimir ou salvar)</label>
+      <textarea id="tlm_detail" style="min-height:250px;font-size:13.5px;line-height:1.52;">${esc(t.detail || '')}</textarea>
+    </div>
+    <div class="btn-row" style="margin-top:6px;">
+      <button class="btn-primary btn-sm" data-action="tlm-print" data-tlid="${esc(t.id)}" data-mode="timbrado">🖨️ ${isDevol ? 'Reimprimir Cartões Visuais (Timbrado A4)' : 'Imprimir no Timbrado A4'}</button>
+      <button class="btn-outline btn-sm" data-action="tlm-print" data-tlid="${esc(t.id)}" data-mode="limpo">📄 ${isDevol ? 'Reimprimir Cartões Limpo (SUS)' : 'Imprimir Limpo (SUS)'}</button>
+      <button class="btn-outline btn-sm" data-action="tlm-copy">📋 Copiar Texto</button>
+      <button class="btn-outline btn-sm" data-action="tlm-wa">💬 WhatsApp</button>
+      ${isDevol ? `<button class="btn-outline btn-sm" data-action="tlm-open-devol" data-tlid="${esc(t.id)}">📊 Abrir no Editor Visual de Devolutiva</button>` : ''}
+      ${isRx ? `<button class="btn-outline btn-sm" data-action="tlm-load-rx">💊 Carregar na Aba Prescrição Atual</button>` : ''}
+    </div>
+    <div class="btn-row" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line);justify-content:space-between;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-primary btn-sm" data-action="tlm-save" data-tlid="${esc(t.id)}">💾 Salvar Alterações</button>
+        <button class="btn-outline btn-sm" data-action="tlm-dup-today" data-tlid="${esc(t.id)}">➕ Salvar Cópia c/ Data de Hoje</button>
+      </div>
+      <button class="btn-danger btn-sm" data-action="tlm-delete" data-tlid="${esc(t.id)}">🗑️ Excluir Registro</button>
+    </div>
+  `);
+}
+
+function openNewQuickDocModal(){
+  const p = activePt();
+  if (!p) { toast('Vincule um paciente acima primeiro.'); return; }
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  document.querySelector('#modalBg .modal')?.classList.add('wide');
+  openModal(`
+    <div class="modal-hd">
+      <h3>+ Novo Documento / Receita / Pedido na Ficha</h3>
+      <button class="btn-outline btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="field"><label>Tipo / Subaba</label>
+        <select id="nqd_bucket" onchange="const t=document.getElementById('nqd_title');if(this.value==='prescricoes')t.value='RECEITUÁRIO MÉDICO';else if(this.value==='exames')t.value='SOLICITAÇÃO DE EXAMES';else if(this.value==='documentos')t.value='ATESTADO / DECLARAÇÃO MÉDICA';else t.value='EVOLUÇÃO CLÍNICA';">
+          <option value="prescricoes">💊 Prescrições / Receitas</option>
+          <option value="documentos">📜 Outros Documentos (Atestado / Declaração / Relatório)</option>
+          <option value="exames">🧪 Exames (Pedido / Resultado)</option>
+          <option value="evolucao">📝 Evoluções</option>
+        </select>
+      </div>
+      <div class="field"><label>Título no Cabeçalho A4</label>
+        <input id="nqd_title" value="RECEITUÁRIO MÉDICO">
+      </div>
+    </div>
+    <div class="field"><label>Conteúdo (${esc(p.name)} • ${hoje})</label>
+      <textarea id="nqd_detail" style="min-height:210px;" placeholder="Digite ou cole aqui a receita, atestado, declaração ou pedido de exames..."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn-primary btn-sm" data-action="nqd-save-only">💾 Apenas Salvar no Histórico</button>
+      <button class="btn-primary btn-sm" data-action="nqd-save-print" data-mode="timbrado">🖨️ Salvar &amp; Imprimir (Timbrado A4)</button>
+      <button class="btn-outline btn-sm" data-action="nqd-save-print" data-mode="limpo">📄 Salvar &amp; Imprimir Limpo (SUS)</button>
+    </div>
+  `);
 }
 
 function renderExamesTab(p){
@@ -2126,7 +2580,7 @@ function openModal(html){
   document.getElementById('modalContent').innerHTML = html;
   document.getElementById('modalBg').classList.add('open');
 }
-function closeModal(){ document.getElementById('modalBg').classList.remove('open'); }
+function closeModal(){ document.getElementById('modalBg').classList.remove('open'); document.querySelector('#modalBg .modal')?.classList.remove('wide'); }
 
 function openPatientForm(editPt){
   const p = editPt || {};
@@ -2516,10 +2970,164 @@ async function handleAction(action, target){
     const p = activePt(); if (!p) return;
     p.rx = []; p.updatedAt = new Date().toISOString(); p.synced = false; saveState(); render(); scheduleAutoSync(); return;
   }
+  if (action === 'archive-rx-timeline') {
+    const p = activePt(); if (!p) return;
+    if (!(p.rx||[]).length) { toast('Adicione ao menos 1 item à prescrição primeiro.'); return; }
+    const body = (p.rx||[]).map((r,i)=>`${i+1}) ${r.text}`).join('\n\n');
+    addTimeline('RECEITUÁRIO MÉDICO', body, 'Prescrição');
+    render();
+    return;
+  }
   if (action === 'print-rx-timb' || action === 'print-rx-clean') {
     const p = activePt(); if (!p) return;
     const body = (p.rx||[]).length ? (p.rx||[]).map((r,i)=>`${i+1}) ${r.text}`).join('\n\n') : 'Sem itens prescritos.';
     printDocument('RECEITUÁRIO MÉDICO', body, action === 'print-rx-timb');
+    return;
+  }
+
+  // Ações da Linha do Tempo (Abrir, Editar, Duplicar, Excluir e Reimprimir)
+  if (action === 'tl-open') { openTimelineItemModal(target.dataset.tlid); return; }
+  if (action === 'open-new-tl-doc') { openNewQuickDocModal(); return; }
+  if (action === 'nqd-save-only' || action === 'nqd-save-print') {
+    const p = activePt(); if (!p) return;
+    const bucket = valS('nqd_bucket') || 'documentos';
+    const title = valS('nqd_title') || 'DOCUMENTO MÉDICO';
+    const detail = valS('nqd_detail');
+    if (!detail) { toast('Preencha o conteúdo antes de salvar.'); return; }
+    const catMap = { evolucao:'Evolução', exames:'Exame', prescricoes:'Prescrição', documentos:'Documento' };
+    p.timeline = p.timeline || [];
+    p.timeline.unshift({
+      id: 't' + Date.now() + Math.random().toString(36).slice(2,6),
+      at: new Date().toISOString(),
+      category: catMap[bucket] || 'Documento',
+      bucket,
+      title,
+      detail
+    });
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    tlSubTab = bucket;
+    saveState(); closeModal(); render(); scheduleAutoSync();
+    if (action === 'nqd-save-print') {
+      reprintTimelineRecord(title, detail, target.dataset.mode === 'timbrado', new Date().toLocaleDateString('pt-BR'));
+    } else {
+      toast('Registro salvo na Linha do Tempo!');
+    }
+    return;
+  }
+  if (action === 'tl-quick-print') {
+    const p = activePt(); if (!p) return;
+    const t = ensureTimelineIds(p).find(x => x && x.id === target.dataset.tlid);
+    if (!t) return;
+    const origDate = t.at ? new Date(t.at).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR');
+    reprintTimelineRecord(t.title, t.detail, target.dataset.mode === 'timbrado', origDate, t.meta);
+    return;
+  }
+  if (action === 'tl-quick-copy') {
+    const p = activePt(); if (!p) return;
+    const t = ensureTimelineIds(p).find(x => x && x.id === target.dataset.tlid);
+    if (t) copyText(`${t.title}\n\n${t.detail}`, 'Registro copiado!');
+    return;
+  }
+  if (action === 'tlm-print') {
+    const p = activePt(); if (!p) return;
+    const t = ensureTimelineIds(p).find(x => x && x.id === target.dataset.tlid);
+    const title = valS('tlm_title') || (t && t.title) || 'DOCUMENTO MÉDICO';
+    const detail = valS('tlm_detail');
+    const dateStr = valS('tlm_datemode') || new Date().toLocaleDateString('pt-BR');
+    reprintTimelineRecord(title, detail, target.dataset.mode === 'timbrado', dateStr, t && t.meta);
+    return;
+  }
+  if (action === 'tlm-copy') {
+    copyText(`${valS('tlm_title')}\n\n${valS('tlm_detail')}`, 'Texto copiado!');
+    return;
+  }
+  if (action === 'tlm-wa') {
+    const txt = `${valS('tlm_title')}\n\n${valS('tlm_detail')}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
+    return;
+  }
+  if (action === 'tlm-open-devol') {
+    const p = activePt();
+    const t = p ? ensureTimelineIds(p).find(x => x && x.id === target.dataset.tlid) : null;
+    const detail = valS('tlm_detail') || (t && t.detail) || '';
+    const parsed = parseDevolutivaFromText(detail);
+    const rows = parsed.rows.length ? parsed.rows : ((t && t.meta && t.meta.rows) || []);
+    const note = parsed.rows.length ? parsed.note : ((t && t.meta && t.meta.note) || '');
+    if (!rows.length) { toast('Não foi possível extrair linhas estruturadas desta devolutiva.'); return; }
+    window._devolRows = JSON.parse(JSON.stringify(rows));
+    closeModal();
+    openModule('u5', 'bib_exames', 'devol');
+    setTimeout(() => {
+      const noteEl = document.getElementById('u5_devol_note');
+      if (noteEl && note) noteEl.value = note;
+    }, 60);
+    toast('Devolutiva carregada no editor visual!');
+    return;
+  }
+  if (action === 'tlm-load-rx') {
+    const raw = valS('tlm_detail');
+    if (!raw) return;
+    const lines = raw.split(/\n+/).map(l => l.replace(/^\s*\d+\s*[).:-]\s*/, '').trim()).filter(Boolean);
+    if (lines.length) {
+      addRxItems(lines, 'Histórico');
+      closeModal();
+      currentView = 'prontuario'; ptTab = 'prescricao'; render();
+    }
+    return;
+  }
+  if (action === 'tlm-save') {
+    const p = activePt(); if (!p) return;
+    const t = ensureTimelineIds(p).find(x => x && x.id === target.dataset.tlid);
+    if (!t) return;
+    const bucket = valS('tlm_bucket') || getTimelineBucket(t);
+    const catMap = { evolucao:'Evolução', exames:'Exame', prescricoes:'Prescrição', documentos:'Documento' };
+    t.title = valS('tlm_title') || t.title;
+    t.detail = valS('tlm_detail');
+    t.bucket = bucket;
+    t.category = catMap[bucket] || t.category;
+    if (t.meta && t.meta.kind === 'devolutiva') {
+      const reb = parseDevolutivaFromText(t.detail);
+      if (reb.rows.length) { t.meta.rows = reb.rows; t.meta.note = reb.note; }
+    }
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    saveState(); closeModal(); render(); toast('Registro atualizado!'); scheduleAutoSync();
+    return;
+  }
+  if (action === 'tlm-dup-today') {
+    const p = activePt(); if (!p) return;
+    const bucket = valS('tlm_bucket') || 'evolucao';
+    const catMap = { evolucao:'Evolução', exames:'Exame', prescricoes:'Prescrição', documentos:'Documento' };
+    const title = valS('tlm_title') || 'Registro Clínico';
+    const detail = valS('tlm_detail');
+    const newEntry = {
+      id: 't' + Date.now() + Math.random().toString(36).slice(2,6),
+      at: new Date().toISOString(),
+      category: catMap[bucket] || 'Evolução',
+      bucket,
+      title,
+      detail
+    };
+    const reb = parseDevolutivaFromText(detail);
+    if (/devolutiva/i.test(title) && reb.rows.length) {
+      newEntry.meta = { kind:'devolutiva', rows: reb.rows, note: reb.note };
+    }
+    p.timeline = p.timeline || [];
+    p.timeline.unshift(newEntry);
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    tlSubTab = bucket;
+    saveState(); closeModal(); render(); toast('Nova cópia salva com a data de hoje!'); scheduleAutoSync();
+    return;
+  }
+  if (action === 'tlm-delete') {
+    if (target.dataset.confirmed !== '1') {
+      target.dataset.confirmed = '1';
+      target.textContent = '⚠️ Clique novamente p/ confirmar exclusão';
+      return;
+    }
+    const p = activePt(); if (!p) return;
+    p.timeline = ensureTimelineIds(p).filter(x => x && x.id !== target.dataset.tlid);
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    saveState(); closeModal(); render(); toast('Registro removido da Linha do Tempo.'); scheduleAutoSync();
     return;
   }
   if (action === 'copy-rx' || action === 'wa-rx') {
@@ -2657,6 +3265,15 @@ document.addEventListener('click', (e) => {
   const ptBtn = e.target.closest('[data-pttab]');
   if (ptBtn) { ptTab = ptBtn.dataset.pttab; render(); return; }
 
+  const tlSubBtn = e.target.closest('[data-tlsub]');
+  if (tlSubBtn) { tlSubTab = tlSubBtn.dataset.tlsub; render(); return; }
+
+  const tlCardEl = e.target.closest('[data-open-tl]');
+  if (tlCardEl && !e.target.closest('[data-action]')) {
+    openTimelineItemModal(tlCardEl.dataset.openTl);
+    return;
+  }
+
   const stBtn = e.target.closest('[data-subtab]');
   if (stBtn) {
     const idx = stBtn.dataset.subtab.indexOf(':');
@@ -2719,6 +3336,13 @@ function applyLiveBinding(el){
 document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.tagName === 'INPUT' && applyLiveBinding(el)) return;
+  if (el.id === 'tl_search_inp') {
+    tlSearch = el.value;
+    const p = activePt();
+    const zone = document.getElementById('tlListZone');
+    if (p && zone) zone.innerHTML = renderTimelineCardItems(getFilteredTimeline(p));
+    return;
+  }
   if (el.id === 'global-search') {
     const q = el.value.trim().toLowerCase();
     const resBox = document.getElementById('search-results');

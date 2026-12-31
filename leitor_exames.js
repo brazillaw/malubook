@@ -1,5 +1,5 @@
 /* =========================================================================
-   MALUBOOK UNIFICADO — LEITOR & FORMATADOR UNIVERSAL DE EXAMES (v3 CALIBRADO)
+   MALUBOOK UNIFICADO — LEITOR & FORMATADOR UNIVERSAL DE EXAMES (v5 CALIBRADO)
    - Camada 1 (Offline Imediato): Parser Multi-Layout calibrado para:
      • Grupo Fleury (Fleury, a+, Alta — blocos 2 colunas + descarte Evolutivo)
      • Rede Dasa (Delboni, Lavoisier, SalomãoZoppi) & Apoio (Pardini, DB, Sabin)
@@ -49,7 +49,10 @@ function normalizeDate(str){
 
 function fmtBR(v){
   if (v == null || v === '') return '';
-  return String(v).trim().replace(/\s+/g, ' ').replace(/^([<>]\s*\d+)\.(\d+)$/, '$1,$2').replace(/^(-?\d+)\.(\d+)$/, '$1,$2');
+  const s = String(v).trim().replace(/\s+/g, ' ');
+  // Preserva ponto de milhar brasileiro (ex.: 4.220 / 244.000 / 1.060) sem trocar por vírgula!
+  if (/^[<>]?\s*-?[1-9]\d{0,2}(?:\.\d{3})+$/.test(s)) return s;
+  return s.replace(/^([<>]?\s*-?\d+)\.(\d+)$/, '$1,$2');
 }
 
 function toNum(v){
