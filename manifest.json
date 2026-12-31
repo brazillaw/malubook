@@ -1,0 +1,26 @@
+{
+  "name": "MaluBook — Clínica, Pediatria, Neo & Plantão",
+  "short_name": "MaluBook",
+  "description": "Plataforma clínica unificada offline & sincronizada: Neonatologia, Pediatria, Adulto, GO, Sala Vermelha, Puericultura, Ferramentas e Folhas A4.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F5F7",
+  "theme_color": "#6E1D34",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
