@@ -14,7 +14,7 @@ exports.handler = async (event) => {
   try {
     const body = JSON.parse(event.body || '{}');
     const expectedPin = String(process.env.APP_PIN || '0400').trim();
-    if (String(body.pin ?? '').trim() !== expectedPin) {
+    if (String(body.pin || '').trim() !== expectedPin) {
       return { statusCode: 401, body: JSON.stringify({ erro: 'PIN inválido.' }) };
     }
     const tipo = body.tipo || 'exame';

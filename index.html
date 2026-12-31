@@ -650,8 +650,39 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   .mod-nav-inner,.subtabs,.pills{scrollbar-width:thin;scrollbar-color:#94A3B8 #E8EDF3;}
 }
 
-/* MOTOR DE IMPRESSÃO A4 ELÁSTICO MULTIPÁGINA (TIMBRADO COM <IMG> REAL vs LIMPO SUS) */
+/* MOTOR DE IMPRESSÃO A4 ELÁSTICO MULTIPÁGINA (TIMBRADO 50% CENTRALIZADO: CABEÇALHO SÓ 1ª / RODAPÉ SÓ ÚLTIMA) */
 #printSheet,#rx-print-sheet{display:none;}
+#printSheet{
+  font-family:'Nunito',-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  color:#1E293B;background:#fff;
+}
+#printSheet .ps-title{
+  font-size:11.6pt;font-weight:800;color:#6E1D34;margin:0 0 4px 0;
+  border-bottom:1.5px solid #CBD5E1;padding-bottom:3px;text-transform:uppercase;letter-spacing:.3px;
+}
+#printSheet.clean-mode .ps-title{color:#1E293B;}
+#printSheet .ps-meta{font-size:9pt;color:#475569;margin-bottom:7px;font-weight:600;}
+#printSheet .ps-body{white-space:pre-wrap;font-size:10pt;line-height:1.44;color:#1E293B;flex:0 1 auto;}
+#printSheet .ps-rich{font-size:9.4pt;line-height:1.35;color:#1E293B;flex:0 1 auto;}
+#printSheet .ps-sign{
+  margin-top:8mm;width:74mm;margin-left:auto;margin-right:auto;
+  border-top:1px solid #475569;padding-top:3.5px;text-align:center;font-size:8.9pt;color:#334155;
+  break-inside:avoid;page-break-inside:avoid;
+}
+#printSheet .devol-print-row{
+  border:1px solid #CBD5E1;border-radius:6px;padding:4px 9px;margin-bottom:3.8px;
+  break-inside:avoid;page-break-inside:avoid;background:rgba(250,250,250,0.96);
+}
+#printSheet .devol-print-row strong{font-size:9.5pt !important;line-height:1.25 !important;}
+#printSheet .devol-print-row > div:first-child{margin-bottom:1.5px !important;}
+#printSheet .devol-print-row > div:last-child{font-size:8.7pt !important;line-height:1.32 !important;}
+#printSheet .timb-pgnum{
+  position:absolute;bottom:6mm;left:0;right:0;text-align:center;
+  font-size:8.3pt;font-weight:700;color:#64748B;z-index:2;pointer-events:none;
+}
+#printSheet .timb-page.has-ftr .timb-pgnum{
+  left:auto;right:11mm;bottom:7.2mm;text-align:right;
+}
 @media screen{
   body.doc-printing #printSheet{
     display:block !important;position:fixed !important;left:-12000px !important;top:0 !important;
@@ -677,49 +708,31 @@ body.dark .modal-hd h3{color:#F8FAFC;}
     -webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;
   }
   .timb-page{
-    width:210mm !important;box-sizing:border-box !important;position:relative !important;
+    width:210mm !important;height:296.5mm !important;max-height:296.5mm !important;
+    box-sizing:border-box !important;position:relative !important;overflow:hidden !important;
     page-break-after:always !important;break-after:page !important;
     page-break-inside:avoid !important;break-inside:avoid !important;
-    margin:0 !important;padding:0 !important;background:#fff !important;
+    margin:0 !important;padding:0 !important;background:#fff !important;display:block !important;
   }
   .timb-page:last-child{page-break-after:auto !important;break-after:auto !important;}
-  #printSheet.with-timbrado .timb-page{
-    height:296.5mm !important;max-height:296.5mm !important;overflow:hidden !important;display:block !important;
-  }
-  #printSheet.with-timbrado .timb-bg{
+  .timb-hdr{
     position:absolute !important;top:0 !important;left:0 !important;
-    width:210mm !important;height:296.5mm !important;object-fit:fill !important;
+    width:210mm !important;height:35.64mm !important;object-fit:fill !important;
     z-index:0 !important;pointer-events:none !important;display:block !important;margin:0 !important;padding:0 !important;
   }
-  #printSheet.with-timbrado .timb-inner{
+  .timb-ftr{
+    position:absolute !important;bottom:0 !important;left:0 !important;
+    width:210mm !important;height:26.73mm !important;object-fit:fill !important;
+    z-index:0 !important;pointer-events:none !important;display:block !important;margin:0 !important;padding:0 !important;
+  }
+  .timb-inner{
     position:relative !important;z-index:1 !important;
     width:210mm !important;height:296.5mm !important;box-sizing:border-box !important;
-    padding:55.5mm 18mm 37.5mm 18mm !important;
+    padding:11.5mm 11mm 13.5mm 11mm !important;
     display:flex !important;flex-direction:column !important;
   }
-  #printSheet.clean-mode .timb-page{
-    min-height:auto !important;height:auto !important;overflow:visible !important;
-    padding:15mm 18mm 16mm 18mm !important;display:block !important;
-  }
-  #printSheet.clean-mode .timb-inner{
-    position:relative !important;z-index:1 !important;padding:0 !important;display:flex !important;flex-direction:column !important;
-  }
-  #printSheet .ps-title{
-    font-size:12.2pt;font-weight:800;color:#6E1D34;margin:0 0 6px 0;
-    border-bottom:1.5px solid #CBD5E1;padding-bottom:3px;text-transform:uppercase;letter-spacing:.3px;
-  }
-  #printSheet.clean-mode .ps-title{color:#1E293B;}
-  #printSheet .ps-meta{font-size:9.3pt;color:#475569;margin-bottom:9px;font-weight:600;}
-  #printSheet .ps-body{white-space:pre-wrap;font-size:10.2pt;line-height:1.48;color:#1E293B;flex:1;}
-  #printSheet .ps-rich{font-size:9.8pt;line-height:1.42;color:#1E293B;flex:1;}
-  #printSheet .ps-sign{
-    margin-top:9mm;width:76mm;margin-left:auto;margin-right:auto;
-    border-top:1px solid #475569;padding-top:4px;text-align:center;font-size:9.1pt;color:#334155;
-  }
-  .devol-print-row{
-    border:1px solid #CBD5E1;border-radius:7px;padding:5.5px 9px;margin-bottom:5px;
-    break-inside:avoid;page-break-inside:avoid;background:rgba(250,250,250,0.94);
-  }
+  .timb-page.has-hdr .timb-inner{padding-top:32.5mm !important;}
+  .timb-page.has-ftr .timb-inner{padding-bottom:21.5mm !important;}
   /* Impressão direta de Folhas A4 (Unidade 7) */
   body:not(.doc-printing) #pin-screen,
   body:not(.doc-printing) .topbar,
@@ -1342,54 +1355,205 @@ function renderAdBar(mode='full'){
 // ===== MOTOR DE IMPRESSÃO A4 ELÁSTICO MULTIPÁGINA =====
 function isSusMode(){ return (state.brandMode || 'sus') === 'sus'; }
 
-function paginateTextForTimbrado(text, maxLinesPerPage=34){
-  const rawLines = String(text || '').split('\n');
-  const wrapped = [];
+// Quebra linhas muito longas sem cortar palavras para medição exata em A4 (largura útil 188mm)
+function splitTextIntoMeasurableLines(text, maxChars=104){
+  const rawLines = String(text || '').replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
   rawLines.forEach(line => {
-    if (line.length <= 88) wrapped.push(line);
-    else {
-      let cur = line;
-      while (cur.length > 88) {
-        let cut = cur.lastIndexOf(' ', 88);
-        if (cut < 40) cut = 88;
-        wrapped.push(cur.slice(0, cut));
-        cur = cur.slice(cut).trimStart();
-      }
-      if (cur) wrapped.push(cur);
+    if (line.length <= maxChars) { out.push(line); return; }
+    let cur = line;
+    while (cur.length > maxChars) {
+      let cut = cur.lastIndexOf(' ', maxChars);
+      if (cut < 45) cut = maxChars;
+      out.push(cur.slice(0, cut));
+      cur = cur.slice(cut).trimStart();
     }
+    if (cur) out.push(cur);
   });
-  const pages = [];
-  for (let i = 0; i < wrapped.length; i += maxLinesPerPage) {
-    pages.push(wrapped.slice(i, i + maxLinesPerPage).join('\n'));
-  }
-  return pages.length ? pages : [''];
+  return out.length ? out : [''];
 }
 
-// Pré-carrega timbrado.jpg em memória (DataURL) para impressão instantânea e 100% independente de "Gráficos de segundo plano"
-let _timbradoDataUrl = '';
+// Pré-carrega e fatia timbrado.jpg em Cabeçalho (1ª folha) e Rodapé (última folha), centralizados e a 50%
+let _timbradoSlices = null;
 let _timbradoLoadPromise = null;
 function preloadTimbradoAsset(){
-  if (_timbradoDataUrl) return Promise.resolve(_timbradoDataUrl);
+  if (_timbradoSlices) return Promise.resolve(_timbradoSlices);
   if (_timbradoLoadPromise) return _timbradoLoadPromise;
-  _timbradoLoadPromise = fetch('./timbrado.jpg', { cache: 'force-cache' })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })
-    .then(blob => new Promise((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onload = () => { _timbradoDataUrl = String(fr.result || ''); resolve(_timbradoDataUrl); };
-      fr.onerror = reject;
-      fr.readAsDataURL(blob);
-    }))
-    .catch(() => { _timbradoLoadPromise = null; return './timbrado.jpg'; });
+  _timbradoLoadPromise = new Promise((resolve) => {
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      try {
+        const W = img.naturalWidth, H = img.naturalHeight;
+        let hdrCanvas = document.createElement('canvas');
+        let ftrCanvas = document.createElement('canvas');
+        if (W >= 2000) {
+          // Novo timbrado.jpg 300-DPI (2480x3508) já reduzido em 50% e centralizado
+          const hH = Math.round(H * 0.12);
+          const fH = Math.round(H * 0.09);
+          hdrCanvas.width = W; hdrCanvas.height = hH;
+          const hCtx = hdrCanvas.getContext('2d');
+          hCtx.fillStyle = '#FFFFFF'; hCtx.fillRect(0, 0, W, hH);
+          hCtx.drawImage(img, 0, 0, W, hH, 0, 0, W, hH);
+
+          ftrCanvas.width = W; ftrCanvas.height = fH;
+          const fCtx = ftrCanvas.getContext('2d');
+          fCtx.fillStyle = '#FFFFFF'; fCtx.fillRect(0, 0, W, fH);
+          fCtx.drawImage(img, 0, H - fH, W, fH, 0, 0, W, fH);
+        } else {
+          // Fallback automático caso o navegador ainda tenha o timbrado antigo (1240x1754) em cache: reduz 50% e centraliza!
+          const W300 = 2480, hH = 421, fH = 316;
+          hdrCanvas.width = W300; hdrCanvas.height = hH;
+          const hCtx = hdrCanvas.getContext('2d');
+          hCtx.fillStyle = '#FFFFFF'; hCtx.fillRect(0, 0, W300, hH);
+          const sxH = Math.round(54 * W / 1240), syH = Math.round(59 * H / 1754);
+          const swH = Math.round(798 * W / 1240), shH = Math.round(265 * H / 1754);
+          hCtx.drawImage(img, sxH, syH, swH, shH, Math.round((W300 - 798) / 2), 77, 798, 265);
+
+          ftrCanvas.width = W300; ftrCanvas.height = fH;
+          const fCtx = ftrCanvas.getContext('2d');
+          fCtx.fillStyle = '#FFFFFF'; fCtx.fillRect(0, 0, W300, fH);
+          const sxF = Math.round(55 * W / 1240), syF = Math.round(1547 * H / 1754);
+          const swF = Math.round(1131 * W / 1240), shF = Math.round(144 * H / 1754);
+          fCtx.drawImage(img, sxF, syF, swF, shF, Math.round((W300 - 1131) / 2), fH - 77 - 144, 1131, 144);
+        }
+        _timbradoSlices = {
+          header: hdrCanvas.toDataURL('image/jpeg', 0.93),
+          footer: ftrCanvas.toDataURL('image/jpeg', 0.93)
+        };
+        resolve(_timbradoSlices);
+      } catch (err) {
+        _timbradoLoadPromise = null;
+        resolve(null);
+      }
+    };
+    img.onerror = () => { _timbradoLoadPromise = null; resolve(null); };
+    img.src = './timbrado.jpg';
+  });
   return _timbradoLoadPromise;
 }
 setTimeout(preloadTimbradoAsset, 250);
 
+// Empacotador elástico baseado na altura real em mm de cada bloco/linha:
+// - 1 folha: Cabeçalho + Conteúdo + Assinatura + Rodapé
+// - 2+ folhas: 1ª só Cabeçalho | Meio só nº página (271,5mm úteis!) | Última Assinatura + Rodapé
+function packHeightsIntoPages(items, heightsMm, caps, minLastCount=1){
+  const N = items.length;
+  if (!N) return [['']];
+  const totalH = heightsMm.reduce((a, b) => a + b, 0);
+  if (totalH <= caps.single) return [items.slice()];
+
+  const pages = [];
+  let i = 0;
+  const maxFirstEnd = Math.max(1, N - minLastCount);
+  let used = 0, p1 = [];
+  while (i < maxFirstEnd && (used + heightsMm[i] <= caps.first || p1.length === 0)) {
+    p1.push(items[i]);
+    used += heightsMm[i];
+    i++;
+  }
+  pages.push(p1);
+
+  while (i < N) {
+    let remH = 0;
+    for (let k = i; k < N; k++) remH += heightsMm[k];
+    if (remH <= caps.last) {
+      pages.push(items.slice(i));
+      break;
+    }
+    const maxMidEnd = Math.max(i + 1, N - minLastCount);
+    let mUsed = 0, mid = [];
+    while (i < maxMidEnd && (mUsed + heightsMm[i] <= caps.middle || mid.length === 0)) {
+      mid.push(items[i]);
+      mUsed += heightsMm[i];
+      i++;
+    }
+    pages.push(mid);
+  }
+  return pages.length ? pages : [items.slice()];
+}
+
+// Mede alturas reais em mm dentro de #printSheet (largura útil de 188mm = 210mm - 2x11mm)
+function measureAndPackForA4(sheet, title, meta, signTxt, htmlItems, isPlainLines, allowTimbrado){
+  document.body.classList.add('doc-printing');
+  sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
+  sheet.innerHTML = `<div id="_mbProbe" style="width:188mm;margin:0;padding:0;box-sizing:border-box;">
+    <div id="_mbProbeHead"><div class="ps-title">${esc(title)}</div><div class="ps-meta">${esc(meta)}</div></div>
+    <div id="_mbProbeSign"><div class="ps-sign">${esc(signTxt)}</div></div>
+    <div id="_mbProbeItems" class="${isPlainLines ? 'ps-body' : 'ps-rich'}"></div>
+  </div>`;
+
+  const probe = document.getElementById('_mbProbe');
+  const probeW = probe ? probe.getBoundingClientRect().width : 0;
+  const pxPerMm = probeW > 50 ? (probeW / 188) : (96 / 25.4);
+  const headEl = document.getElementById('_mbProbeHead');
+  const signEl = document.getElementById('_mbProbeSign');
+  const itemsWrap = document.getElementById('_mbProbeItems');
+
+  const headMm = headEl ? ((headEl.getBoundingClientRect().height / pxPerMm) + 2.5) : 13;
+  const signMm = signEl ? ((signEl.getBoundingClientRect().height / pxPerMm) + 8.5) : 14;
+
+  if (isPlainLines) {
+    itemsWrap.innerHTML = htmlItems.map(ln => `<div style="white-space:pre-wrap;min-height:1.44em;margin:0;padding:0;">${ln ? esc(ln) : ' '}</div>`).join('');
+  } else {
+    itemsWrap.innerHTML = htmlItems.map(blk => `<div style="padding-bottom:3.8px;margin:0;">${blk}</div>`).join('');
+  }
+
+  const children = Array.from(itemsWrap.children);
+  const heightsMm = children.map(ch => {
+    const h = ch.getBoundingClientRect().height / pxPerMm;
+    return (h > 0.5 ? h : (isPlainLines ? 5.1 : 12.5)) * 1.03;
+  });
+
+  const topFirst = allowTimbrado ? 32.5 : 11.5;
+  const topOther = 11.5;
+  const botLast = allowTimbrado ? 21.5 : 13.5;
+  const botOther = 13.5;
+  const safety = 4.5;
+
+  const caps = {
+    single: 296.5 - topFirst - botLast - headMm - signMm - safety,
+    first:  296.5 - topFirst - botOther - headMm - safety,
+    middle: 296.5 - topOther - botOther - safety,
+    last:   296.5 - topOther - botLast - signMm - safety
+  };
+
+  return packHeightsIntoPages(htmlItems, heightsMm, caps, isPlainLines ? Math.min(2, htmlItems.length) : 1);
+}
+
+function buildA4PagesHtml(chunks, title, meta, signTxt, slices, allowTimbrado, isPlainText){
+  const total = chunks.length;
+  return chunks.map((ch, idx) => {
+    const isFirst = idx === 0;
+    const isLast = idx === total - 1;
+    const showHdr = Boolean(allowTimbrado && isFirst && slices && slices.header);
+    const showFtr = Boolean(allowTimbrado && isLast && slices && slices.footer);
+    const cls = ['timb-page'];
+    if (allowTimbrado && isFirst) cls.push('has-hdr');
+    if (allowTimbrado && isLast) cls.push('has-ftr');
+
+    const bodyHtml = isPlainText
+      ? `<div class="ps-body">${esc(ch.join('\n'))}</div>`
+      : `<div class="ps-rich">${ch.join('')}</div>`;
+
+    return `<div class="${cls.join(' ')}">
+      ${showHdr ? `<img class="timb-hdr" src="${slices.header}" loading="eager" decoding="sync" alt="">` : ''}
+      ${showFtr ? `<img class="timb-ftr" src="${slices.footer}" loading="eager" decoding="sync" alt="">` : ''}
+      <div class="timb-inner">
+        ${isFirst ? `<div class="ps-title">${esc(title)}</div><div class="ps-meta">${esc(meta)}</div>` : ''}
+        ${bodyHtml}
+        ${isLast ? `<div class="ps-sign">${esc(signTxt)}</div>` : ''}
+      </div>
+      ${total > 1 ? `<div class="timb-pgnum">${idx + 1} / ${total}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
 async function printDocument(title, bodyText, useTimbrado=true, opts={}){
   const sheet = document.getElementById('printSheet');
   if (!sheet) { window.print(); return; }
-  // Botões genéricos (doPrintRx) já passam !isSusMode(); botões explícitos "Imprimir no Timbrado A4" imprimem sempre com timbrado!
   const allowTimbrado = Boolean(useTimbrado);
-  const timbSrc = allowTimbrado ? (await preloadTimbradoAsset() || './timbrado.jpg') : '';
+  const slices = allowTimbrado ? await preloadTimbradoAsset() : null;
   const p = activePt();
   if (p && !(opts && opts.skipAutoLog) && !/^PRONTU[AÁ]RIO\s+CL[IÍ]NICO/i.test(String(title||''))) {
     autoArchiveToTimeline(title || 'DOCUMENTO MÉDICO', bodyText || '');
@@ -1399,35 +1563,19 @@ async function printDocument(title, bodyText, useTimbrado=true, opts={}){
   const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${dateLbl}${p && p.reg ? ' • Reg: '+p.reg : ''}`;
   const signTxt = allowTimbrado ? `${CFG.DOCTOR.name} • ${CFG.DOCTOR.crm}` : 'Assinatura e Carimbo (CRM)';
 
+  const lines = splitTextIntoMeasurableLines(bodyText, 104);
+  const pageChunks = measureAndPackForA4(sheet, title, meta, signTxt, lines, true, allowTimbrado);
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
-  if (!allowTimbrado) {
-    sheet.innerHTML = `<div class="timb-page"><div class="timb-inner">
-      <div class="ps-title">${esc(title)}</div>
-      <div class="ps-meta">${esc(meta)}</div>
-      <div class="ps-body">${esc(bodyText)}</div>
-      <div class="ps-sign">${esc(signTxt)}</div>
-    </div></div>`;
-  } else {
-    const pages = paginateTextForTimbrado(bodyText, 29);
-    sheet.innerHTML = pages.map((pgTxt, idx) => `<div class="timb-page">
-      <img class="timb-bg" src="${timbSrc}" loading="eager" decoding="sync" alt="">
-      <div class="timb-inner">
-        <div class="ps-title">${esc(title)}${pages.length > 1 ? ` (Folha ${idx+1}/${pages.length})` : ''}</div>
-        <div class="ps-meta">${esc(meta)}</div>
-        <div class="ps-body">${esc(pgTxt)}</div>
-        ${idx === pages.length - 1 ? `<div class="ps-sign">${esc(signTxt)}</div>` : `<div style="font-size:8.5pt;color:#64748B;text-align:right;margin-top:4mm;">Continua na folha ${idx+2}/${pages.length} →</div>`}
-      </div>
-    </div>`).join('');
-  }
+  sheet.innerHTML = buildA4PagesHtml(pageChunks, title, meta, signTxt, slices, allowTimbrado, true);
   await triggerSheetPrint(sheet, allowTimbrado);
 }
 
-// Impressão rica com paginação automática de cartões (ex.: Devolutiva Visual com 5, 15 ou 30 exames!)
-async function printRichPages(title, itemBlocksHtmlArray, itemsPerPage=6, useTimbrado=true, opts={}){
+// Impressão rica com paginação elástica medida por altura real (aproveita toda a área útil da folha A4!)
+async function printRichPages(title, itemBlocksHtmlArray, _itemsPerPageIgnored=0, useTimbrado=true, opts={}){
   const sheet = document.getElementById('printSheet');
   if (!sheet) { window.print(); return; }
   const allowTimbrado = Boolean(useTimbrado);
-  const timbSrc = allowTimbrado ? (await preloadTimbradoAsset() || './timbrado.jpg') : '';
+  const slices = allowTimbrado ? await preloadTimbradoAsset() : null;
   const p = activePt();
   if (p && !(opts && opts.skipAutoLog) && /devolutiva/i.test(String(title||'')) && Array.isArray(window._devolRows)) {
     const rows = window._devolRows.filter(r => r && (r.nome || r.valor));
@@ -1444,32 +1592,18 @@ async function printRichPages(title, itemBlocksHtmlArray, itemsPerPage=6, useTim
   const dateLbl = (opts && opts.dateStr) ? opts.dateStr : new Date().toLocaleDateString('pt-BR');
   const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${dateLbl}`;
   const signTxt = allowTimbrado ? `${CFG.DOCTOR.name} • ${CFG.DOCTOR.crm}` : 'Assinatura e Carimbo (CRM)';
+
+  const validBlocks = (itemBlocksHtmlArray && itemBlocksHtmlArray.length) ? itemBlocksHtmlArray : [''];
+  const pageChunks = measureAndPackForA4(sheet, title, meta, signTxt, validBlocks, false, allowTimbrado);
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
-
-  const chunks = [];
-  // Máximo 6 cartões por página no timbrado (respeitando 55,5mm topo e 37,5mm rodapé) e 10 por página no modo limpo
-  const step = allowTimbrado ? Math.min(itemsPerPage || 6, 6) : 10;
-  for (let i = 0; i < itemBlocksHtmlArray.length; i += step) {
-    chunks.push(itemBlocksHtmlArray.slice(i, i + step));
-  }
-  if (!chunks.length) chunks.push(['']);
-
-  sheet.innerHTML = chunks.map((ch, idx) => `<div class="timb-page">
-    ${allowTimbrado ? `<img class="timb-bg" src="${timbSrc}" loading="eager" decoding="sync" alt="">` : ''}
-    <div class="timb-inner">
-      <div class="ps-title">${esc(title)}${chunks.length > 1 ? ` (Folha ${idx+1}/${chunks.length})` : ''}</div>
-      <div class="ps-meta">${esc(meta)}</div>
-      <div class="ps-rich">${ch.join('')}</div>
-      ${idx === chunks.length - 1 ? `<div class="ps-sign">${esc(signTxt)}</div>` : `<div style="font-size:8.5pt;color:#64748B;text-align:right;margin-top:3mm;">Continua na folha ${idx+2}/${chunks.length} →</div>`}
-    </div>
-  </div>`).join('');
+  sheet.innerHTML = buildA4PagesHtml(pageChunks, title, meta, signTxt, slices, allowTimbrado, false);
   await triggerSheetPrint(sheet, allowTimbrado);
 }
 
 async function triggerSheetPrint(sheet, checkImages=false){
   document.body.classList.add('doc-printing');
   if (checkImages && sheet) {
-    const imgs = Array.from(sheet.querySelectorAll('img.timb-bg'));
+    const imgs = Array.from(sheet.querySelectorAll('img.timb-hdr, img.timb-ftr'));
     await Promise.race([
       Promise.all(imgs.map(img => new Promise(resolve => {
         const done = () => {
@@ -1481,8 +1615,8 @@ async function triggerSheetPrint(sheet, checkImages=false){
       }))),
       new Promise(r => setTimeout(r, 1500))
     ]);
-    if (imgs.length && imgs[0].naturalWidth === 0) {
-      toast('⚠️ Não foi possível carregar ./timbrado.jpg — verifique se o arquivo timbrado.jpg está na raiz do GitHub.');
+    if (allowTimbradoWarn(checkImages, imgs)) {
+      toast('⚠️ Não foi possível carregar ./timbrado.jpg — verifique se timbrado.jpg está na raiz do GitHub.');
     }
   }
   let cleaned = false;
@@ -1498,7 +1632,6 @@ async function triggerSheetPrint(sheet, checkImages=false){
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   setTimeout(() => {
     window.print();
-    // Fallback suave para navegadores mobile que não disparam afterprint: limpa apenas quando o usuário voltar a tocar na tela
     setTimeout(() => {
       if (!cleaned) {
         window.addEventListener('pointerdown', cleanup, true);
@@ -1506,6 +1639,9 @@ async function triggerSheetPrint(sheet, checkImages=false){
       }
     }, 800);
   }, 60);
+}
+function allowTimbradoWarn(checkImages, imgs){
+  return checkImages && (!imgs.length || imgs[0].naturalWidth === 0);
 }
 
 let PRINT_BANK = [];

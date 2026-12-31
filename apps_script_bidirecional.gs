@@ -1,14 +1,12 @@
 /**
- * MALUBOOK UNIFICADO — GOOGLE APPS SCRIPT (SYNC BIDIRECIONAL + PASTA FIXA)
- * Pasta fixa pré-configurada: 1pNKAeZfcWykPSp6nEssCkvCgWjHHE7Hn
- * Compatível com a rota atual (/exec) e com mesclagem automática por data/hora (updatedAt).
- * Para ativar a busca automática de fichas em computadores novos:
- * cole este código no seu projeto do Google Apps Script e clique em
- * Implantar -> Gerenciar implantações -> Editar -> Nova versão -> Implantar.
+ * MALUBOOK UNIFICADO — GOOGLE APPS SCRIPT (SYNC BIDIRECIONAL + PASTA FIXA + LOCK)
+ * Compatível com o script já implantado na conversa (Neonatologia_Backup_Total.json)
+ * e com fallback automático para a pasta fixa configurada.
  */
 const FIXED_FOLDER_ID = '1pNKAeZfcWykPSp6nEssCkvCgWjHHE7Hn';
 const DEFAULT_FOLDER_NAME = 'MaluBook_Prontuarios_Fixos';
-const DB_FILENAME = 'MaluBook_Prontuarios_DB.json';
+const DB_FILENAME = 'Neonatologia_Backup_Total.json';
+const ALT_FILENAMES = ['Neonatologia_Backup_Total.json', 'MaluBook_Prontuarios_DB.json', 'MaluBook_Database.json'];
 
 function extractFolderId(raw) {
   if (!raw || raw === 'AUTO_PASTA_FIXA') return '';
@@ -28,15 +26,18 @@ function getTargetFolder(rawFolderId) {
 }
 
 function readCloudPatients(folder) {
-  const files = folder.getFilesByName(DB_FILENAME);
-  if (!files.hasNext()) return [];
-  try {
-    const content = files.next().getBlob().getDataAsString('UTF-8');
-    const parsed = JSON.parse(content);
-    return Array.isArray(parsed.patients) ? parsed.patients : [];
-  } catch (e) {
-    return [];
+  for (let i = 0; i < ALT_FILENAMES.length; i++) {
+    const files = folder.getFilesByName(ALT_FILENAMES[i]);
+    if (files.hasNext()) {
+      try {
+        const content = files.next().getBlob().getDataAsString('UTF-8');
+        const parsed = JSON.parse(content);
+        if (Array.isArray(parsed)) return parsed;
+        if (parsed && Array.isArray(parsed.patients)) return parsed.patients;
+      } catch (e) {}
+    }
   }
+  return [];
 }
 
 function mergePatientsByTimestamp(cloudList, incomingList, deletedIds) {
@@ -51,12 +52,12 @@ function mergePatientsByTimestamp(cloudList, incomingList, deletedIds) {
     if (!cur) {
       map[p.id] = p;
     } else {
-      const tNew = new Date(p.updatedAt || 0).getTime();
-      const tCur = new Date(cur.updatedAt || 0).getTime();
+      const tNew = new Date(p.updatedAt || 0).getTime() || 0;
+      const tCur = new Date(cur.updatedAt || 0).getTime() || 0;
       map[p.id] = (tNew >= tCur) ? p : cur;
     }
   });
-  return Object.values(map).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+  return Object.values(map).sort((a, b) => (new Date(b.updatedAt || 0).getTime() || 0) - (new Date(a.updatedAt || 0).getTime() || 0));
 }
 
 function upsertFile(folder, name, content, mimeType) {
@@ -64,46 +65,47 @@ function upsertFile(folder, name, content, mimeType) {
   if (it.hasNext()) {
     const file = it.next();
     file.setContent(content);
+    while (it.hasNext()) { try { it.next().setTrashed(true); } catch (e) {} }
     return file;
   }
   return folder.createFile(name, content, mimeType || MimeType.PLAIN_TEXT);
 }
 
 function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.tryLock(15000);
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const folder = getTargetFolder(body.folderId);
+    const cloudPts = readCloudPatients(folder);
 
     if (body.action === 'ping') {
-      const cloudPts = readCloudPatients(folder);
       return ContentService.createTextOutput(JSON.stringify({
         ok: true,
         pasta: folder.getName(),
-        folderId: folder.getId(),
         totalPacientes: cloudPts.length,
+        bidirectional: true,
         patients: cloudPts,
         mensagem: 'Conexão confirmada com a pasta "' + folder.getName() + '" (' + cloudPts.length + ' prontuário(s) na nuvem).'
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
     if (body.action === 'pull') {
-      const cloudPts = readCloudPatients(folder);
       return ContentService.createTextOutput(JSON.stringify({
         ok: true,
         pasta: folder.getName(),
-        folderId: folder.getId(),
         totalPacientes: cloudPts.length,
+        bidirectional: true,
         patients: cloudPts
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
-    // action === 'sync'
-    const cloudPts = readCloudPatients(folder);
     const merged = mergePatientsByTimestamp(cloudPts, body.patients || [], body.deletedIds || []);
     merged.forEach(p => { p.synced = true; });
 
     upsertFile(folder, DB_FILENAME, JSON.stringify({
-      updatedAt: new Date().toISOString(),
+      atualizadoEm: new Date().toISOString(),
+      versao: 'malubook-unificado-2026-v2',
       totalPacientes: merged.length,
       patients: merged
     }, null, 2), MimeType.PLAIN_TEXT);
@@ -119,8 +121,8 @@ function doPost(e) {
     return ContentService.createTextOutput(JSON.stringify({
       ok: true,
       pasta: folder.getName(),
-      folderId: folder.getId(),
       totalPacientes: merged.length,
+      bidirectional: true,
       patients: merged
     })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -128,5 +130,7 @@ function doPost(e) {
       ok: false,
       erro: err.message || String(err)
     })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    try { lock.releaseLock(); } catch (e) {}
   }
 }
