@@ -648,8 +648,20 @@ function handleAction(action, target, ctx){
     ctx.toast(`Meta Dengue calculada: ${tot} mL/dia!`);
     return true;
   }
-  if (action === 'u7-print-doc4-card' || action === 'u7-print-infog-card') {
-    window.print();
+  if (action === 'u7-print-doc4-card') {
+    const sheets = (window.KIT && window.KIT.doc4_sheets) || [];
+    const cur = sheets[ST.doc4Idx] || sheets[0];
+    const tName = cur ? cur.title : 'ORIENTAÇÃO MÉDICA A4';
+    if (ctx.printNativeA4) ctx.printNativeA4(tName, { dateStr: ST.doc4Date });
+    else window.print();
+    return true;
+  }
+  if (action === 'u7-print-infog-card') {
+    const sel = ctx.subTab.u7_infog || INFOGRAPHICS[0].id;
+    const cur = INFOGRAPHICS.find(x => x.id === sel) || INFOGRAPHICS[0];
+    const tName = cur ? cur.t : 'GUIA PASSO A PASSO';
+    if (ctx.printNativeA4) ctx.printNativeA4(tName);
+    else window.print();
     return true;
   }
   if (action === 'u7-print-doc4-timb' || action === 'u7-copy-doc4' || action === 'u7-wa-doc4' || action === 'u7-save-doc4') {

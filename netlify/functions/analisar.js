@@ -1,26 +1,53 @@
+const JSON_HEADERS = {
+  'Content-Type': 'application/json; charset=utf-8',
+  'Cache-Control': 'no-store'
+};
+
 exports.handler = async (event) => {
   if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, body: JSON.stringify({ erro: 'Método não permitido' }) };
+    return {
+      statusCode: 405,
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ erro: 'Método não permitido.', codigo: 'METHOD_NOT_ALLOWED' })
+    };
   }
-  const apiKey = process.env.GEMINI_API_KEY;
+
+  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) {
     return {
       statusCode: 503,
+      headers: JSON_HEADERS,
       body: JSON.stringify({
-        erro: 'Chave GEMINI_API_KEY não configurada no Netlify (Site configuration -> Environment variables).'
+        codigo: 'NO_API_KEY',
+        erro: 'Variável GEMINI_API_KEY ainda não injetada nesta Function. Se você já cadastrou a chave em Keys and secrets no Netlify, faça um novo deploy ("Deploys -> Trigger deploy -> Clear cache and deploy site") para ativá-la.'
       })
     };
   }
+
   try {
     const body = JSON.parse(event.body || '{}');
     const expectedPin = String(process.env.APP_PIN || '0400').trim();
     if (String(body.pin || '').trim() !== expectedPin) {
-      return { statusCode: 401, body: JSON.stringify({ erro: 'PIN inválido.' }) };
+      return {
+        statusCode: 401,
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ erro: 'PIN inválido.', codigo: 'BAD_PIN' })
+      };
     }
+
+    if (body.tipo === 'ping_ia') {
+      return {
+        statusCode: 200,
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ ok: true, resultado: 'GEMINI_API_KEY ativa e reconhecida pela Function do Netlify!' })
+      };
+    }
+
     const tipo = body.tipo || 'exame';
-    const texto = String(body.prompt || body.texto || '').slice(0, 28000);
-    const extraTexto = (body.prompt && body.texto) ? String(body.texto).slice(0, 20000) : '';
-    const arquivo = String(body.arquivo || body.imagem || '');
+    const texto = String(body.prompt || body.texto || '').slice(0, 32000);
+    const extraTexto = (body.prompt && body.texto && body.prompt !== body.texto)
+      ? String(body.texto).slice(0, 28000)
+      : '';
 
     const promptMap = {
       mrpa: 'Analise estas medidas de PA/MRPA: calcule média aproximada, identifique picos e sugira pontos objetivos de atenção clínica em português (BR).',
@@ -32,28 +59,38 @@ exports.handler = async (event) => {
 
     const isStructuredJson = (tipo === 'exames_json' || Boolean(body.wantJson));
     const parts = [{ text: isStructuredJson ? texto : (promptMap[tipo] || promptMap.exame) }];
+
     if (!isStructuredJson && texto) {
       parts.push({ text: 'Texto informado:\n' + texto });
     } else if (extraTexto) {
       parts.push({ text: 'Texto complementar:\n' + extraTexto });
     }
 
-    if (arquivo && arquivo.startsWith('data:')) {
-      const m = arquivo.match(/^data:([a-zA-Z0-9.+/-]+);base64,(.+)$/);
-      if (m) {
-        parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+    if (Array.isArray(body.arquivos) && body.arquivos.length) {
+      for (const arq of body.arquivos) {
+        if (!arq) continue;
+        if (typeof arq === 'string' && arq.startsWith('data:')) {
+          const m = arq.match(/^data:([a-zA-Z0-9.+/-]+);base64,(.+)$/);
+          if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+        } else if (arq.mime_type && arq.data) {
+          parts.push({ inline_data: { mime_type: String(arq.mime_type), data: String(arq.data) } });
+        }
       }
-    } else if (body.mime_type && body.base64_data) {
-      parts.push({ inline_data: { mime_type: String(body.mime_type), data: String(body.base64_data) } });
+    } else {
+      const arquivo = String(body.arquivo || body.imagem || '');
+      if (arquivo && arquivo.startsWith('data:')) {
+        const m = arquivo.match(/^data:([a-zA-Z0-9.+/-]+);base64,(.+)$/);
+        if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+      } else if (body.mime_type && body.base64_data) {
+        parts.push({ inline_data: { mime_type: String(body.mime_type), data: String(body.base64_data) } });
+      }
     }
 
     const models = [
       process.env.GEMINI_MODEL,
-      'gemini-helium',
-      'gemini-3.8-flash',
-      'gemini-3.5-flash-lite',
-      'gemini-3.5-flash',
-      'gemini-2.5-flash'
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash'
     ].filter(Boolean);
 
     const reqPayload = {
@@ -78,20 +115,29 @@ exports.handler = async (event) => {
             body: JSON.stringify(reqPayload)
           }
         );
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         if (res.ok && json && Array.isArray(json.candidates) && json.candidates.length) {
           data = json;
           usedModel = model;
           break;
         }
-        lastErr = (json && json.error && json.error.message) ? json.error.message : `HTTP ${res.status} em ${model}`;
+        lastErr = (json && json.error && json.error.message)
+          ? json.error.message
+          : `HTTP ${res.status} no modelo ${model}`;
       } catch (e) {
         lastErr = e.message || String(e);
       }
     }
 
     if (!data) {
-      return { statusCode: 502, body: JSON.stringify({ erro: 'Falha nos modelos Gemini: ' + lastErr }) };
+      return {
+        statusCode: 502,
+        headers: JSON_HEADERS,
+        body: JSON.stringify({
+          codigo: 'UPSTREAM_ERROR',
+          erro: 'Falha na chamada à API Gemini: ' + lastErr
+        })
+      };
     }
 
     const candParts = data?.candidates?.[0]?.content?.parts || [];
@@ -100,10 +146,17 @@ exports.handler = async (event) => {
 
     return {
       statusCode: 200,
-      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      headers: JSON_HEADERS,
       body: JSON.stringify({ resultado: textOut, modelo: usedModel })
     };
   } catch (err) {
-    return { statusCode: 500, body: JSON.stringify({ erro: 'Erro ao processar análise: ' + err.message }) };
+    return {
+      statusCode: 500,
+      headers: JSON_HEADERS,
+      body: JSON.stringify({
+        codigo: 'INTERNAL_ERROR',
+        erro: 'Erro interno ao processar análise: ' + err.message
+      })
+    };
   }
 };

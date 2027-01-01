@@ -24,6 +24,7 @@
   --primary:#6E1D34;
   --primary-hover:#872441;
   --primary-soft:#F9ECEF;
+  --banner-bd:#6E1D34;
   --teal:#6E1D34;
   --teal-light:#F3DCE2;
   --teal-bg:#FDF6F7;
@@ -56,36 +57,37 @@
   --gutter:16px;
 }
 body.dark{
-  --navy:#240812;
-  --navy-dark:#16040A;
+  --navy:#1F0810;
+  --navy-dark:#130409;
   --primary:#E88D9E;
   --primary-hover:#F4A7B6;
-  --primary-soft:#2A141D;
+  --primary-soft:#26171D;
+  --banner-bd:#E5D6C1;
   --teal:#E88D9E;
-  --teal-light:#381A26;
-  --teal-bg:#231119;
-  --bg:#0E131B;
-  --card:#161D29;
-  --white:#161D29;
-  --zebra:#1C2534;
-  --dark:#E2E8F0;
-  --text:#E2E8F0;
-  --muted:#94A3B8;
-  --border:#334155;
-  --line:#243042;
+  --teal-light:#2F1B23;
+  --teal-bg:#1F1318;
+  --bg:#0E0E10;
+  --card:#18181B;
+  --white:#18181B;
+  --zebra:#222226;
+  --dark:#F4F4F5;
+  --text:#F4F4F5;
+  --muted:#A1A1AA;
+  --border:#323238;
+  --line:#27272A;
   --red:#F87171;
   --red-bd:#EF4444;
-  --red-bg:#3B1418;
+  --red-bg:#2D1417;
   --amber:#FBBF24;
   --amber-bd:#F59E0B;
-  --amber-bg:#3A280A;
+  --amber-bg:#2A1F0D;
   --green:#34D399;
-  --green-bg:#0F3320;
-  --blue:#38BDF8;
-  --blue-bg:#132645;
-  --purple:#C084FC;
-  --purple-bg:#2A1746;
-  --shadow:0 1px 3px rgba(0,0,0,.35);
+  --green-bg:#10291D;
+  --blue:#7DD3FC;
+  --blue-bg:#1A2024;
+  --purple:#D8B4FE;
+  --purple-bg:#23182B;
+  --shadow:0 1px 3px rgba(0,0,0,.48);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 html,body{
@@ -218,7 +220,7 @@ body.dark .sr-item .sr-title{color:#F8FAFC;}
 .pillar-tab:hover{color:var(--primary);background:var(--zebra);}
 .pillar-tab.active{color:var(--primary);border-bottom-color:var(--primary);}
 .pillar-tab.active i{background:var(--primary);color:#fff;}
-body.dark .pillar-tab.active i{color:#1E293B;}
+body.dark .pillar-tab.active i{color:#141417;}
 .mod-all{
   display:none;flex:0 0 auto;align-items:center;gap:6px;background:var(--card);border:none;
   border-left:1px solid var(--line);color:var(--primary);padding:0 0 0 11px;margin-left:6px;
@@ -226,15 +228,44 @@ body.dark .pillar-tab.active i{color:#1E293B;}
 }
 .mod-nav-bar.overflow .mod-all{display:inline-flex;}
 
-/* CRONÔMETRO GLOBAL (PRN-SBP JUNHO/2026) */
-.timer-bar{display:none;background:var(--navy-dark);color:#fff;padding:8px var(--gutter);border-bottom:2px solid var(--sand);}
+/* CENTRAL GLOBAL DE CRONÔMETROS (AVULSO FC/FR • REANIMAÇÃO NEONATAL • RCP 110 BPM + 2 MIN) */
+.timer-bar{display:none;background:var(--navy-dark);color:#fff;padding:10px var(--gutter);border-bottom:2px solid var(--sand);}
 .timer-bar.open{display:block;}
-.timer-row{max-width:1380px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-.timer-clock{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:#34D399;}
-.timer-target{font-size:12.5px;color:#FDE68A;font-weight:600;}
-.timer-btns{display:flex;gap:6px;}
+.timer-bar.rcp-alert-flash{background:#5C0B16;border-bottom-color:#FBBF24;}
+.timer-shell{max-width:1380px;margin:0 auto;display:flex;flex-direction:column;gap:8px;}
+.timer-modes{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.timer-mode-grp{display:flex;gap:6px;flex-wrap:wrap;}
+.tm-pill{
+  background:rgba(255,255,255,.1);color:#E5E7EB;border:1px solid rgba(255,255,255,.22);
+  border-radius:7px;padding:5px 11px;font-size:12.2px;font-weight:700;transition:background .12s,border-color .12s;
+}
+.tm-pill:hover{background:rgba(255,255,255,.18);}
+.tm-pill.active{background:var(--sand);color:#380916;border-color:var(--sand);font-weight:800;}
+.timer-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.timer-clocks-wrap{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+.timer-clock{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;color:#34D399;line-height:1.1;}
+.timer-subclock{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;color:#FDE68A;background:rgba(255,255,255,.1);padding:3px 9px;border-radius:6px;}
+.timer-subclock.alert{background:#DC2626;color:#fff;}
+.timer-target{font-size:12.8px;color:#FDE68A;font-weight:600;line-height:1.38;margin-top:2px;}
+.timer-rcp-seq{
+  display:none;font-size:12px;font-weight:800;letter-spacing:.2px;color:#fff;
+  background:rgba(220,38,38,.32);border:1px solid rgba(252,165,165,.45);border-radius:7px;padding:6px 10px;
+}
+.timer-rcp-seq.show{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.timer-rcp-seq.due{background:#DC2626;border-color:#FDE68A;}
+.timer-btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
 .tbtn{border:none;border-radius:7px;padding:6px 11px;font-weight:700;font-size:12px;color:#fff;}
 .tbtn.start{background:#047857;} .tbtn.pause{background:#D97706;} .tbtn.reset{background:#DC2626;} .tbtn.close{background:#475569;}
+.tbtn.alt{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.28);}
+.tbtn.alt.on{background:#0E627A;border-color:#7DD3FC;}
+.icon-btn.timer-running{background:#047857;border-color:#34D399;}
+.neo-timer-embed{
+  background:var(--navy-dark);color:#fff;border:1px solid var(--banner-bd);border-left:4px solid var(--sand);
+  border-radius:var(--radius);padding:12px 14px;margin-bottom:12px;
+}
+.neo-timer-embed .nt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.neo-timer-embed .nt-clock{font-size:26px;font-weight:800;color:#34D399;font-variant-numeric:tabular-nums;}
+.neo-timer-embed .nt-target{font-size:13px;color:#FDE68A;font-weight:700;margin-top:4px;line-height:1.4;}
 
 /* AVISO DE ATUALIZAÇÃO PWA & INSTALAÇÃO */
 .sw-banner{
@@ -247,11 +278,11 @@ body.dark .pillar-tab.active i{color:#1E293B;}
 /* BARRA DE PACIENTE VINCULADO / MODO AVULSO */
 .pt-strip-wrap{max-width:1380px;width:100%;margin:12px auto 0;padding:0 var(--gutter);}
 .pt-strip{
-  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--primary);
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--banner-bd);
   border-radius:var(--radius);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
   gap:10px;box-shadow:var(--shadow);flex-wrap:wrap;max-width:100%;
 }
-.pt-strip.linked{border-left-color:var(--green);}
+.pt-strip.linked{border-left-color:var(--banner-bd);}
 .pt-info{min-width:0;flex:1 1 240px;}
 .pt-name{font-weight:800;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
 body.dark .pt-name{color:#F8FAFC;}
@@ -278,7 +309,7 @@ body.dark .mod-topbar-title{color:#F8FAFC;}
 /* BOTÕES SÓBRIOS (ESTILO APP_PLANTAO COM CORES MALUBOOK) */
 .btn-primary{background:var(--primary);color:#fff;border:1px solid var(--primary);border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;transition:background .12s;}
 .btn-primary:hover{background:var(--primary-hover);}
-body.dark .btn-primary{color:#1E293B;}
+body.dark .btn-primary{color:#141417;}
 .btn-outline{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px 13px;font-weight:600;font-size:13px;}
 .btn-outline:hover{border-color:var(--primary);color:var(--primary);}
 .btn-danger{background:var(--red-bd);color:#fff;border:1px solid var(--red-bd);border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;}
@@ -289,7 +320,7 @@ body.dark .btn-primary{color:#1E293B;}
   border-radius:7px;padding:5px 12px;font-size:12.5px;font-weight:700;white-space:nowrap;flex-shrink:0;
 }
 .btn-copy:hover{background:var(--primary);border-color:var(--primary);color:#fff;}
-body.dark .btn-copy:hover{color:#1E293B;}
+body.dark .btn-copy:hover{color:#141417;}
 .btn-print{
   min-height:36px;background:var(--primary);color:#fff;border:none;border-radius:8px;padding:7px 15px;
   font-size:13px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
@@ -305,7 +336,7 @@ body.dark .btn-copy:hover{color:#1E293B;}
 }
 .subtab:hover,.pill:hover{border-color:var(--primary);color:var(--primary);}
 .subtab.active,.pill.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:700;}
-body.dark .subtab.active,body.dark .pill.active{color:#1E293B;}
+body.dark .subtab.active,body.dark .pill.active{color:#141417;}
 
 /* GRADE DE MÓDULOS DA UNIDADE */
 .block-title{
@@ -318,25 +349,21 @@ body.dark .block-title{color:var(--sand);}
 .grid-2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 @media screen and (max-width:900px){ .grid-2{grid-template-columns:repeat(2,minmax(0,1fr));} }
 .mod-card{
-  background:var(--card);border:1px solid var(--line);border-left:3.5px solid var(--primary);
+  background:var(--card);border:1px solid var(--line);border-left:3.5px solid var(--banner-bd);
   border-radius:var(--radius);padding:12px 13px;box-shadow:var(--shadow);text-align:left;
-  display:flex;flex-direction:column;gap:3px;color:var(--text);transition:border-color .12s,transform .08s;
+  display:flex;flex-direction:column;gap:4px;color:var(--text);transition:border-color .12s,transform .08s;
 }
-.mod-card:hover{border-color:var(--primary);}
+.mod-card:hover{border-color:var(--banner-bd);}
 .mod-card:active{transform:scale(.99);}
-.mod-card.red{border-left-color:var(--red-bd);}
-.mod-card.green{border-left-color:var(--green);}
-.mod-card.amber{border-left-color:var(--amber-bd);}
-.mod-card.blue{border-left-color:var(--blue);}
-.mod-card.purple{border-left-color:var(--purple);}
-.mod-ico{font-size:18px;line-height:1.1;margin-bottom:2px;}
+.mod-card.red,.mod-card.green,.mod-card.amber,.mod-card.blue,.mod-card.purple{border-left-color:var(--banner-bd);}
+.mod-ico{display:none !important;}
 .mod-t, .mod-card b{font-weight:800;font-size:13.8px;color:var(--navy);line-height:1.26;display:block;}
 body.dark .mod-t, body.dark .mod-card b{color:#F8FAFC;}
 .mod-s, .mod-card span{font-size:12.2px;color:var(--muted);line-height:1.35;display:block;}
 
 /* BARRAS DE PACIENTE AO VIVO (PED/NEO, ADULTO, GESTANTE) */
 .patient-bar{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--banner-bd);border-radius:var(--radius);
   padding:13px 15px;margin-bottom:13px;box-shadow:var(--shadow);
 }
 .pb-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
@@ -365,7 +392,7 @@ body.dark .field-box input,body.dark .field-box select,body.dark .field input,bo
   display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px 14px;font-size:13.2px;
 }
 .stat-chip{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;}
-body.dark .stat-chip{color:#E2E8F0;}
+body.dark .stat-chip{color:#E4E4E7;}
 .stat-chip b{display:block;font-size:11.8px;font-weight:600;color:var(--muted);}
 .stat-chip.warn{background:var(--red-bg);color:var(--red);border-radius:7px;padding:5px 9px;}
 .stat-chip.warn b{color:var(--red);}
@@ -417,7 +444,7 @@ th,table.med-tbl th{
   background:var(--sand-soft);color:var(--navy);text-align:left;padding:9px 11px;font-weight:800;font-size:12.4px;
   border-bottom:1px solid var(--border);vertical-align:bottom;
 }
-body.dark th,body.dark table.med-tbl th{background:#1E293B;color:#F8FAFC;}
+body.dark th,body.dark table.med-tbl th{background:#222226;color:#FAFAFA;}
 td,table.med-tbl td{padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top;}
 tr:last-child td{border-bottom:none;}
 tbody tr:hover td{background:var(--zebra);}
@@ -458,17 +485,14 @@ body.dark .res-big{color:var(--primary);}
 .chk-item.done span{text-decoration:line-through;color:var(--muted);}
 .gbar{position:relative;height:13px;border-radius:999px;background:linear-gradient(90deg,#DC2626 0%,#D97706 12%,#047857 25%,#047857 75%,#D97706 88%,#DC2626 100%);margin:10px 0 4px;}
 .gbar-pin{position:absolute;top:-4px;width:4px;height:21px;background:#0F172A;border:1px solid #fff;border-radius:2px;transform:translateX(-50%);}
-.tl-item{border-left:3px solid var(--primary);padding:6px 0 6px 11px;margin-bottom:10px;}
+.tl-item{border-left:3px solid var(--banner-bd);padding:6px 0 6px 11px;margin-bottom:10px;}
 .tl-card{
-  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--primary);
+  background:var(--card);border:1px solid var(--line);border-left:4px solid var(--banner-bd);
   border-radius:9px;padding:11px 13px;margin-bottom:10px;cursor:pointer;
   transition:border-color .14s,background .14s,box-shadow .14s;
 }
-.tl-card:hover{border-color:var(--primary);background:var(--zebra);box-shadow:0 3px 10px rgba(15,23,42,.07);}
-.tl-card.b-exames{border-left-color:var(--blue);}
-.tl-card.b-prescricoes{border-left-color:var(--green);}
-.tl-card.b-documentos{border-left-color:var(--amber-bd);}
-.tl-card.b-alerta{border-left-color:var(--red-bd);}
+.tl-card:hover{border-color:var(--banner-bd);background:var(--zebra);box-shadow:0 3px 10px rgba(0,0,0,.12);}
+.tl-card.b-exames,.tl-card.b-prescricoes,.tl-card.b-documentos,.tl-card.b-alerta{border-left-color:var(--banner-bd);}
 .tl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
 .tl-meta{font-size:11.5px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .tl-hint{font-size:11.3px;color:var(--primary);font-weight:700;opacity:.88;}
@@ -667,7 +691,7 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   table.med-tbl.mob-cards td:last-child{border-bottom:none;}
   table.med-tbl.mob-cards td::before{content:attr(data-label);font-size:12px;font-weight:700;color:var(--muted);}
   table.med-tbl.mob-cards td:first-child{display:block;background:var(--sand-soft);border-bottom:1px solid var(--border);color:var(--navy);font-size:14.5px;font-weight:800;}
-  body.dark table.med-tbl.mob-cards td:first-child{background:#1E293B;color:#F8FAFC;}
+  body.dark table.med-tbl.mob-cards td:first-child{background:#222226;color:#FAFAFA;}
   table.med-tbl.mob-cards td:first-child::before{content:none;}
 }
 @media screen and (max-width:365px){
@@ -846,7 +870,7 @@ body.dark .modal-hd h3{color:#F8FAFC;}
         <span class="sync-dot" id="syncDot"></span>
         <span class="sync-lbl" id="syncTopLbl">Drive</span>
       </button>
-      <button class="icon-btn" data-action="toggle-timer" title="Cronômetro Reanimação PRN-SBP 2026 / PCR">⏱️</button>
+      <button class="icon-btn" id="btnTopTimer" data-action="toggle-timer" title="Central de Cronômetros: Avulso (FC/FR), Reanimação Neonatal e RCP 110 bpm">⏱️<span id="topTimerMini" style="font-size:11.5px;font-variant-numeric:tabular-nums;display:none;"></span></button>
       <button class="icon-btn" data-action="toggle-dark" title="Alternar Modo Escuro">🌙</button>
       <button class="icon-btn" data-action="lock-app" title="Bloquear tela por PIN">🔒<span class="lock-lbl">Bloquear</span></button>
     </div>
@@ -868,18 +892,46 @@ body.dark .modal-hd h3{color:#F8FAFC;}
     </div>
   </nav>
 
-  <!-- CRONÔMETRO REANIMAÇÃO PRN-SBP JUNHO/2026 & PCR -->
+  <!-- CENTRAL DE CRONÔMETROS: AVULSO (FC/FR) • REANIMAÇÃO NEONATAL • RCP (110 BPM + 2 MIN) -->
   <div class="timer-bar" id="timerBar">
-    <div class="timer-row">
-      <div>
-        <div class="timer-clock" id="timerClock">00:00</div>
-        <div class="timer-target" id="timerTarget">SpO₂ pré-ductal PRN-SBP Junho/2026 (MSD): iniciar ao nascimento</div>
+    <div class="timer-shell">
+      <div class="timer-modes">
+        <div class="timer-mode-grp">
+          <button class="tm-pill active" data-action="timer-set-mode" data-tmode="avulso">Avulso (FC / FR)</button>
+          <button class="tm-pill" data-action="timer-set-mode" data-tmode="neo">Reanimação Neonatal (SpO₂)</button>
+          <button class="tm-pill" data-action="timer-set-mode" data-tmode="rcp">RCP (Metrônomo 110 bpm + 2 min)</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="timerQuickJumps">
+          <button class="tbtn alt" id="btnTimerSound" data-action="timer-toggle-sound" title="Ativar/silenciar alertas sonoros">🔊 Som ON</button>
+          <button class="tbtn close" data-action="toggle-timer" title="Recolher barra (continua rodando em segundo plano)">✕</button>
+        </div>
       </div>
-      <div class="timer-btns">
-        <button class="tbtn start" data-action="timer-start">▶ Iniciar</button>
-        <button class="tbtn pause" data-action="timer-pause">⏸ Pausar</button>
-        <button class="tbtn reset" data-action="timer-reset">↺ Zerar</button>
-        <button class="tbtn close" data-action="toggle-timer">✕</button>
+
+      <div class="timer-row">
+        <div style="flex:1;min-width:220px;">
+          <div class="timer-clocks-wrap">
+            <div class="timer-clock" id="timerClock">00:00</div>
+            <div class="timer-subclock hidden" id="timerCycleBadge">Ciclo 1 • 00:00 / 02:00</div>
+            <div class="timer-subclock hidden" id="timerTapBadge">0 toques</div>
+          </div>
+          <div class="timer-target" id="timerTarget">Cronômetro livre p/ exame físico (marcas de 15s, 30s e 60s para pulso e respiração).</div>
+        </div>
+        <div class="timer-btns">
+          <button class="tbtn start" id="btnTimerStart" data-action="timer-start">▶ Iniciar</button>
+          <button class="tbtn pause" data-action="timer-pause">⏸ Pausar</button>
+          <button class="tbtn reset" data-action="timer-reset">↺ Zerar</button>
+          <button class="tbtn alt" id="btnTimerTap" data-action="timer-tap">+ Toque (FC/FR)</button>
+          <button class="tbtn alt on hidden" id="btnTimerMetro" data-action="timer-toggle-metro">🔊 Tic 110 bpm: ON</button>
+          <button class="tbtn alt hidden" id="btnTimerNewCycle" data-action="timer-new-cycle">↻ Novo Ciclo 2m</button>
+        </div>
+      </div>
+
+      <div class="timer-rcp-seq" id="timerRcpSeq">
+        <span id="timerRcpSeqTxt">ORDEM A CADA 2 MIN: 1. ANÁLISE DO RITMO (&lt;10s) → 2. CHOQUE SE NECESSÁRIO → 3. COMPRESSÕES (100–120/min) → 4. DROGA / CAUSAS</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="tbtn alt" data-action="timer-open-leader" data-target="acls">Abrir Líder ACLS (Adulto)</button>
+          <button class="tbtn alt" data-action="timer-open-leader" data-target="pals">Abrir Líder PALS (Ped)</button>
+        </span>
       </div>
     </div>
   </div>
@@ -980,7 +1032,7 @@ function defaultState(){
     patients: [],
     deletedIds: [],
     activePatientId: null,
-    checklists: { sala:{}, aloj:{}, down:{}, gastro:{}, orelha:{}, go_cartao:{} },
+    checklists: { sala:{}, aloj:{}, down:{}, gastro:{}, orelha:{}, go_cartao:{}, sv_chk:{}, sv_meta:{} },
     sync: {
       folderId: CFG.DEFAULT_FOLDER_URL,
       scriptUrl: CFG.DEFAULT_SCRIPT_URL,
@@ -1049,6 +1101,7 @@ const R = (v, d=0) => { const f = Math.pow(10, d); return Math.round((Number(v) 
 const F = (v, d=0) => (isNaN(v) || !isFinite(v)) ? '-' : R(v, d).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: d });
 const fmtNum = (n, dec=1) => (isNaN(n) || !isFinite(n)) ? '-' : Number(n).toFixed(dec).replace('.', ',');
 const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const stripLeadEmoji = s => String(s == null ? '' : s).replace(/^[\s\uFE0F\u200D\u2600-\u27BF\u{1F000}-\u{1FAFF}]+/u, '').trim();
 
 function fmtDateTime(d){
   const dt = d ? new Date(d) : new Date();
@@ -1211,6 +1264,47 @@ function ptAgeMonths(){
   const diff = (Date.now() - new Date(p.dob).getTime()) / (86400000 * 30.4375);
   return diff > 0 ? diff : 0;
 }
+function calcExactAgeFromDob(dobStr){
+  if (!dobStr) return null;
+  const d = new Date(dobStr);
+  if (isNaN(d.getTime())) return null;
+  const now = new Date();
+  if (d.getTime() > now.getTime() + 60000) return { years: 0, months: 0, days: 0, totalDays: 0, totalHours: 0, label: '0 dias' };
+  let years = now.getFullYear() - d.getFullYear();
+  let months = now.getMonth() - d.getMonth();
+  let days = now.getDate() - d.getDate();
+  if (days < 0) {
+    months--;
+    const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+    days += prevMonthDays;
+  }
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+  years = Math.max(0, years);
+  months = Math.max(0, months);
+  days = Math.max(0, days);
+  const totalHours = Math.max(0, (now.getTime() - d.getTime()) / 3600000);
+  const totalDays = totalHours / 24;
+  let label = '';
+  if (totalDays <= 28) label = `${Math.floor(totalDays)} dia(s)`;
+  else if (years < 1) label = `${months}m ${days}d`;
+  else if (years < 12) label = `${years}a ${months}m`;
+  else label = `${years} anos`;
+  return { years, months, days, totalDays, totalHours, label };
+}
+
+function ptEffectiveAgeYears(p){
+  if (!p) return 0;
+  if (p.dob) {
+    const ag = calcExactAgeFromDob(p.dob);
+    if (ag && (ag.years > 0 || !p.ageYears)) return ag.years;
+  }
+  if (p.ageYears) return Number(p.ageYears);
+  return 0;
+}
+
 function ptAgeYears(){
   const p = activePt();
   if (p && p.ageYears && !p.dob) return Number(p.ageYears);
@@ -1246,8 +1340,9 @@ function syncLinkedToLiveBars(){
       STATE.ped.dias = 0;
     }
   } else if (prof === 'adulto') {
+    const effAge = ptEffectiveAgeYears(p);
     if (p.weightKg) STATE.ad.kg = Number(p.weightKg);
-    if (p.ageYears) STATE.ad.idade = Number(p.ageYears);
+    if (effAge) STATE.ad.idade = Number(effAge);
     if (p.creatinine) STATE.ad.cr = Number(p.creatinine);
     if (p.sex) STATE.ad.sexo = p.sex === 'F' ? 'Mulher' : 'Homem';
     if (p.lengthCm) {
@@ -1255,9 +1350,10 @@ function syncLinkedToLiveBars(){
       STATE.ad.pesoPred = R((STATE.ad.sexo === 'Mulher' ? 45.5 : 50) + 0.91 * (STATE.ad.altCm - 152.4), 1);
     }
   } else if (prof === 'gestante') {
+    const effAge = ptEffectiveAgeYears(p);
     if (p.weightKg) { STATE.gest.pesoAtual = Number(p.weightKg); STATE.ad.kg = Number(p.weightKg); }
     if (p.preWeightKg) STATE.gest.pesoPre = Number(p.preWeightKg);
-    if (p.ageYears) { STATE.gest.idade = Number(p.ageYears); STATE.ad.idade = Number(p.ageYears); }
+    if (effAge) { STATE.gest.idade = Number(effAge); STATE.ad.idade = Number(effAge); }
     if (p.lengthCm) STATE.gest.altCm = Number(p.lengthCm);
     if (p.dum) STATE.gest.dum = p.dum;
     STATE.ad.sexo = 'Mulher';
@@ -1587,31 +1683,112 @@ function buildA4PagesHtml(chunks, title, meta, signTxt, slices, allowTimbrado, i
   }).join('');
 }
 
+const DEFAULT_APP_TITLE = 'MaluBook — Clínica, Pediatria, Neo & Plantão';
+
+// Monta nome padronizado de arquivo p/ PDF e exportação:
+// Modelo: ANO.MES.DIA. NOME DO PACIENTE_NUMERO DO PRONTUÁRIO_TIPO DE DOCUMENTO
+// Ex.: 2027.01.01. CLAUDIA LANA ADORNO_000001_DEVOLUTIVA DE EXAMES
+function buildStandardDocFilename(docTitle, opts={}){
+  const pad2 = n => String(n).padStart(2, '0');
+  const now = new Date();
+  let yyyy = now.getFullYear(), mm = pad2(now.getMonth() + 1), dd = pad2(now.getDate());
+
+  const isFull = Boolean(opts && opts.isFullChart) || /^PRONTU[AÁ]RIO\s+(?:CL[IÍ]NICO|COMPLETO)/i.test(String(docTitle || '').trim());
+  if (!isFull && opts) {
+    if (opts.dateStr) {
+      const mBR = String(opts.dateStr).trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (mBR) { dd = mBR[1]; mm = mBR[2]; yyyy = mBR[3]; }
+    } else if (opts.recordAt) {
+      const dRec = new Date(opts.recordAt);
+      if (!isNaN(dRec.getTime())) {
+        yyyy = dRec.getFullYear(); mm = pad2(dRec.getMonth() + 1); dd = pad2(dRec.getDate());
+      }
+    }
+  }
+
+  const cleanPart = s => String(s || '')
+    .replace(/[\\/:*?"<>|]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toUpperCase();
+
+  const p = activePt();
+  const lgpd = Boolean(opts && opts.lgpd);
+  const rawName = lgpd ? 'ANONIMIZADO' : ((p && p.name) ? p.name : (STATE.doc4Patient || 'AVULSO'));
+  const pacPart = cleanPart(rawName) || 'AVULSO';
+
+  const rawReg = lgpd ? '000000' : ((p && p.reg) ? String(p.reg).trim() : (pacPart === 'AVULSO' ? 'AVULSO' : 'SEM-REG'));
+  const regPart = cleanPart(rawReg).replace(/\s+/g, '-') || 'SEM-REG';
+
+  let tipo = stripLeadEmoji(String(docTitle || 'DOCUMENTO'));
+  if (isFull) {
+    tipo = 'PRONTUÁRIO COMPLETO';
+  } else if (/^DEVOLUTIVA\s+(?:COMENTADA\s+)?DE\s+EXAMES$/i.test(tipo)) {
+    tipo = 'DEVOLUTIVA DE EXAMES';
+  } else if (/^EVOLU[CÇ][AÃ]O\s+CL[IÍ]NICA$/i.test(tipo)) {
+    tipo = 'EVOLUÇÃO';
+  } else {
+    tipo = tipo
+      .replace(/^(?:Folha\s+A4\s+entregue|Guia\s+entregue)\s*:\s*/i, '')
+      .replace(/\s*[—–]\s*/g, ' - ');
+  }
+  const tipoPart = cleanPart(tipo) || 'DOCUMENTO';
+  return `${yyyy}.${mm}.${dd}. ${pacPart}_${regPart}_${tipoPart}`;
+}
+
+function printNativeA4(docTitle, opts={}){
+  const pdfTitle = buildStandardDocFilename(docTitle, opts);
+  document.title = pdfTitle;
+  let restored = false;
+  const restore = () => {
+    if (restored) return;
+    restored = true;
+    document.title = DEFAULT_APP_TITLE;
+    window.removeEventListener('afterprint', restore);
+    window.removeEventListener('pointerdown', restore, true);
+    window.removeEventListener('keydown', restore, true);
+  };
+  window.addEventListener('afterprint', restore);
+  setTimeout(() => {
+    window.print();
+    setTimeout(() => {
+      if (!restored) {
+        window.addEventListener('pointerdown', restore, true);
+        window.addEventListener('keydown', restore, true);
+      }
+    }, 800);
+  }, 40);
+}
+
 async function printDocument(title, bodyText, useTimbrado=true, opts={}){
   const sheet = document.getElementById('printSheet');
-  if (!sheet) { window.print(); return; }
+  if (!sheet) { printNativeA4(title, opts); return; }
   const allowTimbrado = Boolean(useTimbrado);
   const slices = allowTimbrado ? await preloadTimbradoAsset() : null;
   const p = activePt();
-  if (p && !(opts && opts.skipAutoLog) && !/^PRONTU[AÁ]RIO\s+CL[IÍ]NICO/i.test(String(title||''))) {
+  const isFull = Boolean(opts && opts.isFullChart) || /^PRONTU[AÁ]RIO\s+(?:CL[IÍ]NICO|COMPLETO)/i.test(String(title||''));
+  if (p && !(opts && opts.skipAutoLog) && !isFull) {
     autoArchiveToTimeline(title || 'DOCUMENTO MÉDICO', bodyText || '');
   }
-  const pacName = p ? p.name : (STATE.doc4Patient || '');
-  const dateLbl = (opts && opts.dateStr) ? opts.dateStr : new Date().toLocaleDateString('pt-BR');
-  const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${dateLbl}${p && p.reg ? ' • Reg: '+p.reg : ''}`;
+  const pacName = (opts && opts.lgpd) ? '[ANONIMIZADO LGPD]' : (p ? p.name : (STATE.doc4Patient || ''));
+  const dateLbl = isFull ? new Date().toLocaleDateString('pt-BR') : ((opts && opts.dateStr) ? opts.dateStr : new Date().toLocaleDateString('pt-BR'));
+  const regMeta = (!(opts && opts.lgpd) && p && p.reg) ? ' • Reg: ' + p.reg : '';
+  const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${dateLbl}${regMeta}`;
   const signTxt = allowTimbrado ? `${CFG.DOCTOR.name} • ${CFG.DOCTOR.crm}` : 'Assinatura e Carimbo (CRM)';
+  const displayTitle = isFull ? 'PRONTUÁRIO COMPLETO' : title;
 
   const lines = splitTextIntoMeasurableLines(bodyText, 104);
-  const pageChunks = measureAndPackForA4(sheet, title, meta, signTxt, lines, true, allowTimbrado);
+  const pageChunks = measureAndPackForA4(sheet, displayTitle, meta, signTxt, lines, true, allowTimbrado);
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
-  sheet.innerHTML = buildA4PagesHtml(pageChunks, title, meta, signTxt, slices, allowTimbrado, true);
-  await triggerSheetPrint(sheet, allowTimbrado);
+  sheet.innerHTML = buildA4PagesHtml(pageChunks, displayTitle, meta, signTxt, slices, allowTimbrado, true);
+  const pdfTitle = buildStandardDocFilename(displayTitle, Object.assign({}, opts, { isFullChart: isFull, dateStr: dateLbl }));
+  await triggerSheetPrint(sheet, allowTimbrado, pdfTitle);
 }
 
 // Impressão rica com paginação elástica medida por altura real (aproveita toda a área útil da folha A4!)
 async function printRichPages(title, itemBlocksHtmlArray, _itemsPerPageIgnored=0, useTimbrado=true, opts={}){
   const sheet = document.getElementById('printSheet');
-  if (!sheet) { window.print(); return; }
+  if (!sheet) { printNativeA4(title, opts); return; }
   const allowTimbrado = Boolean(useTimbrado);
   const slices = allowTimbrado ? await preloadTimbradoAsset() : null;
   const p = activePt();
@@ -1635,11 +1812,13 @@ async function printRichPages(title, itemBlocksHtmlArray, _itemsPerPageIgnored=0
   const pageChunks = measureAndPackForA4(sheet, title, meta, signTxt, validBlocks, false, allowTimbrado);
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
   sheet.innerHTML = buildA4PagesHtml(pageChunks, title, meta, signTxt, slices, allowTimbrado, false);
-  await triggerSheetPrint(sheet, allowTimbrado);
+  const pdfTitle = buildStandardDocFilename(title, Object.assign({}, opts, { dateStr: dateLbl }));
+  await triggerSheetPrint(sheet, allowTimbrado, pdfTitle);
 }
 
-async function triggerSheetPrint(sheet, checkImages=false){
+async function triggerSheetPrint(sheet, checkImages=false, customPdfTitle=''){
   document.body.classList.add('doc-printing');
+  if (customPdfTitle) document.title = customPdfTitle;
   if (checkImages && sheet) {
     const imgs = Array.from(sheet.querySelectorAll('img.timb-hdr, img.timb-ftr'));
     await Promise.race([
@@ -1662,6 +1841,7 @@ async function triggerSheetPrint(sheet, checkImages=false){
     if (cleaned) return;
     cleaned = true;
     document.body.classList.remove('doc-printing');
+    document.title = DEFAULT_APP_TITLE;
     window.removeEventListener('afterprint', cleanup);
     window.removeEventListener('pointerdown', cleanup, true);
     window.removeEventListener('keydown', cleanup, true);
@@ -1897,9 +2077,13 @@ function renderChecklist(groupKey, items, title){
   return h;
 }
 
-function computeAlerts(p){
-  const alerts = [];
-  if (!p) return alerts;
+function makeAlertKey(a){
+  return `${a.sev||'amber'}::${String(a.title||'').trim()}::${String(a.msg||'').trim().slice(0, 140)}`;
+}
+
+function computeAllAlerts(p){
+  const raw = [];
+  if (!p) return { active: [], dismissed: [] };
   const prof = ptProfile(p);
 
   if (prof === 'rn' || prof === 'ped') {
@@ -1912,48 +2096,65 @@ function computeAlerts(p){
     if (pn > 0 && lastW > 0 && ageD <= 30) {
       const pct = ((pn - lastW) / pn) * 100;
       if (pct >= 10) {
-        alerts.push({ sev:'red', title:`Perda ponderal crítica (${fmtNum(pct,1)}%)`, msg:`PN ${pn}g → Atual ${lastW}g. Perda ≥10% contraindica alta imediata: avaliar mamada, diurese, Na sérico/glicemia e complementação.`, rx:'Avaliação supervisionada da mamada + controle de peso em 12–24h + dosar Na sérico e HGT se sinais de desidratação.' });
+        raw.push({ sev:'red', title:`Perda ponderal crítica (${fmtNum(pct,1)}%)`, msg:`PN ${pn}g → Atual ${lastW}g. Perda ≥10% contraindica alta imediata: avaliar mamada, diurese, Na sérico/glicemia e complementação.`, rx:'Avaliação supervisionada da mamada + controle de peso em 12–24h + dosar Na sérico e HGT se sinais de desidratação.' });
       } else if (pct > 7 && ageH < 48) {
-        alerts.push({ sev:'amber', title:`Perda ponderal acelerada (${fmtNum(pct,1)}% <48h)`, msg:`PN ${pn}g → Atual ${lastW}g. Revisar técnica de amamentação e pesar em 24h antes da alta.` });
+        raw.push({ sev:'amber', title:`Perda ponderal acelerada (${fmtNum(pct,1)}% <48h)`, msg:`PN ${pn}g → Atual ${lastW}g. Revisar técnica de amamentação e pesar em 24h antes da alta.` });
       } else if (pct > 0 && ageD >= 10 && ageD <= 28) {
-        alerts.push({ sev:'amber', title:`Não recuperou peso de nascimento (${Math.floor(ageD)}d)`, msg:`Ainda ${fmtNum(pct,1)}% abaixo do PN após 10 dias. Investigar aporte lácteo, ITU ou cardiopatia.` });
+        raw.push({ sev:'amber', title:`Não recuperou peso de nascimento (${Math.floor(ageD)}d)`, msg:`Ainda ${fmtNum(pct,1)}% abaixo do PN após 10 dias. Investigar aporte lácteo, ITU ou cardiopatia.` });
       }
     }
 
     const mat = (p.matBlood || '').toUpperCase(), rn = (p.rnBlood || '').toUpperCase();
     if (p.coombs === 'Positivo') {
-      alerts.push({ sev:'red', title:'Coombs Direto POSITIVO — Risco de hemólise', msg:'Monitorizar BT/BD, Hb/Ht e reticulócitos seriados; avaliar fototerapia intensiva precoce.' });
+      raw.push({ sev:'red', title:'Coombs Direto POSITIVO — Risco de hemólise', msg:'Monitorizar BT/BD, Hb/Ht e reticulócitos seriados; avaliar fototerapia intensiva precoce.' });
     } else if (mat.startsWith('O') && (rn.startsWith('A') || rn.startsWith('B'))) {
-      alerts.push({ sev:'amber', title:`Incompatibilidade ABO (Mãe ${mat} / RN ${rn})`, msg:'Vigiar icterícia precoce (<24h), Coombs direto e BT antes da alta.' });
+      raw.push({ sev:'amber', title:`Incompatibilidade ABO (Mãe ${mat} / RN ${rn})`, msg:'Vigiar icterícia precoce (<24h), Coombs direto e BT antes da alta.' });
     }
     if (mat.includes('-') && rn.includes('+')) {
-      alerts.push({ sev:'red', title:`Incompatibilidade Rh (Mãe ${mat} / RN ${rn})`, msg:'Checar Coombs, BT precoce e imunoglobulina anti-D materna em até 72h.' });
+      raw.push({ sev:'red', title:`Incompatibilidade Rh (Mãe ${mat} / RN ${rn})`, msg:'Checar Coombs, BT precoce e imunoglobulina anti-D materna em até 72h.' });
     }
 
     const igWNum = Number(p.igW) || 39;
     const isPrem = !!p.isPremature || (prof === 'rn' && igWNum < 37);
     if (isPrem && (igWNum <= 32 || (pn > 0 && pn <= 1500) || p.wasUtin)) {
-      alerts.push({ sev:'red', title:'Rastreio Retinopatia da Prematuridade (ROP)', msg:'Agendar fundo de olho com oftalmologista entre 4 e 6 semanas de vida (28–42d) ou 31–33s IGC!', rx:'Encaminhamento Oftalmologia: Rastreio de ROP entre 4 e 6 semanas de vida.' });
+      raw.push({ sev:'red', title:'Rastreio Retinopatia da Prematuridade (ROP)', msg:'Agendar fundo de olho com oftalmologista entre 4 e 6 semanas de vida (28–42d) ou 31–33s IGC!', rx:'Encaminhamento Oftalmologia: Rastreio de ROP entre 4 e 6 semanas de vida.' });
     }
     if (isPrem || (pn > 0 && pn < 2500) || p.wasUtin || p.hadTransfusion) {
-      alerts.push({ sev:'amber', title:'Repetição Obrigatória do Teste do Pezinho', msg:'Repetir Teste do Pezinho aos 30 dias de vida (e após 120d se hemotransfundido).' });
+      raw.push({ sev:'amber', title:'Repetição Obrigatória do Teste do Pezinho', msg:'Repetir Teste do Pezinho aos 30 dias de vida (e após 120d se hemotransfundido).' });
     }
     if (p.hasDM1) {
-      alerts.push({ sev:'blue', title:'Seguimento DM1 Pediátrico', msg:'Monitorar HbA1c trimestral (<7%), TIR >70%, TSH/T4L/Anti-TPO e tTG-IgA + IgA total.' });
+      raw.push({ sev:'blue', title:'Seguimento DM1 Pediátrico', msg:'Monitorar HbA1c trimestral (<7%), TIR >70%, TSH/T4L/Anti-TPO e tTG-IgA + IgA total.' });
     }
   } else if (prof === 'adulto') {
-    if (p.creatinine && p.weightKg && p.ageYears) {
-      const clcr = ((140 - Number(p.ageYears)) * Number(p.weightKg)) / (72 * Number(p.creatinine)) * (p.sex === 'F' ? 0.85 : 1);
-      if (clcr < 30) alerts.push({ sev:'red', title:`Disfunção Renal Importante (ClCr ${fmtNum(clcr,1)} mL/min)`, msg:'Evitar Enoxaparina plena/profilática (preferir HNF), Metformina, iSGLT2 e AINEs; ajustar doses de antibióticos.' });
+    const effAge = ptEffectiveAgeYears(p);
+    if (p.creatinine && p.weightKg && effAge) {
+      const clcr = ((140 - Number(effAge)) * Number(p.weightKg)) / (72 * Number(p.creatinine)) * (p.sex === 'F' ? 0.85 : 1);
+      if (clcr < 30) raw.push({ sev:'red', title:`Disfunção Renal Importante (ClCr ${fmtNum(clcr,1)} mL/min)`, msg:'Evitar Enoxaparina plena/profilática (preferir HNF), Metformina, iSGLT2 e AINEs; ajustar doses de antibióticos.' });
     }
   } else if (prof === 'gestante') {
     if ((p.matBlood || '').includes('-')) {
-      alerts.push({ sev:'amber', title:`Gestante Rh Negativo (${p.matBlood})`, msg:'Solicitar Coombs Indireto mensal; indicar Imunoglobulina Anti-D na 28ª semana e em até 72h se sangramento/parto Rh+.' });
+      raw.push({ sev:'amber', title:`Gestante Rh Negativo (${p.matBlood})`, msg:'Solicitar Coombs Indireto mensal; indicar Imunoglobulina Anti-D na 28ª semana e em até 72h se sangramento/parto Rh+.' });
     }
   }
 
-  (p.exams || []).slice(0, 3).forEach(ex => (ex.alerts || []).forEach(a => alerts.push(a)));
-  return alerts;
+  (p.exams || []).slice(0, 3).forEach(ex => (ex.alerts || []).forEach(a => raw.push(Object.assign({}, a))));
+
+  const disSet = new Set(Array.isArray(p.dismissedAlerts) ? p.dismissedAlerts : []);
+  const seenKeys = new Set();
+  const active = [], dismissed = [];
+  raw.forEach(a => {
+    const k = makeAlertKey(a);
+    if (seenKeys.has(k)) return;
+    seenKeys.add(k);
+    const item = Object.assign({}, a, { key: k });
+    if (disSet.has(k)) dismissed.push(item);
+    else active.push(item);
+  });
+  return { active, dismissed };
+}
+
+function computeAlerts(p){
+  return computeAllAlerts(p).active;
 }
 
 // ===== SYNC BIDIRECIONAL GOOGLE DRIVE (AUTO-SAVE + 30 MIN + MESCLAGEM UPDATEDAT) =====
@@ -2131,24 +2332,388 @@ setInterval(() => {
 window.addEventListener('online', () => { updateSyncUI(); scheduleAutoSync(); });
 window.addEventListener('offline', () => { updateSyncUI(); });
 
-// ===== CRONÔMETRO PRN-SBP JUNHO/2026 =====
-let timerSec = 0, timerInt = null;
-function renderTimer(){
-  const m = String(Math.floor(timerSec / 60)).padStart(2,'0');
-  const s = String(timerSec % 60).padStart(2,'0');
-  const el = document.getElementById('timerClock');
-  const tg = document.getElementById('timerTarget');
-  if (el) el.textContent = `${m}:${s}`;
-  if (!tg) return;
-  if (timerSec === 0) tg.textContent = 'PRN-SBP Jun/2026 — SpO₂ pré-ductal (MSD): <34s iniciar VPP c/ FiO₂ 60% | ≥34s iniciar c/ 21%';
-  else if (timerSec < 60) tg.textContent = '⏱️ GOLDEN MINUTE (<60s): passos iniciais + avaliar FC/resp → iniciar VPP até 60s se FC<100 ou apneia!';
-  else if (timerSec < 120) tg.textContent = '🎯 1–2 min: Meta SpO₂ pré-ductal 60–70% (2º min: 65–70%) • titular FiO₂ ±20% a cada 30s';
-  else if (timerSec < 180) tg.textContent = '🎯 3º minuto: Meta SpO₂ pré-ductal 70–75%';
-  else if (timerSec < 240) tg.textContent = '🎯 4º minuto: Meta SpO₂ pré-ductal 75–80%';
-  else if (timerSec < 300) tg.textContent = '🎯 5º minuto (META CRÍTICA): SpO₂ pré-ductal 80–85%';
-  else if (timerSec < 600) tg.textContent = '🎯 5–10 min: Progressão para SpO₂ 85–95% aos 10 min';
-  else tg.textContent = '🏥 >10 min (UTIN): Manter SpO₂ 90–94% em prematuros (alarmes 89% e 95%)';
+// ===== CENTRAL DE CRONÔMETROS (AVULSO FC/FR • NEONATAL PRN-SBP 2026 • RCP 110 BPM + ALERTA 2 MIN) =====
+let timerMode = 'avulso'; // 'avulso' | 'neo' | 'rcp'
+let timerSec = 0;
+let timerCycleSec = 0;
+let timerCycleNum = 1;
+let timerCycleDue = false;
+let timerInt = null;
+let timerMetroOn = true;
+let timerSoundOn = true;
+let timerTaps = [];
+let _timerListeners = [];
+
+// Motor de Áudio Offline (Web Audio API: Metrônomo preciso 110 bpm + Pré-aviso 01:45 + Alarme 02:00)
+let _mbAudioCtx = null;
+let _metroLookaheadInt = null;
+let _nextMetroNoteTime = 0;
+let _metroBeatIdx = 0;
+
+function ensureTimerAudio(){
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!_mbAudioCtx) _mbAudioCtx = new AC();
+    if (_mbAudioCtx.state === 'suspended') _mbAudioCtx.resume();
+    return _mbAudioCtx;
+  } catch(e){ return null; }
 }
+
+function scheduleMetroClick(time, accent){
+  if (!timerSoundOn || !_mbAudioCtx) return;
+  try {
+    const osc = _mbAudioCtx.createOscillator();
+    const gain = _mbAudioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(accent ? 1220 : 980, time);
+    osc.frequency.exponentialRampToValueAtTime(520, time + 0.028);
+    gain.gain.setValueAtTime(accent ? 0.24 : 0.18, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.032);
+    osc.connect(gain);
+    gain.connect(_mbAudioCtx.destination);
+    osc.start(time);
+    osc.stop(time + 0.035);
+  } catch(e){}
+}
+
+function syncMetronomeScheduler(){
+  const shouldPlay = Boolean(timerInt && timerMode === 'rcp' && timerMetroOn && timerSoundOn);
+  if (!shouldPlay) {
+    if (_metroLookaheadInt) { clearInterval(_metroLookaheadInt); _metroLookaheadInt = null; }
+    return;
+  }
+  const ac = ensureTimerAudio();
+  if (!ac) return;
+  if (_metroLookaheadInt) return;
+  const beatDur = 60.0 / 110.0; // 110 bpm = 0.54545s
+  _nextMetroNoteTime = ac.currentTime + 0.04;
+  _metroBeatIdx = 0;
+  _metroLookaheadInt = setInterval(() => {
+    if (!timerInt || timerMode !== 'rcp' || !timerMetroOn || !timerSoundOn || !_mbAudioCtx) {
+      clearInterval(_metroLookaheadInt);
+      _metroLookaheadInt = null;
+      return;
+    }
+    while (_nextMetroNoteTime < _mbAudioCtx.currentTime + 0.18) {
+      scheduleMetroClick(_nextMetroNoteTime, (_metroBeatIdx % 2) === 0);
+      _nextMetroNoteTime += beatDur;
+      _metroBeatIdx++;
+    }
+  }, 85);
+}
+
+function playTimerChime(kind){
+  if (!timerSoundOn) return;
+  const ac = ensureTimerAudio();
+  if (!ac) return;
+  try {
+    const now = ac.currentTime;
+    const notes = kind === 'rcp2m'
+      ? [[988, 0.0, 0.13, 0.34], [1318, 0.16, 0.13, 0.36], [1568, 0.32, 0.22, 0.40]]
+      : (kind === 'pre145'
+          ? [[740, 0.0, 0.09, 0.22], [880, 0.12, 0.11, 0.24]]
+          : [[880, 0.0, 0.08, 0.16]]);
+    notes.forEach(([freq, offset, dur, vol]) => {
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, now + offset);
+      g.gain.setValueAtTime(vol, now + offset);
+      g.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start(now + offset);
+      o.stop(now + offset + dur + 0.02);
+    });
+  } catch(e){}
+}
+
+function fmtMMSS(sec){
+  const v = Math.max(0, Math.floor(Number(sec) || 0));
+  return String(Math.floor(v / 60)).padStart(2, '0') + ':' + String(v % 60).padStart(2, '0');
+}
+
+function getNeoGuidance(sec){
+  if (sec === 0) return { spo2:'Pré-parto', text:'PRN-SBP Jun/2026 — SpO₂ pré-ductal (MSD): <34 sem iniciar VPP c/ FiO₂ 60% | ≥34 sem iniciar c/ 21% • Clampeamento ≥60s se boa vitalidade.' };
+  if (sec < 60)  return { spo2:'Golden Minute', text:'GOLDEN MINUTE (<60s): passos iniciais ≤30s + avaliar FC e respiração → iniciar VPP impreterivelmente até 60s se FC <100, apneia ou resp. irregular!' };
+  if (sec < 120) return { spo2:'60% – 70%', text:'1º–2º minuto: Meta SpO₂ pré-ductal (MSD) 60–70% (2º min: 65–70%) • Titular FiO₂ ±20% a cada 30s.' };
+  if (sec < 180) return { spo2:'70% – 75%', text:'3º minuto: Meta SpO₂ pré-ductal (MSD) 70–75% • Se FC <100 após 30s VPP: corrigir técnica (máscara, pescoço, secreção, PIP).' };
+  if (sec < 240) return { spo2:'75% – 80%', text:'4º minuto: Meta SpO₂ pré-ductal (MSD) 75–80% • Falha da VPP c/ máscara → Intubação Orotraqueal (ou ML se ≥34s e >1,5–2 kg).' };
+  if (sec < 300) return { spo2:'80% – 85%', text:'5º minuto (META CRÍTICA): SpO₂ pré-ductal (MSD) 80–85% • Se FC <60 após 30s de VPP efetiva por TOT → MCE 3:1 c/ FiO₂ 100% por 60s!' };
+  if (sec < 600) return { spo2:'85% – 95%', text:'5–10 min: Progressão p/ SpO₂ 85–95% aos 10 min • Se FC <60 após 60s MCE + TOT 100% → CVU (4–5 cm) + Adrenalina 1:10.000 (0,2 mL/kg).' };
+  return { spo2:'90% – 94% (RNPT)', text:'>10 min / UTIN: Meta SpO₂ 85–95% (em prematuros sob O₂ na UTIN: manter 90–94%, alarmes em 89% e 95%).' };
+}
+
+function calcTapRate(){
+  if (timerTaps.length < 2) return 0;
+  const recent = timerTaps.slice(-8);
+  const spanSec = (recent[recent.length - 1] - recent[0]) / 1000;
+  if (spanSec <= 0.15) return 0;
+  return Math.round(((recent.length - 1) / spanSec) * 60);
+}
+
+function getTimerSnapshot(){
+  return {
+    open: Boolean(document.getElementById('timerBar')?.classList.contains('open')),
+    mode: timerMode,
+    running: Boolean(timerInt),
+    sec: timerSec,
+    cycleSec: timerCycleSec,
+    cycleNum: timerCycleNum,
+    cycleDue: timerCycleDue,
+    metroOn: timerMetroOn,
+    soundOn: timerSoundOn,
+    tapCount: timerTaps.length,
+    tapRate: calcTapRate()
+  };
+}
+
+function notifyTimerListeners(){
+  const snap = getTimerSnapshot();
+  _timerListeners.forEach(fn => { try { fn(snap); } catch(e){} });
+}
+
+function renderTimer(){
+  const mmss = fmtMMSS(timerSec);
+  const bar = document.getElementById('timerBar');
+  const elClock = document.getElementById('timerClock');
+  const elTarget = document.getElementById('timerTarget');
+  const elCycle = document.getElementById('timerCycleBadge');
+  const elTap = document.getElementById('timerTapBadge');
+  const btnTap = document.getElementById('btnTimerTap');
+  const btnMetro = document.getElementById('btnTimerMetro');
+  const btnNewCyc = document.getElementById('btnTimerNewCycle');
+  const btnSound = document.getElementById('btnTimerSound');
+  const btnStart = document.getElementById('btnTimerStart');
+  const rcpSeq = document.getElementById('timerRcpSeq');
+  const rcpSeqTxt = document.getElementById('timerRcpSeqTxt');
+  const topBtn = document.getElementById('btnTopTimer');
+  const topMini = document.getElementById('topTimerMini');
+
+  if (elClock) elClock.textContent = mmss;
+  if (topBtn) topBtn.classList.toggle('timer-running', Boolean(timerInt));
+  if (topMini) {
+    topMini.style.display = (timerInt || timerSec > 0) ? 'inline' : 'none';
+    topMini.textContent = mmss;
+  }
+  if (btnStart) btnStart.textContent = timerInt ? '▶ Rodando' : (timerSec > 0 ? '▶ Retomar' : '▶ Iniciar');
+  if (btnSound) {
+    btnSound.textContent = timerSoundOn ? '🔊 Som ON' : '🔇 Som OFF';
+    btnSound.classList.toggle('on', timerSoundOn);
+  }
+
+  document.querySelectorAll('[data-tmode]').forEach(b => {
+    b.classList.toggle('active', b.dataset.tmode === timerMode);
+  });
+
+  if (bar) bar.classList.toggle('rcp-alert-flash', timerMode === 'rcp' && timerCycleDue);
+
+  if (timerMode === 'avulso') {
+    if (elCycle) elCycle.classList.add('hidden');
+    if (btnMetro) btnMetro.classList.add('hidden');
+    if (btnNewCyc) btnNewCyc.classList.add('hidden');
+    if (rcpSeq) rcpSeq.classList.remove('show');
+    if (btnTap) btnTap.classList.remove('hidden');
+    const rate = calcTapRate();
+    if (elTap) {
+      elTap.classList.toggle('hidden', timerTaps.length === 0);
+      elTap.textContent = `${timerTaps.length} toque(s)${rate ? ` • ~${rate}/min` : ''}`;
+    }
+    if (elTarget) {
+      if (timerSec === 0) elTarget.textContent = 'Cronômetro Avulso: contagem de FC / FR (avisa aos 15s [×4], 30s [×2] e 60s) ou use "+ Toque (FC/FR)".';
+      else if (timerSec < 15) elTarget.textContent = `Contando... (15s em ${15 - timerSec}s • multiplique o contado em 15s por 4).`;
+      else if (timerSec < 30) elTarget.textContent = `✓ Marca 15s atingida (contagem × 4)! Próxima marca: 30s (× 2) em ${30 - timerSec}s.`;
+      else if (timerSec < 60) elTarget.textContent = `✓ Marca 30s atingida (contagem × 2)! Fechando 60s (1 min completo) em ${60 - timerSec}s.`;
+      else elTarget.textContent = `✓ ${Math.floor(timerSec/60)} min completo(s) (${mmss}) — ideal p/ FR em lactentes/RN (contar 60s inteiros).`;
+    }
+  } else if (timerMode === 'neo') {
+    if (elTap) elTap.classList.add('hidden');
+    if (btnTap) btnTap.classList.add('hidden');
+    if (btnMetro) btnMetro.classList.add('hidden');
+    if (btnNewCyc) btnNewCyc.classList.add('hidden');
+    if (rcpSeq) rcpSeq.classList.remove('show');
+    const g = getNeoGuidance(timerSec);
+    if (elCycle) {
+      elCycle.classList.remove('hidden', 'alert');
+      elCycle.textContent = `Meta SpO₂ MSD: ${g.spo2}`;
+    }
+    if (elTarget) elTarget.textContent = g.text;
+  } else {
+    // Modo RCP
+    if (elTap) elTap.classList.add('hidden');
+    if (btnTap) btnTap.classList.add('hidden');
+    if (btnMetro) {
+      btnMetro.classList.remove('hidden');
+      btnMetro.textContent = timerMetroOn ? '🔊 Tic 110 bpm: ON' : '🔇 Tic 110 bpm: OFF';
+      btnMetro.classList.toggle('on', timerMetroOn);
+    }
+    if (btnNewCyc) btnNewCyc.classList.remove('hidden');
+    const dispCycSec = timerCycleDue ? timerCycleSec : (timerCycleSec % 120);
+    if (elCycle) {
+      elCycle.classList.remove('hidden');
+      elCycle.classList.toggle('alert', timerCycleDue || dispCycSec >= 105);
+      elCycle.textContent = `Ciclo #${timerCycleNum} • ${fmtMMSS(dispCycSec)} / 02:00`;
+    }
+    if (rcpSeq) {
+      rcpSeq.classList.add('show');
+      rcpSeq.classList.toggle('due', timerCycleDue);
+    }
+    if (rcpSeqTxt) {
+      rcpSeqTxt.textContent = timerCycleDue
+        ? '🔔 02:00 COMPLETOS! 1. ANÁLISE DO RITMO (<10s) → 2. CHOQUE SE NECESSÁRIO → 3. RETOMAR COMPRESSÕES → 4. DROGA!'
+        : 'ORDEM A CADA 2 MIN: 1. ANÁLISE DO RITMO (<10s) → 2. CHOQUE SE NECESSÁRIO → 3. COMPRESSÕES (110 bpm) → 4. DROGA';
+    }
+    if (elTarget) {
+      if (timerCycleDue) {
+        elTarget.textContent = '🚨 ALERTA 2 MINUTOS: Checar monitor/pulso (<10s), chocar se FV/TVsp, trocar compressor e clicar em "Novo Ciclo 2m" (ou selecionar ritmo no Líder ACLS/PALS)!';
+      } else if (timerCycleSec >= 105) {
+        elTarget.textContent = `⏳ FALTAM ${Math.max(0, 120 - timerCycleSec)}s P/ 02:00: preparar troca de compressor e pré-carregar desfibrilador se indicado!`;
+      } else if (!timerInt && timerSec === 0) {
+        elTarget.textContent = 'RCP pronta: ao iniciar, liga metrônomo tic-tic a 110 bpm, pré-aviso em 01:45 e alarme sonoro a cada 02:00.';
+      } else {
+        elTarget.textContent = `Compressões de alta qualidade (100–120/min • Tic 110 bpm ${timerMetroOn && timerSoundOn ? 'ativo' : 'silenciado'}) • Minimizar pausas (<10s) • Checar ETCO₂ e causas reversíveis.`;
+      }
+    }
+  }
+
+  // Atualiza também qualquer widget embutido de Reanimação Neonatal na tela (Unidade 1 ou Unidade 4)
+  const neoG = getNeoGuidance(timerSec);
+  document.querySelectorAll('.neo-embed-clock').forEach(el => { el.textContent = mmss; });
+  document.querySelectorAll('.neo-embed-spo2').forEach(el => { el.textContent = `SpO₂ MSD: ${neoG.spo2}`; });
+  document.querySelectorAll('.neo-embed-target').forEach(el => { el.textContent = neoG.text; });
+
+  notifyTimerListeners();
+}
+
+function tickTimerSecond(){
+  timerSec++;
+  if (timerMode === 'avulso') {
+    if (timerSec === 15 || timerSec === 30) playTimerChime('soft');
+    else if (timerSec === 60) playTimerChime('pre145');
+  } else if (timerMode === 'neo') {
+    if (timerSec === 60 || timerSec === 300) playTimerChime('pre145');
+  } else if (timerMode === 'rcp') {
+    timerCycleSec++;
+    if (timerCycleSec === 105) {
+      playTimerChime('pre145');
+    } else if (timerCycleSec >= 120 && (timerCycleSec % 120) === 0) {
+      timerCycleDue = true;
+      playTimerChime('rcp2m');
+    } else if (timerCycleSec > 120 && (timerCycleSec % 120) === 15) {
+      // Se estiver em modo mãos-livres e não clicou em Novo Ciclo após 15s, avança ciclo automaticamente
+      timerCycleNum++;
+      timerCycleSec = timerCycleSec % 120;
+      timerCycleDue = false;
+    }
+  }
+  renderTimer();
+}
+
+function startGlobalTimer(forceMode){
+  if (forceMode) timerMode = forceMode;
+  ensureTimerAudio();
+  if (!timerInt) {
+    timerInt = setInterval(tickTimerSecond, 1000);
+  }
+  syncMetronomeScheduler();
+  renderTimer();
+}
+
+function pauseGlobalTimer(){
+  if (timerInt) { clearInterval(timerInt); timerInt = null; }
+  syncMetronomeScheduler();
+  renderTimer();
+}
+
+function resetGlobalTimer(){
+  if (timerInt) { clearInterval(timerInt); timerInt = null; }
+  timerSec = 0;
+  timerCycleSec = 0;
+  timerCycleNum = 1;
+  timerCycleDue = false;
+  timerTaps = [];
+  syncMetronomeScheduler();
+  renderTimer();
+}
+
+function startNextRcpCycle(autoStart=true){
+  timerMode = 'rcp';
+  if (timerSec > 0 || timerCycleSec > 0) timerCycleNum++;
+  timerCycleSec = 0;
+  timerCycleDue = false;
+  if (autoStart) startGlobalTimer('rcp');
+  else renderTimer();
+}
+
+function renderNeoInlineWidget(ig, wG){
+  const isLt34 = Number(ig || 39) < 34;
+  const neoG = getNeoGuidance(timerSec);
+  return `
+    <div class="neo-timer-embed no-print">
+      <div class="nt-top">
+        <div>
+          <div style="font-size:11.5px;font-weight:800;letter-spacing:.3px;color:var(--sand);text-transform:uppercase;">Cronômetro de Sala de Parto — PRN-SBP Junho/2026 ${wG ? `(${ig} sem • ${wG} g • VPP inicial FiO₂ ${isLt34 ? '60%' : '21%'})` : ''}</div>
+          <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px;">
+            <span class="nt-clock neo-embed-clock">${fmtMMSS(timerSec)}</span>
+            <span class="timer-subclock neo-embed-spo2">SpO₂ MSD: ${esc(neoG.spo2)}</span>
+          </div>
+        </div>
+        <div class="timer-btns">
+          <button class="tbtn start" data-action="neo-timer-start">▶ Iniciar Nascimento</button>
+          <button class="tbtn pause" data-action="timer-pause">⏸ Pausar</button>
+          <button class="tbtn reset" data-action="timer-reset">↺ Zerar</button>
+          <button class="tbtn alt" data-action="neo-timer-pin-top" title="Fixar também na barra do topo enquanto navega">Fixar no Topo</button>
+        </div>
+      </div>
+      <div class="nt-target neo-embed-target">${esc(neoG.text)}</div>
+    </div>`;
+}
+
+window.MB_TIMER = {
+  fmtMMSS,
+  getNeoGuidance,
+  getState: getTimerSnapshot,
+  renderNeoInlineWidget,
+  open(mode, autoStart=false, showTopBar=true){
+    if (mode) timerMode = mode;
+    if (showTopBar) document.getElementById('timerBar')?.classList.add('open');
+    if (autoStart) startGlobalTimer(timerMode);
+    else { syncMetronomeScheduler(); renderTimer(); }
+  },
+  setMode(mode){
+    if (mode) timerMode = mode;
+    timerCycleDue = false;
+    syncMetronomeScheduler();
+    renderTimer();
+  },
+  start: startGlobalTimer,
+  pause: pauseGlobalTimer,
+  reset: resetGlobalTimer,
+  nextRcpCycle: startNextRcpCycle,
+  setMetro(on){
+    ensureTimerAudio();
+    timerMetroOn = Boolean(on);
+    syncMetronomeScheduler();
+    renderTimer();
+  },
+  toggleMetro(){
+    ensureTimerAudio();
+    timerMetroOn = !timerMetroOn;
+    syncMetronomeScheduler();
+    renderTimer();
+  },
+  toggleSound(){
+    ensureTimerAudio();
+    timerSoundOn = !timerSoundOn;
+    syncMetronomeScheduler();
+    renderTimer();
+  },
+  playChime: playTimerChime,
+  subscribe(fn){
+    if (typeof fn === 'function' && !_timerListeners.includes(fn)) _timerListeners.push(fn);
+  }
+};
 
 // ===== CONTEXTO COMPARTILHADO PARA TODOS OS MÓDULOS (ETAPAS 2 A 8) =====
 function openModule(unitId, modId, subOpt){
@@ -2167,9 +2732,9 @@ function makeCtx(){
     getPed, getAd, getGest, renderPedBar, renderAdBar,
     R, F, fmtNum, fmtDateTime, esc, badgeText, doseList, renderRichRuns, normCDF, valN, valS,
     toast, copyText, regCopy, doCopy, regPrint, doPrintRx,
-    isSusMode, printDocument, printRichPages, renderChecklist,
+    isSusMode, printDocument, printRichPages, printNativeA4, buildStandardDocFilename, stripLeadEmoji, renderChecklist,
     addTimeline, addRxItems, computeAlerts, saveState, scheduleAutoSync,
-    openModule, rerender: render, refreshDynamic, enhanceMobileTables
+    timer: window.MB_TIMER, openModule, rerender: render, refreshDynamic, enhanceMobileTables
   };
 }
 window.MB_CTX = makeCtx;
@@ -2215,14 +2780,17 @@ function renderPtStrip(){
   }
   syncLinkedToLiveBars();
   const al = computeAlerts(p);
-  const badge = al.length ? `<span class="badge red">${al.length} alerta(s)</span>` : `<span class="badge green">Ativo</span>`;
+  const badge = al.length
+    ? `<button class="badge red" style="cursor:pointer;" data-action="open-alerts-modal" title="Clique para ver e dar OK nos alertas">${al.length} alerta(s) • dar OK</button>`
+    : `<span class="badge green">Ativo</span>`;
   const prof = ptProfile(p);
+  const effAge = ptEffectiveAgeYears(p);
   const ico = prof==='rn'?'👶':(prof==='ped'?'🧸':(prof==='gestante'?'🤰':'🩺'));
   let sub = `Reg: ${esc(p.reg||'-')} • `;
   if (prof === 'rn') sub += `Mãe: ${esc(p.mother||'-')} • ${ptWeightG()} g • IG ${p.igW||'-'}s${p.igD||0}d • TS ${esc(p.rnBlood||'-')}`;
   else if (prof === 'ped') sub += `Resp: ${esc(p.mother||'-')} • ${F(ptWeightKg(),1)} kg • ${F(ptAgeYears(),1)} anos`;
-  else if (prof === 'gestante') sub += `${p.ageYears||'-'} anos • ${p.weightKg||'-'} kg • DUM: ${esc(p.dum||'-')} • TS ${esc(p.matBlood||'-')}`;
-  else sub += `${p.ageYears||'-'} anos • ${p.weightKg||'-'} kg • Cr ${p.creatinine||'-'} mg/dL`;
+  else if (prof === 'gestante') sub += `${effAge||'-'} anos • ${p.weightKg||'-'} kg • DUM: ${esc(p.dum||'-')} • TS ${esc(p.matBlood||'-')}`;
+  else sub += `${effAge||'-'} anos • ${p.weightKg||'-'} kg • Cr ${p.creatinine||'-'} mg/dL`;
   info.innerHTML = `<div class="pt-name">${ico} ${esc(p.name)} ${badge} <span class="badge gray">${p.synced?'☁️ Sync':'⏳ Pendente'}</span></div>
     <div class="pt-sub">${sub}</div>`;
   if (acts) {
@@ -2273,7 +2841,7 @@ function render(){
     const found = findModMeta(modId);
     if (found) activeUnit = found.unitId;
     const uMeta = UNIT_META[activeUnit] || UNIT_META.u1;
-    const mTitle = found ? `${found.mod.ico || ''} ${found.mod.t}` : modId;
+    const mTitle = esc(stripLeadEmoji(found ? found.mod.t : modId));
     let bodyHtml = null;
     const u = window.MB_UNITS[activeUnit];
     const ctx = makeCtx();
@@ -2361,20 +2929,18 @@ function renderUnitHome(unitId){
   const u = window.MB_UNITS[unitId];
   if (!u || !u.blocks || !u.blocks.length) {
     return `<div class="card">
-      <h3>${uMeta.ico} ${uMeta.num}. ${esc(uMeta.name)}</h3>
+      <h3>${uMeta.num}. ${esc(uMeta.name)}</h3>
       <p class="muted">${esc(uMeta.desc)}</p>
       <div class="alert amber" style="margin-top:10px;">Módulo desta unidade será carregado na respectiva etapa da construção modular.</div>
     </div>`;
   }
-  // Se a unidade tiver apenas 1 submódulo direto e preferir abrir painel único, ainda mostra os cards organizados
   let html = '';
   u.blocks.forEach(b => {
     if (!b.mods || !b.mods.length) return;
-    html += `<div class="block-title">${b.title}</div><div class="grid-2">`;
+    html += `<div class="block-title">${esc(stripLeadEmoji(b.title))}</div><div class="grid-2">`;
     b.mods.forEach(m => {
       html += `<button class="mod-card ${esc(m.c||'')}" data-mod="${esc(m.id)}">
-        <div class="mod-ico">${m.ico||'📌'}</div>
-        <div class="mod-t">${esc(m.t)}</div>
+        <div class="mod-t">${esc(stripLeadEmoji(m.t))}</div>
         <div class="mod-s">${esc(m.s||'')}</div>
       </button>`;
     });
@@ -2465,14 +3031,35 @@ function renderProntuario(){
 
       ${renderTimelineSection(p)}`;
   } else if (ptTab === 'conduta') {
-    const alerts = computeAlerts(p);
-    html += `<div class="card"><h3>⚠️ Conduta Clínica &amp; Avisos Automáticos (${alerts.length})</h3>
+    const { active: alerts, dismissed } = computeAllAlerts(p);
+    html += `<div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <h3 style="margin:0;">⚠️ Conduta Clínica &amp; Avisos Automáticos (${alerts.length})</h3>
+        ${alerts.length ? `<button class="btn-primary btn-sm" data-action="dismiss-all-alerts">✓ Dar OK em Todos (${alerts.length})</button>` : ''}
+      </div>
+      ${alerts.length ? `<p class="muted" style="margin-bottom:8px;">Toque em <strong>✓ OK, ciente</strong> (ou direto sobre o alerta) após avaliar para ocultá-lo do topo e da barra inferior.</p>` : ''}
       ${alerts.length ? alerts.map(a=>`
-        <div class="alert ${a.sev||'amber'}">
-          <strong>${a.sev==='red'?'🚨':'⚠️'} ${esc(a.title)}</strong><br>
-          <span>${esc(a.msg)}</span>
+        <div class="alert ${a.sev||'amber'}" style="cursor:pointer;" data-action="dismiss-alert" data-akey="${esc(a.key)}" title="Toque para marcar como visto (OK)">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+            <div style="flex:1;min-width:0;">
+              <strong>${a.sev==='red'?'🚨':'⚠️'} ${esc(a.title)}</strong><br>
+              <span>${esc(a.msg)}</span>
+            </div>
+            <button class="btn-outline btn-sm" style="flex-shrink:0;background:var(--card);" data-action="dismiss-alert" data-akey="${esc(a.key)}">✓ OK, ciente</button>
+          </div>
           ${a.rx ? `<div class="btn-row"><button class="btn-primary btn-sm" data-action="alert-to-rx" data-rx="${esc(a.rx)}">+ Enviar p/ Prescrição</button></div>` : ''}
-        </div>`).join('') : '<div class="alert green">✅ Nenhum aviso crítico ativo no momento para esta ficha.</div>'}
+        </div>`).join('') : '<div class="alert green">✅ Nenhum aviso pendente no momento para esta ficha.</div>'}
+      ${dismissed.length ? `
+        <details style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--muted);">Avisos já vistos / ocultados (${dismissed.length})</summary>
+          <div style="margin-top:8px;">
+            ${dismissed.map(a => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:var(--zebra);border:1px solid var(--line);border-radius:7px;margin-bottom:6px;font-size:12.5px;">
+                <div><b>${esc(a.title)}</b> — <span class="muted">${esc(a.msg)}</span></div>
+                <button class="btn-outline btn-sm" data-action="restore-alert" data-akey="${esc(a.key)}">↺ Reativar</button>
+              </div>`).join('')}
+          </div>
+        </details>` : ''}
       <div class="btn-row"><button class="btn-outline btn-sm" data-action="open-edit-pt">✏️ Editar Dados da Ficha</button></div>
     </div>`;
   } else if (ptTab === 'prescricao') {
@@ -2751,7 +3338,8 @@ function renderSyncTab(p){
       <div class="btn-row">
         <button class="btn-primary" data-action="save-and-sync">☁️ Sincronizar &amp; Mesclar Agora</button>
         <button class="btn-outline" data-action="pull-drive-now">⬇️ Puxar Fichas do Drive</button>
-        <button class="btn-outline" data-action="test-sync">🔌 Testar Conexão</button>
+        <button class="btn-outline" data-action="test-sync">🔌 Testar Drive</button>
+        <button class="btn-outline" data-action="test-ia-netlify">🤖 Testar IA Netlify</button>
       </div>
       <div id="sy_log" style="margin-top:8px;"></div>
     </div>
@@ -2773,14 +3361,67 @@ function openModal(html){
 }
 function closeModal(){ document.getElementById('modalBg').classList.remove('open'); document.querySelector('#modalBg .modal')?.classList.remove('wide'); }
 
+function syncModalDobToAge(){
+  const dobEl = document.getElementById('pf_dob');
+  if (!dobEl) return;
+  const ag = calcExactAgeFromDob(dobEl.value);
+  const hint = document.getElementById('pf_dob_hint');
+  const ageInp = document.getElementById('pf_agey');
+  if (hint) hint.textContent = ag ? `(${ag.label})` : '';
+  if (ageInp && ag) {
+    // Só preenche automaticamente se a data escolhida não for o instante atual recém-aberto p/ adulto novo (totalHours > 24 ou perfil RN/Ped)
+    const prof = document.getElementById('pf_profile')?.value || 'rn';
+    if (ag.totalHours >= 20 || prof === 'rn' || prof === 'ped') {
+      ageInp.value = ag.years;
+    }
+  }
+}
+window._syncPfAge = syncModalDobToAge;
+
+function openAlertsQuickModal(){
+  const p = activePt();
+  if (!p) return;
+  const { active: alerts } = computeAllAlerts(p);
+  if (!alerts.length) {
+    closeModal();
+    render();
+    toast('✅ Todos os alertas desta ficha foram marcados como vistos!');
+    return;
+  }
+  openModal(`
+    <div class="modal-hd">
+      <h3>⚠️ Avisos Ativos — ${esc(p.name)} (${alerts.length})</h3>
+      <button class="btn-outline btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <p class="muted" style="margin-bottom:10px;">Toque sobre qualquer alerta ou em <strong>✓ OK, ciente</strong> para ocultá-lo imediatamente.</p>
+    ${alerts.map(a => `
+      <div class="alert ${a.sev||'amber'}" style="cursor:pointer;" data-action="dismiss-alert-modal" data-akey="${esc(a.key)}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+          <div style="flex:1;min-width:0;">
+            <strong>${a.sev==='red'?'🚨':'⚠️'} ${esc(a.title)}</strong><br>
+            <span>${esc(a.msg)}</span>
+          </div>
+          <button class="btn-outline btn-sm" style="flex-shrink:0;background:var(--card);" data-action="dismiss-alert-modal" data-akey="${esc(a.key)}">✓ OK, ciente</button>
+        </div>
+      </div>`).join('')}
+    <div class="btn-row" style="justify-content:space-between;">
+      <button class="btn-primary btn-sm" data-action="dismiss-all-alerts">✓ Dar OK em Todos (${alerts.length})</button>
+      <button class="btn-outline btn-sm" data-action="goto-conduta-from-modal">Abrir Aba Conduta &amp; Avisos →</button>
+    </div>
+  `);
+}
+
 function openPatientForm(editPt){
   const p = editPt || {};
   const prof = ptProfile(p);
   const dobDef = p.dob ? p.dob.slice(0,16) : new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const autoAg = p.dob ? calcExactAgeFromDob(p.dob) : null;
+  const initAgeY = (p.ageYears !== undefined && p.ageYears !== '') ? p.ageYears : (autoAg ? autoAg.years : '');
+  const initHint = autoAg ? `(${autoAg.label})` : '';
   openModal(`
     <div class="modal-hd"><h3>${editPt ? '✏️ Editar Ficha' : '+ Vincular Paciente'}</h3><button class="btn-outline btn-sm" data-action="close-modal">✕</button></div>
     <div class="form-grid">
-      <div class="field"><label>Perfil Clínico *</label><select id="pf_profile" onchange="document.querySelectorAll('.pf-sec').forEach(el=>el.style.display=el.dataset.prof.includes(this.value)?'grid':'none')">
+      <div class="field"><label>Perfil Clínico *</label><select id="pf_profile" onchange="document.querySelectorAll('.pf-sec').forEach(el=>el.style.display=el.dataset.prof.includes(this.value)?'grid':'none');window._syncPfAge&&window._syncPfAge();">
         <option value="rn" ${prof==='rn'?'selected':''}>👶 Recém-Nascido (≤28 dias)</option>
         <option value="ped" ${prof==='ped'?'selected':''}>🧸 Criança / Adolescente</option>
         <option value="adulto" ${prof==='adulto'?'selected':''}>🩺 Adulto</option>
@@ -2795,7 +3436,7 @@ function openPatientForm(editPt){
     <div class="form-grid">
       <div class="field"><label>Mãe / Responsável</label><input id="pf_mother" value="${esc(p.mother||'')}"></div>
       <div class="field"><label>Registro / Prontuário</label><input id="pf_reg" value="${esc(p.reg||'')}"></div>
-      <div class="field"><label>Data/Hora Nascimento</label><input type="datetime-local" id="pf_dob" value="${esc(dobDef)}"></div>
+      <div class="field"><label>Data/Hora Nascimento <small id="pf_dob_hint" style="color:var(--primary);font-weight:800;">${esc(initHint)}</small></label><input type="datetime-local" id="pf_dob" value="${esc(dobDef)}" oninput="window._syncPfAge&&window._syncPfAge()" onchange="window._syncPfAge&&window._syncPfAge()"></div>
       <div class="field"><label>Sexo</label><select id="pf_sex"><option value="M" ${p.sex==='M'?'selected':''}>Masculino</option><option value="F" ${p.sex==='F'?'selected':''}>Feminino</option></select></div>
     </div>
 
@@ -2812,7 +3453,7 @@ function openPatientForm(editPt){
     </div>
 
     <div class="form-grid pf-sec" data-prof="adulto,gestante" style="display:${(prof==='adulto'||prof==='gestante')?'grid':'none'};">
-      <div class="field"><label>Idade (anos)</label><input type="number" id="pf_agey" value="${p.ageYears||32}"></div>
+      <div class="field"><label>Idade (anos — auto pela DN)</label><input type="number" id="pf_agey" value="${esc(initAgeY)}" placeholder="Preenche automático pela DN"></div>
       <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.1" id="pf_wkg_ad" value="${p.weightKg||70}"></div>
       <div class="field"><label>Altura (cm)</label><input type="number" id="pf_alt_ad" value="${p.lengthCm||165}"></div>
       <div class="field"><label>Creatinina (mg/dL)</label><input type="number" step="0.1" id="pf_cr" value="${p.creatinine||0.9}"></div>
@@ -3028,10 +3669,54 @@ async function handleAction(action, target){
     }
     return;
   }
-  if (action === 'toggle-timer') { document.getElementById('timerBar').classList.toggle('open'); renderTimer(); return; }
-  if (action === 'timer-start') { if (!timerInt) timerInt = setInterval(() => { timerSec++; renderTimer(); }, 1000); return; }
-  if (action === 'timer-pause') { clearInterval(timerInt); timerInt = null; return; }
-  if (action === 'timer-reset') { clearInterval(timerInt); timerInt = null; timerSec = 0; renderTimer(); return; }
+  if (action === 'toggle-timer') {
+    const bar = document.getElementById('timerBar');
+    if (bar) {
+      const opening = !bar.classList.contains('open');
+      if (opening && !timerInt && timerSec === 0) {
+        if (activeUnit === 'u1' || currentView === 'mod:u4_reanim_neo') timerMode = 'neo';
+        else if (currentView === 'mod:u4_acls' || currentView === 'mod:u4_pals_broselow') timerMode = 'rcp';
+      }
+      bar.classList.toggle('open');
+    }
+    renderTimer();
+    return;
+  }
+  if (action === 'timer-set-mode') {
+    timerMode = target.dataset.tmode || 'avulso';
+    timerCycleDue = false;
+    ensureTimerAudio();
+    syncMetronomeScheduler();
+    renderTimer();
+    return;
+  }
+  if (action === 'timer-start') { startGlobalTimer(); return; }
+  if (action === 'neo-timer-start') { startGlobalTimer('neo'); return; }
+  if (action === 'neo-timer-pin-top') {
+    timerMode = 'neo';
+    document.getElementById('timerBar')?.classList.add('open');
+    renderTimer();
+    toast('Cronômetro Neonatal fixado no topo.');
+    return;
+  }
+  if (action === 'timer-pause') { pauseGlobalTimer(); return; }
+  if (action === 'timer-reset') { resetGlobalTimer(); return; }
+  if (action === 'timer-tap') {
+    const now = Date.now();
+    if (timerTaps.length && (now - timerTaps[timerTaps.length - 1]) > 8000) timerTaps = [];
+    timerTaps.push(now);
+    renderTimer();
+    return;
+  }
+  if (action === 'timer-toggle-metro') { window.MB_TIMER.toggleMetro(); return; }
+  if (action === 'timer-toggle-sound') { window.MB_TIMER.toggleSound(); return; }
+  if (action === 'timer-new-cycle') { startNextRcpCycle(true); toast(`Ciclo #${timerCycleNum} iniciado (02:00)`); return; }
+  if (action === 'timer-open-leader') {
+    const tgt = target.dataset.target;
+    if (tgt === 'pals') openModule('u4', 'u4_pals_broselow', 'lider');
+    else openModule('u4', 'u4_acls', 'lider');
+    return;
+  }
   if (action === 'clear-gsearch') {
     const inp = document.getElementById('global-search');
     if (inp) inp.value = '';
@@ -3043,7 +3728,7 @@ async function handleAction(action, target){
     const grid = document.getElementById('unitDialogGrid');
     grid.innerHTML = Object.keys(UNIT_META).map(uid => {
       const m = UNIT_META[uid];
-      return `<button class="mod-card" data-pick-unit="${uid}"><b>${m.ico} ${m.num}. ${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`;
+      return `<button class="mod-card" data-pick-unit="${uid}"><b>${m.num}. ${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`;
     }).join('');
     document.getElementById('unitDialog').showModal();
     return;
@@ -3086,6 +3771,9 @@ async function handleAction(action, target){
     if (!name) { toast('Informe o nome do paciente.'); return; }
     const prof = valS('pf_profile') || 'rn';
     const editId = target.dataset.editid;
+    const dobVal = valS('pf_dob');
+    const autoAg = calcExactAgeFromDob(dobVal);
+    const computedAgeY = valN('pf_agey') || (autoAg && autoAg.totalHours >= 20 ? autoAg.years : '');
     const wKgInput = (prof === 'adulto' || prof === 'gestante') ? valN('pf_wkg_ad') : valN('pf_wkg_ped');
     const pnG = prof === 'rn' ? (valN('pf_pn') || 3200) : (wKgInput ? Math.round(wKgInput*1000) : valN('pf_pn'));
     const obj = {
@@ -3093,7 +3781,7 @@ async function handleAction(action, target){
       name,
       mother: valS('pf_mother'),
       reg: valS('pf_reg'),
-      dob: valS('pf_dob'),
+      dob: dobVal,
       sex: (prof === 'gestante') ? 'F' : valS('pf_sex'),
       setting: valS('pf_setting') || 'hospital',
       igW: valN('pf_igw') || 39,
@@ -3101,7 +3789,7 @@ async function handleAction(action, target){
       birthWeight: pnG,
       weightKg: wKgInput || R(pnG/1000, 2),
       preWeightKg: valN('pf_prew') || '',
-      ageYears: valN('pf_agey') || '',
+      ageYears: computedAgeY,
       creatinine: valN('pf_cr') || '',
       dum: valS('pf_dum'),
       lengthCm: valS('pf_comp') || valS('pf_alt_ad'),
@@ -3122,10 +3810,11 @@ async function handleAction(action, target){
       if (idx >= 0) Object.assign(state.patients[idx], obj);
     } else {
       const id = 'pt_' + Date.now();
+      const initWeightAt = (prof === 'rn' && obj.dob) ? obj.dob : new Date().toISOString();
       state.patients.unshift(Object.assign({
         id,
-        weights: [{ at: obj.dob || new Date().toISOString(), g: pnG || Math.round((obj.weightKg||3)*1000) }],
-        timeline: [], rx: [], exams: []
+        weights: [{ at: initWeightAt, g: pnG || Math.round((obj.weightKg||3)*1000) }],
+        timeline: [], rx: [], exams: [], dismissedAlerts: []
       }, obj));
       state.activePatientId = id;
     }
@@ -3193,6 +3882,39 @@ async function handleAction(action, target){
     return;
   }
   if (action === 'alert-to-rx') { addRxItems([target.dataset.rx], 'Conduta'); return; }
+  if (action === 'open-alerts-modal') { openAlertsQuickModal(); return; }
+  if (action === 'goto-conduta-from-modal') { closeModal(); currentView = 'prontuario'; ptTab = 'conduta'; render(); return; }
+  if (action === 'dismiss-alert' || action === 'dismiss-alert-modal') {
+    const p = activePt(); if (!p) return;
+    const k = target.dataset.akey;
+    if (!k) return;
+    p.dismissedAlerts = Array.isArray(p.dismissedAlerts) ? p.dismissedAlerts : [];
+    if (!p.dismissedAlerts.includes(k)) p.dismissedAlerts.push(k);
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    saveState(); scheduleAutoSync();
+    if (action === 'dismiss-alert-modal') { renderPtStrip(); openAlertsQuickModal(); }
+    else { render(); toast('✓ Alerta marcado como visto!'); }
+    return;
+  }
+  if (action === 'dismiss-all-alerts') {
+    const p = activePt(); if (!p) return;
+    const { active } = computeAllAlerts(p);
+    p.dismissedAlerts = Array.isArray(p.dismissedAlerts) ? p.dismissedAlerts : [];
+    active.forEach(a => { if (!p.dismissedAlerts.includes(a.key)) p.dismissedAlerts.push(a.key); });
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    saveState(); closeModal(); render(); scheduleAutoSync();
+    toast('✓ Todos os alertas marcados como vistos!');
+    return;
+  }
+  if (action === 'restore-alert') {
+    const p = activePt(); if (!p) return;
+    const k = target.dataset.akey;
+    p.dismissedAlerts = (p.dismissedAlerts || []).filter(x => x !== k);
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    saveState(); render(); scheduleAutoSync();
+    toast('Alerta reativado.');
+    return;
+  }
 
   // Ações do Prontuário
   if (action === 'add-weight') {
@@ -3429,7 +4151,7 @@ async function handleAction(action, target){
     if (!file) { toast('Selecione uma foto ou PDF primeiro.'); return; }
     if (!window.EXAM_READER) return;
     toast('Lendo Foto/PDF com IA Gemini...');
-    window.EXAM_READER.readFileWithGemini(file, state.sync.apiKey, CFG.PIN_CODE, getExManualDate()).then(obj => {
+    window.EXAM_READER.readFileWithGemini(file, state.sync.apiKey, CFG.PIN_CODE, getExManualDate(), msg => toast(msg)).then(obj => {
       applyParsedExamsToUI(obj);
       toast('Foto/PDF lido com sucesso!');
     }).catch(e => toast('Aviso IA: ' + e.message));
@@ -3474,15 +4196,39 @@ async function handleAction(action, target){
     const p = activePt(); if (!p) return;
     const lgpd = !!document.getElementById('exp_lgpd')?.checked;
     const rep = buildPatientReport(p, lgpd);
-    const fname = `Prontuario_${(p.name||'Paciente').replace(/[^a-zA-Z0-9]/g,'_')}`;
+    const fname = buildStandardDocFilename('PRONTUÁRIO COMPLETO', { isFullChart: true, lgpd });
     if (action === 'exp-txt') downloadFile(fname + '.txt', rep);
-    else if (action === 'exp-doc') downloadFile(fname + '.doc', `<html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;white-space:pre-wrap;">${esc(rep)}</body></html>`, 'application/msword');
-    else if (action === 'exp-print') printDocument('PRONTUÁRIO CLÍNICO', rep, false);
-    else if (action === 'exp-print-timb') printDocument('PRONTUÁRIO CLÍNICO', rep, true);
+    else if (action === 'exp-doc') downloadFile(fname + '.doc', `<html><head><meta charset="utf-8"><title>${esc(fname)}</title></head><body style="font-family:Arial,sans-serif;white-space:pre-wrap;">${esc(rep)}</body></html>`, 'application/msword');
+    else if (action === 'exp-print') printDocument('PRONTUÁRIO COMPLETO', rep, false, { isFullChart: true, lgpd });
+    else if (action === 'exp-print-timb') printDocument('PRONTUÁRIO COMPLETO', rep, true, { isFullChart: true, lgpd });
     else if (action === 'exp-wa') window.open('https://wa.me/?text=' + encodeURIComponent(rep), '_blank');
     return;
   }
   if (action === 'test-sync') { runDriveSync('ping', false); return; }
+  if (action === 'test-ia-netlify') {
+    const logEl = document.getElementById('sy_log');
+    if (logEl) logEl.innerHTML = `<div class="alert blue">⏳ Verificando chave GEMINI_API_KEY na Function do Netlify...</div>`;
+    fetch('/.netlify/functions/analisar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: CFG.PIN_CODE, tipo: 'ping_ia' })
+    }).then(async r => {
+      const txt = await r.text();
+      let j = {}; try { j = JSON.parse(txt); } catch(e){}
+      if (r.ok) {
+        const msg = j.resultado || 'Função Netlify ativa e GEMINI_API_KEY configurada!';
+        if (logEl) logEl.innerHTML = `<div class="alert green">✅ ${esc(msg)}</div>`;
+        toast('✅ IA Netlify pronta!');
+      } else {
+        const msg = j.erro || `HTTP ${r.status} ao chamar /.netlify/functions/analisar`;
+        if (logEl) logEl.innerHTML = `<div class="alert red">❌ ${esc(msg)}</div>`;
+        toast(msg);
+      }
+    }).catch(err => {
+      if (logEl) logEl.innerHTML = `<div class="alert amber">⚠️ Não foi possível alcançar /.netlify/functions/analisar (${esc(err.message)}).</div>`;
+    });
+    return;
+  }
   if (action === 'pull-drive-now') { runDriveSync('pull', false); return; }
   if (action === 'save-and-sync') { runDriveSync('sync', false); return; }
   if (action === 'backup-json') {
@@ -3661,7 +4407,8 @@ document.addEventListener('change', (e) => {
     state.checklists[g] = state.checklists[g] || {};
     state.checklists[g][i] = el.checked;
     saveState();
-    render();
+    if (currentView.startsWith('mod:')) refreshDynamic();
+    else render();
     return;
   }
   if (el.dataset && el.dataset.vacId) {

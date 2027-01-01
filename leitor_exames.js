@@ -103,27 +103,36 @@ function cleanReportText(raw){
     .replace(/\r\n?/g, '\n')
     .replace(/[웅응]/g, '%');
 
-  // 1. Se houver páginas normais antes, descarta a seção final "LAUDO EVOLUTIVO / QUADRO EVOLUTIVO / MAPA EVOLUTIVO"
   const evoMatch = t.match(/\n\s*(?:LAUDO|QUADRO|MAPA|HIST[OÓ]RICO)\s+EVOLUTIVO\b/i);
   if (evoMatch && evoMatch.index > 220) {
     t = t.slice(0, evoMatch.index);
   }
 
-  // 2. Remove frase de glicemia média estimada da HbA1c para nunca contaminar GLICOSE
   t = t.replace(/Esse\s+valor\s+de\s+hemoglobina\s+glicada\s+corresponde[\s\S]{0,130}?mg\/dL\.?/gi, '');
   t = t.replace(/glicemia\s+m[eé]dia\s+estimada[^\n]{0,50}\d+[.,]?\d*\s*mg\/dL/gi, '');
 
-  // 3. Remove blocos de NOTA / NOTA(1) / Padrão de referência / Assinatura digital / Resultados Anteriores
   const outLines = [];
   const rawLines = t.split('\n');
   let skippingNote = false;
   let skippingHistory = false;
 
-  const isNewSectionLine = (s) => {
+  const hasUpcomingMethodOrResult = (fromIdx) => {
+    let seenNonEmpty = 0;
+    for (let k = fromIdx + 1; k < rawLines.length && seenNonEmpty < 4; k++) {
+      const sk = rawLines[k].trim();
+      if (!sk) continue;
+      seenNonEmpty++;
+      if (/^(?:material|m[eé]todo|metodologia|resultado\b)/i.test(sk)) return true;
+    }
+    return false;
+  };
+
+  const isNewSectionLine = (s, idx) => {
     if (!s) return false;
     if (/^(?:RECEBIDO\/COLETADO|HEMOGRAMA|ERITROGRAMA|LEUCOGRAMA|S[EÉ]RIE\s+BRANCA|PLAQUETAS|URINA\s+TIPO|SUM[AÁ]RIO\s+DE\s+URINA|UROCULTURA|HEMOCULTURA|GASOMETRIA)/i.test(s)) return true;
-    if (/^[A-ZÀ-Ÿ0-9][A-ZÀ-Ÿ0-9\s\-()/.,+]{2,70},\s*(?:soro|sangue(?:\s+total)?|plasma|urina\b|fezes|l[ií]quor|saliva)/i.test(s)) return true;
+    if (/^[A-ZÀ-Ÿ0-9][A-ZÀ-Ÿ0-9\s\-()/.,+]{2,74},\s*(?:soro|sangue(?:\s+total)?|plasma|urina\b|fezes|l[ií]quor|saliva|dosagem|horm[oô]nio|sorologia)/i.test(s)) return true;
     if (/^[A-ZÀ-Ÿ0-9][A-ZÀ-Ÿ0-9\s\-()]{3,55}\s*[.:=-]{3,}\s*[<>]?\s*\d/.test(s)) return true;
+    if (/^[A-ZÀ-Ÿ0-9][A-ZÀ-Ÿ0-9\s\-().\/,+]{2,68}$/i.test(s) && !/[.;]$/.test(s) && hasUpcomingMethodOrResult(idx)) return true;
     return false;
   };
 
@@ -135,11 +144,11 @@ function cleanReportText(raw){
       outLines.push('');
       continue;
     }
-    if (isNewSectionLine(s)) {
+    if (isNewSectionLine(s, i)) {
       skippingNote = false;
       skippingHistory = false;
     }
-    if (/^(?:NOTA\s*(?:\(\d+\))?\s*:|Ref\.?\s*:|Padr[aã]o\s+de\s+refer[eê]ncia\s*:)/i.test(s)) {
+    if (/^(?:NOTA\s*(?:\(\d+\)|\d+)?\s*:|Ref\.?\s*:|Refer[eê]ncias?\s*:|Padr[aã]o\s+de\s+refer[eê]ncia\s*:)/i.test(s)) {
       skippingNote = true;
       continue;
     }
@@ -147,20 +156,16 @@ function cleanReportText(raw){
       skippingHistory = true;
       continue;
     }
-    if (/^(?:Exame\s+liberado\s+de\s+acordo|Assinatura\s+digital\s+avan[cç]ada|A\s+interpreta[cç][aã]o\s+do\s+resultado|CRM\s*:\s*\d+\s*-\s*RESPONS[AÁ]VEL|Al[oô]\s+a\+|amaissaude\.com|fleury\.com|delboniauriemo\.com|lavoisier\.com|Avenida\s+[^\n]+Impresso\s+em)/i.test(s)) {
+    // Rodapé de assinatura/liberação encerra imediatamente qualquer bloco de Nota p/ nunca engolir o próximo exame!
+    if (/^(?:Respons[aá]vel\s+m[eé]dico\s*:|RESPONS[AÁ]VEL\s*:|Liberado\s+em\s*:|Exame\s+liberado\s+de\s+acordo|Assinatura\s+digital\s+avan[cç]ada|A\s+interpreta[cç][aã]o\s+do\s+resultado|CRM\s*:\s*\d+\s*-\s*RESPONS[AÁ]VEL|Al[oô]\s+a\+|amaissaude\.com|fleury\.com|delboniauriemo\.com|lavoisier\.com|Avenida\s+[^\n]+Impresso\s+em)/i.test(s)) {
       skippingNote = false;
       continue;
-    }
-    // Se estávamos pulando nota mas apareceu um cabeçalho de exame Dasa (seguido de Material:/Método:/Resultado:)
-    if ((skippingNote || skippingHistory) && /^[A-ZÀ-Ÿ0-9][A-ZÀ-Ÿ0-9\s\-()/,+]{2,65}$/.test(s) && i + 1 < rawLines.length && /^(?:material|m[eé]todo|metodologia|resultado\b)/i.test(rawLines[i + 1].trim())) {
-      skippingNote = false;
-      skippingHistory = false;
     }
     if (skippingNote || skippingHistory) continue;
     outLines.push(rawLn);
   }
 
-  // 4. Une títulos quebrados em 2 linhas no Hemograma (ex: "CONCENTRAÇÃO DE HEMOGLOBINA\n CORPUSCULAR MÉDIA: 34,5 g/dL")
+  // Une títulos quebrados em 2 linhas no Hemograma (ex: "Volume plaquetário\nmédio 10,9 fL" ou "CONCENTRAÇÃO DE HEMOGLOBINA\nCORPUSCULAR MÉDIA: 34,5")
   const joined = [];
   for (let i = 0; i < outLines.length; i++) {
     const cur = outLines[i].trim();
@@ -168,8 +173,10 @@ function cleanReportText(raw){
     if (
       cur && nxt &&
       !/[:\d,]/.test(cur) &&
-      /(?:\bDE|\bDO|\bDA|\bDOS|\bHEMOGLOBINA|\bVOLUME|\bCONCENTRA[CÇ][AÃ]O|\bCOEFICIENTE)\s*$/i.test(cur) &&
-      /^[A-ZÀ-Ÿ0-9\s()\-]{3,42}:\s*\d/.test(nxt)
+      (
+        (/(?:\bDE|\bDO|\bDA|\bDOS|\bHEMOGLOBINA|\bVOLUME|\bCONCENTRA[CÇ][AÃ]O|\bCOEFICIENTE)\s*$/i.test(cur) && /^[A-ZÀ-Ÿ0-9\s()\-]{3,42}[:\s]\s*\d/.test(nxt)) ||
+        (/\bplaquet[aá]rio$/i.test(cur) && /^m[eé]dio\b/i.test(nxt))
+      )
     ) {
       joined.push(cur + ' ' + nxt);
       i++;
@@ -395,19 +402,19 @@ function parseRawText(raw, customDate){
     it: grabVal(txt, [/(?:rela[cç][aã]o\s+i\/t|\bi\/t\b)[^\d\n-]{0,15}(\d+[.,]\d+)/i]),
     plaq: pickCore('PLAQ', [/(?:total\s+de\s+plaquetas|contagem\s+de\s+plaquetas|\bplaquetas\b|\bplaq\b|\bplt\b)[^\d\n-]{0,28}(\d{1,3}(?:\.\d{3})+|\d+)/i]),
     vpm: pickCore('VPM', [/(?:volume\s+plaquet[aá]rio\s+m[eé]dio|\bvpm\b|\bmpv\b)[^\d\n-]{0,24}(\d+[.,]\d+|\d+)/i]),
-    pcr: pickCore('PCR', [/(?:prote[ií]na\s+c\s+reativa(?:\s+ultrassens[ií]vel)?|\bpcr\b(?!\s*[-:]?\s*(?:cmv|covid|vsr|influenza|hsv|hiv|tb)))[^\d\n-]{0,28}([<>]?\s*\d+[.,]?\d*)/i]),
+    pcr: pickCore('PCR', [/(?:prote[ií]na\s+c[\s-]*reativa(?:\s+ultrassens[ií]vel)?|\bpcr\b(?!\s*[-:]?\s*(?:cmv|covid|vsr|influenza|hsv|hiv|tb)))[^\d\n-]{0,28}([<>]?\s*\d+[.,]?\d*)/i]),
     vhs: pickCore('VHS', [/(?:\bvhs\b|hemossedimenta[cç][aã]o)[^\d\n-]{0,22}(\d+[.,]?\d*)/i]),
     na: pickCore('NA', [/(?:s[oó]dio(?:\s+s[eé]rico)?|\bna\+?\b)[^\d\n-]{0,24}(\d{3}(?:[.,]\d+)?)/i]),
     k: pickCore('K', [/(?:pot[aá]ssio(?:\s+s[eé]rico)?|\bk\+?\b)[^\d\n-]{0,24}(\d[.,]\d+)/i]),
     cl: pickCore('CL', [/(?:cloretos?(?:\s+s[eé]ricos?)?|\bcloro\b|\bcl-?\b(?!\s*cr))[^\d\n-]{0,24}(\d{2,3}(?:[.,]\d+)?)/i]),
     ca: pickCore('CA', [/(?:c[aá]lcio(?:\s+total|\s+s[eé]rico)?|\bca\b(?!\s*(?:125|19|15|72|i[oô]nico)))[^\d\n-]{0,24}(\d{1,2}[.,]\d+)/i]),
-    cai: pickCore('CAI', [/(?:c[aá]lcio\s+i[oô]nico|c[aá]lcio\s+ionizado|\bcai\b|\bica\b)[^\d\n-]{0,24}(\d[.,]\d+)/i]),
-    mg: pickCore('MG', [/(?:magn[eé]sio(?:\s+s[eé]rico)?|\bmg\b(?!\s*\/))[^\d\n-]{0,24}(\d[.,]\d+)/i]),
+    cai: pickCore('CAI', [/(?:c[aá]lcio\s+i[oô]nico|c[aá]lcio\s+[il]onizado|\bcai\b|\bica\b)(?:[^\d\n-]{0,28}|(?:\s*\n\s*(?:m[eé]todo|material|resultado|c[aá]lcio)[^\n]*){1,4}\s*)(\d[.,]\d+)/i]),
+    mg: pickCore('MG', [/(?:magn[eé]sio(?:\s*\(\s*mg\s*\))?(?:\s*,?\s*soro|\s+s[eé]rico)?)(?:[^\d\n-]{0,28}|(?:\s*\n\s*(?:magn[eé]sio|m[eé]todo|material|coletado|resultado)[^\n]*){1,5}\s*)(\d[.,]\d+)/i, /(?:^|\n)\s*mg(?:\s*2\+|\+\+)?\s*[:=]\s*(\d[.,]\d+)/i]),
     cr: pickCore('CR', [/(?:creatinina(?:\s+s[eé]rica)?|\bcr\b)[^\d\n-]{0,24}(\d+[.,]\d+)/i]),
     ur: pickCore('UR', [/(?:ureia|ur[eé]ia|\bur\b)[^\d\n-]{0,24}(\d+[.,]?\d*)/i]),
-    tgo: pickCore('TGO', [/(?:\btgo\b|\bast\b|transaminase\s+oxalac[eé]tica|aspartato\s+aminotransferase)[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
-    tgp: pickCore('TGP', [/(?:\btgp\b|\balt\b|transaminase\s+pir[uú]vica|alanina\s+aminotransferase)[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
-    ggt: pickCore('GGT', [/(?:gama[\s-]*gt|gama\s+glutamil(?:\s+transferase)?|\bggt\b)[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
+    tgo: pickCore('TGO', [/(?:\btgo\b|\bast\b|transaminase\s+oxalac[eé]tica|aspartato\s+amino\s*transferase)[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
+    tgp: pickCore('TGP', [/(?:\btgp\b|\balt\b|transaminase\s+pir[uú]vica|alanina\s+amino\s*transferase)[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
+    ggt: pickCore('GGT', [/(?:gama[\s-]*gt|gama[\s-]*glutamil(?:\s+transferase)?|\bggt\b)[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
     fa: pickCore('FA', [/(?:fosfatase\s+alcalina|\bfa\b(?!\s*ibrila))[^\d\n-]{0,26}(\d+[.,]?\d*)/i]),
     bt: pickCore('BT', [/(?:bilirrubina\s+total|\bbt\b)[^\d\n-]{0,26}(\d+[.,]?\d*)/i]),
     bd: pickCore('BD', [/(?:bilirrubina\s+(?:direta|conjugada)|\bbd\b)[^\d\n-]{0,26}(\d+[.,]?\d*)/i]),
@@ -416,11 +423,11 @@ function parseRawText(raw, customDate){
     gli: pickCore('GLIC', [/(?:glicemia(?:\s+de\s+jejum)?|glicose(?:\s+s[eé]rica|\s+plasm[aá]tica|,\s*soro)?|\bglic\b)[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
     hba1c: pickCore('HBA1C', [/(?:hemoglobina\s+glicada(?:\s*\(a1c\))?|\bhba1c\b|\ba1c\b)[^\d\n-]{0,28}(\d+[.,]\d+)/i]),
     tsh: pickCore('TSH', [/(?:(?:horm[oô]nio\s+)?tire?oestimulante(?:\s*\(tsh\))?|\btsh\b)[^\d\n-]{0,28}(\d+[.,]\d+)/i]),
-    t4l: pickCore('T4L', [/(?:tiroxina\s*(?:\(t4\)\s*)?livre|t4\s+livre|\bt4l\b|\bft4\b)[^\d\n-]{0,28}(\d+[.,]\d+)/i]),
+    t4l: pickCore('T4L', [/(?:tiroxina\s*(?:\(t4\)\s*)?livre|t4[l1]?\s*,?\s*livre|\bt4l\b|\bft4\b)[^\d\n-]{0,28}(\d+[.,]\d+)/i]),
     ferritina: pickCore('FERRITINA', [/ferritina[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
     ferro: pickCore('FERRO', [/(?:ferro\s+s[eé]rico|\bferro\s*,\s*soro|\bferro\b\s*[:.\-]{2,})[^\d\n-]{0,24}(\d+[.,]?\d*)/i]),
-    vitd: pickCore('VIT D', [/(?:25[\s-]*oh[\s-]*vitamina\s*d|25[\s-]*hidroxivitamina\s*d|vitamina\s*d(?:\s*25\s*oh)?|\bvit\.?\s*d\b)(?:\s*\(25-oh\))?[^\d\n-]{0,28}(\d+[.,]?\d*)/i]),
-    b12: pickCore('VIT B12', [/(?:vitamina\s*b12|cianocobalamina|\bb12\b)[^\d\n-]{0,26}(\d+[.,]?\d*)/i]),
+    vitd: pickCore('VIT D', [/(?:25[\s-]*oh[\s-]*vitamina\s*d|25[\s-]*hidroxi[\s-]*vitamina\s*d|vitamina\s*d(?:\s*[-–]?\s*25[\s-]*oh)?|\bvit\.?\s*d\b)(?:\s*\(25-oh\))?(?:[^\d\n-]{0,30}|(?:\s*\n\s*(?:25-hidroxi|m[eé]todo|material|coletado|resultado)[^\n]*){1,5}\s*)(\d+[.,]?\d*)/i]),
+    b12: pickCore('VIT B12', [/(?:vitamina\s*b[\s-]*12|cianocobalamina|\bb[\s-]*12\b)(?:\s*,\s*dosagem)?(?:[^\d\n-]{0,30}|(?:\s*\n\s*(?:vitamina|eletroquimio|m[eé]todo|material|coletado|resultado)[^\n]*){1,5}\s*)(\d+[.,]?\d*)/i]),
     ct: pickCore('CT', [/(?:colesterol\s+total|\bct\b)[^\d\n-]{0,26}(\d+[.,]?\d*)/i]),
     hdl: pickCore('HDL', [/(?:hdl[\s-]*colesterol|colesterol\s+hdl|\bhdl\b)[^\d\n-]{0,26}(\d+[.,]?\d*)/i]),
     ldl: pickCore('LDL', [/(?:ldl[\s-]*colesterol|colesterol\s+ldl|\bldl\b)[^\d\n-]{0,26}(\d+[.,]?\d*)/i]),
@@ -936,7 +943,7 @@ function preprocessImageToCanvas(imgOrCanvas){
   const w = imgOrCanvas.naturalWidth || imgOrCanvas.width;
   const h = imgOrCanvas.naturalHeight || imgOrCanvas.height;
   const canvas = document.createElement('canvas');
-  const scale = w < 1200 ? Math.min(2.0, 1500 / Math.max(1, w)) : 1.0;
+  const scale = w < 1500 ? Math.min(2.2, 1750 / Math.max(1, w)) : 1.0;
   canvas.width = Math.round(w * scale);
   canvas.height = Math.round(h * scale);
   const ctx = canvas.getContext('2d');
@@ -947,7 +954,7 @@ function preprocessImageToCanvas(imgOrCanvas){
     for (let i = 0; i < d.length; i += 4) {
       const gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
       // Estica contraste preservando meios-tons dos caracteres
-      const stretched = gray > 210 ? 255 : (gray < 65 ? 0 : Math.min(255, Math.max(0, (gray - 60) * 1.32)));
+      const stretched = gray > 234 ? 255 : (gray < 55 ? 0 : Math.min(255, Math.max(0, (gray - 45) * 1.22)));
       d[i] = d[i + 1] = d[i + 2] = stretched;
     }
     ctx.putImageData(imgData, 0, 0);
@@ -997,7 +1004,7 @@ async function readFileOfflineOCR(file, customDate, onProgress){
     // PDF escaneado como imagem -> renderiza páginas em canvas (até 15 págs) e passa no Tesseract PT-BR!
     await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
     let ocrPdfTxt = '';
-    const maxP = Math.min(pdf.numPages, 15);
+    const maxP = Math.min(pdf.numPages, 40);
     for (let p = 1; p <= maxP; p++) {
       if (onProgress) onProgress(`OCR local na página escaneada ${p}/${maxP}...`);
       const page = await pdf.getPage(p);
@@ -1039,25 +1046,155 @@ async function readFileOfflineOCR(file, customDate, onProgress){
   return parsed;
 }
 
-// ===== LEITURA MULTIMODAL COM IA GEMINI (PONTE NETLIFY OU CHAVE DIRETA — INTOCADA!) =====
-async function readFileWithGemini(file, apiKey, pinCode, customDate){
+// ===== LEITURA MULTIMODAL COM IA GEMINI (PONTE NETLIFY C/ FATIADOR DE PDF GRANDE OU CHAVE DIRETA) =====
+function normalizeParsedAiObj(obj, customDate){
+  if (!obj || typeof obj !== 'object') return null;
+  obj.data = customDate ? normalizeDate(customDate) : normalizeDate(obj.data);
+  obj.labs = Object.assign({}, obj.labs || {});
+  obj.specials = Object.assign({}, obj.specials || {});
+  obj.imagens = Array.isArray(obj.imagens) ? obj.imagens : [];
+  obj.pendentes = Array.isArray(obj.pendentes) ? obj.pendentes : [];
+  obj.outros = Array.isArray(obj.outros) ? obj.outros : [];
+  obj.culturasExtras = Array.isArray(obj.culturasExtras) ? obj.culturasExtras : [];
+  obj.liquidosCito = Array.isArray(obj.liquidosCito) ? obj.liquidosCito : [];
+  obj.sorologiasExtras = Array.isArray(obj.sorologiasExtras) ? obj.sorologiasExtras : [];
+  return obj;
+}
+
+function mergeParsedAiBatches(batches, customDate){
+  const base = normalizeParsedAiObj({ data: customDate || '', labs:{}, specials:{}, outros:[], culturasExtras:[], liquidosCito:[], sorologiasExtras:[], imagens:[], pendentes:[], devolutiva:[] }, customDate);
+  const seenOutros = new Set();
+  const seenDevol = new Set();
+  const seenStr = (arr, v) => arr.some(x => String(x).toLowerCase() === String(v).toLowerCase());
+
+  batches.forEach(b => {
+    if (!b) return;
+    if (b.data && (!base.data || base.data === todayBR())) base.data = b.data;
+    Object.entries(b.labs || {}).forEach(([k, v]) => {
+      if (v && !base.labs[k]) base.labs[k] = String(v).trim();
+    });
+    Object.entries(b.specials || {}).forEach(([k, v]) => {
+      if (v && !base.specials[k]) base.specials[k] = String(v).trim();
+    });
+    (b.outros || []).forEach(o => {
+      if (!o || (!o.sigla && !o.nome) || !o.valor) return;
+      const key = String(o.sigla || o.nome).toUpperCase().trim();
+      if (!seenOutros.has(key)) { seenOutros.add(key); base.outros.push(o); }
+    });
+    (b.culturasExtras || []).forEach(x => { if (x && !seenStr(base.culturasExtras, x)) base.culturasExtras.push(x); });
+    (b.liquidosCito || []).forEach(x => { if (x && !seenStr(base.liquidosCito, x)) base.liquidosCito.push(x); });
+    (b.sorologiasExtras || []).forEach(x => { if (x && !seenStr(base.sorologiasExtras, x)) base.sorologiasExtras.push(x); });
+    (b.pendentes || []).forEach(x => { if (x && !seenStr(base.pendentes, x)) base.pendentes.push(x); });
+    (b.imagens || []).forEach(im => { if (im && im.tipo && im.texto) base.imagens.push(im); });
+    (b.devolutiva || []).forEach(d => {
+      if (!d || !d.nome || !d.valor) return;
+      const dk = String(d.nome).toLowerCase().trim();
+      if (!seenDevol.has(dk)) { seenDevol.add(dk); base.devolutiva.push(d); }
+    });
+  });
+
+  if (!base.devolutiva.length) {
+    base.devolutiva = buildDevolutivaItems(base);
+  }
+  return base;
+}
+
+async function callGeminiJsonEndpoint({ prompt, extraText, attachments, cleanKey, pinCode }){
+  let rawJsonTxt = '';
+  if (!cleanKey) {
+    const payload = {
+      pin: pinCode || (window.MALUBOOK_CONFIG && window.MALUBOOK_CONFIG.PIN_CODE) || '0400',
+      tipo: 'exames_json',
+      wantJson: true,
+      prompt
+    };
+    if (extraText) payload.texto = extraText;
+    if (attachments && attachments.length === 1) {
+      payload.arquivo = attachments[0];
+      payload.imagem = attachments[0];
+    } else if (attachments && attachments.length > 1) {
+      payload.arquivos = attachments;
+    }
+
+    const resp = await fetch('/.netlify/functions/analisar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const rawResp = await resp.text();
+    let j = {};
+    try { j = JSON.parse(rawResp); } catch(e){}
+
+    if (!resp.ok) {
+      if (resp.status === 503 && (j.codigo === 'NO_API_KEY' || /n[aã]o\s+configurada|n[aã]o\s+injetada/i.test(j.erro || ''))) {
+        throw new Error('A chave GEMINI_API_KEY ainda não foi injetada neste deploy do Netlify. No painel do Netlify vá em Deploys -> Trigger deploy -> Clear cache and deploy site.');
+      }
+      if (resp.status === 504 || resp.status === 408) {
+        throw new Error('Tempo limite do servidor Netlify excedido (HTTP 504) ao processar o arquivo.');
+      }
+      if (resp.status === 413) {
+        throw new Error('Arquivo muito pesado para envio único (HTTP 413).');
+      }
+      if (resp.status === 404) {
+        throw new Error('Função /.netlify/functions/analisar não encontrada (HTTP 404). Verifique se a pasta netlify/functions/analisar.js está publicada no GitHub.');
+      }
+      throw new Error(j.erro || `Falha na leitura via Netlify Function (HTTP ${resp.status}).`);
+    }
+    rawJsonTxt = j.resultado || '';
+  } else {
+    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const parts = [{ text: prompt }];
+    if (extraText) parts.push({ text: 'Texto extraído do laudo:\n' + extraText });
+    (attachments || []).forEach(att => {
+      const m = String(att).match(/^data:([a-zA-Z0-9.+/-]+);base64,(.+)$/);
+      if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+    });
+    const body = {
+      contents: [{ parts }],
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+    };
+    let data = null, lastErr = 'Falha na API Gemini.';
+    for (let i = 0; i < models.length; i++) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json && !json.error && Array.isArray(json.candidates) && json.candidates.length) {
+          data = json;
+          break;
+        }
+        lastErr = (json && json.error && json.error.message) || `HTTP ${res.status} em ${models[i]}`;
+      } catch(e) { lastErr = e.message || String(e); }
+    }
+    if (!data) throw new Error('IA indisponível no momento (' + lastErr + ').');
+    const cParts = (data.candidates[0].content && data.candidates[0].content.parts) || [];
+    rawJsonTxt = cParts.filter(p => !p.thought && p.text).map(p => p.text).join('\n').trim() || cParts.map(p => p.text || '').join('\n').trim();
+  }
+
+  let txt = String(rawJsonTxt || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
+  let obj = null;
+  try { obj = JSON.parse(txt); } catch(e1) {
+    const jm = txt.match(/\{[\s\S]*\}/);
+    if (jm) { try { obj = JSON.parse(jm[0]); } catch(e2){} }
+  }
+  return obj;
+}
+
+async function readFileWithGemini(file, apiKey, pinCode, customDate, onProgress){
   if (!navigator.onLine) {
     throw new Error('Sem internet no momento. Clique em "OCR Local Offline" ou cole o texto (Ctrl+A).');
   }
-  const dataUrl = await new Promise((resolve, reject) => {
-    const r = new FileReader();
-    r.onload = () => resolve(String(r.result));
-    r.onerror = () => reject(new Error('Falha ao ler arquivo selecionado.'));
-    r.readAsDataURL(file);
-  });
-  const b64 = dataUrl.split(',')[1];
-  const mime = file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg');
+  const cleanKey = String(apiKey || '').trim();
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
 
-  const prompt = `Você é um assistente médico especialista em patologia clínica. Leia TODAS as páginas e TODOS os exames desta imagem ou PDF (não omita nenhum exame: inclua hematologia, coagulação, bioquímica, função renal/hepática, eletrólitos, gasometria, hormônios, vitaminas, autoimunidade/celíaca/DM1, sorologias/TORCHS, urina, fezes, culturas, citologia/líquidos cavitários e imagem).
+  const prompt = `Você é um assistente médico especialista em patologia clínica. Leia TODAS as páginas e TODOS os exames fornecidos (não omita nenhum exame: inclua hematologia, coagulação, bioquímica, função renal/hepática, eletrólitos, gasometria, hormônios, vitaminas, autoimunidade/celíaca/DM1, sorologias/TORCHS, urina, fezes, culturas, citologia/líquidos cavitários e imagem).
 REGRAS:
 1) Em "labs", para bast/seg/linf/mono/eos, informe o valor em PORCENTAGEM (%) quando disponível.
-2) Em "outros", inclua TODOS os exames laboratoriais do documento que não tenham campo próprio em "labs" (ex.: PROLACTINA, DHEA-S, 17-OHP, FSH, LH, ESTRADIOL, TESTOSTERONA, CORTISOL, INSULINA, PTH, ANTI-TPO, TTG-IGA, IGA, ÁCIDO ÚRICO, AMILASE, LIPASE, C3, C4, FAN, etc.), com sigla curta em MAIÚSCULO, nome, valor e unidade.
-3) Em "culturasExtras" e "liquidosCito", inclua culturas (orofaringe, secreção, GBS, coprocultura, BAAR) e líquidos/citologia (LCR, pleural, ascítico, citologia/biópsia).
+2) Em "outros", inclua TODOS os exames laboratoriais do documento que não tenham campo próprio em "labs" (ex.: PROLACTINA, DHEA-S, 17-OHP, FSH, LH, ESTRADIOL, TESTOSTERONA, CORTISOL, INSULINA, HOMA-IR, PTH, T3L, ANTI-TPO, TTG-IGA, IGA, ÁCIDO ÚRICO, ÁCIDO FÓLICO, HOMOCISTEÍNA, CERULOPLASMINA, FÓSFORO, SATURAÇÃO TRANSFERRINA, AMILASE, LIPASE, C3, C4, FAN, etc.), com sigla curta em MAIÚSCULO, nome, valor e unidade.
+3) Em "culturasExtras" e "liquidosCito", inclua culturas e líquidos/citologia.
 4) Em "devolutiva", gere UMA LINHA PARA CADA EXAME DO DOCUMENTO sem resumir nem pular nenhum item, com "nome" amigável, "valor" com unidade e referência do laudo, "status" ("● No ideal", "▼ Abaixo do ideal" ou "▲ Acima do ideal") e "obs" acolhedora e objetiva em 1 frase.
 Retorne APENAS JSON válido nesta estrutura:
 {
@@ -1073,80 +1210,91 @@ Retorne APENAS JSON válido nesta estrutura:
   "devolutiva": [ { "nome":"Nome do exame", "valor":"valor + unid (Ref: ...)", "status":"● No ideal", "obs":"Explicação simples" } ]
 }`;
 
-  let rawJsonTxt = '';
-  const cleanKey = String(apiKey || '').trim();
+  // Se for PDF grande (> 1,4 MB) ou multipágina escaneado, extrai texto ou fatia em lotes leves JPEG p/ evitar timeout 504 no Netlify!
+  if (isPdf && file.size > 1.4 * 1024 * 1024) {
+    try {
+      if (onProgress) onProgress('Preparando páginas do PDF grande para leitura rápida com IA...');
+      await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const buf = await file.arrayBuffer();
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
 
-  if (!cleanKey) {
-    // Usa automaticamente a função serverless segura do Netlify
-    const resp = await fetch('/.netlify/functions/analisar', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        pin: pinCode || (window.MALUBOOK_CONFIG && window.MALUBOOK_CONFIG.PIN_CODE) || '0400',
-        tipo: 'exames_json',
-        wantJson: true,
-        prompt,
-        texto: prompt,
-        arquivo: `data:${mime};base64,${b64}`,
-        imagem: `data:${mime};base64,${b64}`
-      })
-    });
-    const j = await resp.json().catch(() => ({}));
-    if (!resp.ok) {
-      throw new Error(j.erro || 'Configure GEMINI_API_KEY nas variáveis do Netlify ou use o botão "OCR Local Offline" / Ctrl+A.');
-    }
-    rawJsonTxt = j.resultado || '';
-  } else {
-    const models = ['gemini-helium', 'gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash'];
-    const body = {
-      contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
-    };
-    let data = null, lastErr = 'Falha na API Gemini.';
-    for (let i = 0; i < models.length; i++) {
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${models[i]}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
-        const json = await res.json();
-        if (res.ok && json && !json.error && Array.isArray(json.candidates) && json.candidates.length) {
-          data = json;
-          break;
+      const pagesData = [];
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        pagesData.push(reconstructPdfPageLines(tc));
+      }
+      const hasRegular = pagesData.some(pg => !pg.isEvolutivo && pg.text.replace(/\s+/g, '').length > 40);
+      const pdfTxt = pagesData.filter(pg => !hasRegular || !pg.isEvolutivo).map(pg => pg.text).join('\n\n');
+
+      if (pdfTxt.replace(/\s+/g, '').length > 180) {
+        if (onProgress) onProgress('Analisando texto completo do PDF com IA Gemini...');
+        const objTxt = await callGeminiJsonEndpoint({ prompt, extraText: pdfTxt.slice(0, 28000), attachments: [], cleanKey, pinCode });
+        if (objTxt) {
+          const norm = normalizeParsedAiObj(objTxt, customDate);
+          if (!norm.devolutiva || !norm.devolutiva.length) norm.devolutiva = buildDevolutivaItems(norm);
+          return norm;
         }
-        lastErr = (json && json.error && json.error.message) || `HTTP ${res.status} em ${models[i]}`;
-      } catch(e) { lastErr = e.message || String(e); }
+      }
+
+      // PDF Escaneado sem texto: renderiza páginas em JPEGs compactos e envia em lotes de 6 páginas
+      const totalP = Math.min(pdf.numPages, 40);
+      const BATCH_SIZE = 6;
+      const batchResults = [];
+      for (let startP = 1; startP <= totalP; startP += BATCH_SIZE) {
+        const endP = Math.min(totalP, startP + BATCH_SIZE - 1);
+        if (onProgress) onProgress(`Lendo páginas ${startP} a ${endP} de ${totalP} com IA Gemini...`);
+        const imgs = [];
+        for (let p = startP; p <= endP; p++) {
+          const page = await pdf.getPage(p);
+          const vp1 = page.getViewport({ scale: 1.0 });
+          const sc = Math.min(1.65, 1240 / Math.max(1, vp1.width));
+          const vp = page.getViewport({ scale: sc });
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(vp.width);
+          canvas.height = Math.round(vp.height);
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+          imgs.push(canvas.toDataURL('image/jpeg', 0.76));
+        }
+        const partObj = await callGeminiJsonEndpoint({ prompt, extraText: '', attachments: imgs, cleanKey, pinCode });
+        if (partObj) batchResults.push(normalizeParsedAiObj(partObj, customDate));
+      }
+      if (batchResults.length) {
+        return mergeParsedAiBatches(batchResults, customDate);
+      }
+    } catch (pdfPrepErr) {
+      // Se foi erro explícito da API/chave, propaga a mensagem real; se foi só falha local do PDF.js, tenta envio direto abaixo
+      if (/GEMINI_API_KEY|HTTP\s+\d+|PIN\s+inv[aá]lido|n[aã]o\s+encontrada/i.test(pdfPrepErr.message || '')) {
+        throw pdfPrepErr;
+      }
     }
-    if (!data) throw new Error('IA indisponível no momento (' + lastErr + '). Use "OCR Local Offline" ou Ctrl+A.');
-    const parts = (data.candidates[0].content && data.candidates[0].content.parts) || [];
-    rawJsonTxt = parts.filter(p => !p.thought && p.text).map(p => p.text).join('\n').trim() || parts.map(p => p.text||'').join('\n').trim();
   }
 
-  let txt = String(rawJsonTxt || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
-  let obj = null;
-  try { obj = JSON.parse(txt); } catch(e1) {
-    const jm = txt.match(/\{[\s\S]*\}/);
-    if (jm) { try { obj = JSON.parse(jm[0]); } catch(e2){} }
-  }
+  const dataUrl = await new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error('Falha ao ler arquivo selecionado.'));
+    r.readAsDataURL(file);
+  });
+  const mime = file.type || (isPdf ? 'application/pdf' : 'image/jpeg');
+  const b64 = dataUrl.split(',')[1];
+  const obj = await callGeminiJsonEndpoint({
+    prompt,
+    extraText: '',
+    attachments: [`data:${mime};base64,${b64}`],
+    cleanKey,
+    pinCode
+  });
+
   if (!obj || typeof obj !== 'object') {
-    const fb = parseRawText(txt, customDate);
-    fb.devolutiva = buildDevolutivaItems(fb);
-    return fb;
+    throw new Error('A IA não retornou dados estruturados válidos para este arquivo. Use "OCR Local Offline" ou Ctrl+A.');
   }
-  obj.data = customDate ? normalizeDate(customDate) : normalizeDate(obj.data);
-  obj.labs = Object.assign({}, obj.labs || {});
-  obj.specials = Object.assign({}, obj.specials || {});
-  obj.imagens = Array.isArray(obj.imagens) ? obj.imagens : [];
-  obj.pendentes = Array.isArray(obj.pendentes) ? obj.pendentes : [];
-  obj.outros = Array.isArray(obj.outros) ? obj.outros : [];
-  obj.culturasExtras = Array.isArray(obj.culturasExtras) ? obj.culturasExtras : [];
-  obj.liquidosCito = Array.isArray(obj.liquidosCito) ? obj.liquidosCito : [];
-  obj.sorologiasExtras = Array.isArray(obj.sorologiasExtras) ? obj.sorologiasExtras : [];
-  if (!Array.isArray(obj.devolutiva) || !obj.devolutiva.length) {
-    obj.devolutiva = buildDevolutivaItems(obj);
+  const norm = normalizeParsedAiObj(obj, customDate);
+  if (!Array.isArray(norm.devolutiva) || !norm.devolutiva.length) {
+    norm.devolutiva = buildDevolutivaItems(norm);
   }
-  return obj;
+  return norm;
 }
 
 window.EXAM_READER = {

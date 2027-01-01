@@ -245,10 +245,10 @@ function render(modId, ctx){
     const isLt34 = ig < 34;
     const tot = wG < 1000 ? '2,5 mm' : (wG <= 2000 ? '3,0 mm' : '3,5 mm');
     const fix = F(kg + 6, 1);
-    return hdr + `<div class="card">
+    const neoTimerHtml = (ctx.timer && ctx.timer.renderNeoInlineWidget) ? ctx.timer.renderNeoInlineWidget(ig, wG) : '';
+    return hdr + neoTimerHtml + `<div class="card">
       <div class="card-head" style="flex-wrap:wrap;">
-        <h3>🫁 Reanimação Neonatal — Diretriz Oficial PRN-SBP (Junho de 2026)</h3>
-        <button class="btn-primary btn-sm" data-action="toggle-timer">⏱️ Cronômetro SpO₂ (Topo)</button>
+        <h3>Reanimação Neonatal — Diretriz Oficial PRN-SBP (Junho de 2026)</h3>
       </div>
       <div class="alert ${isLt34 ? 'red' : 'blue'}" style="margin-top:0;">
         <strong>🎯 PARÂMETROS CALCULADOS PARA IG ${ig} SEMANAS E ${wG} g (CORTE OFICIAL 2026 = 34 SEMANAS!):</strong><br>

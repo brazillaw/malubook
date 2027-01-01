@@ -69,7 +69,7 @@ function renderPortaAmb(ctx){
   const filtered = list.filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
 
   return `
-    <div class="card" style="border-left:4px solid var(--primary);padding:11px 14px;">
+    <div class="card" style="border-left:4px solid var(--banner-bd);padding:11px 14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
         <div><strong>🤰 Procura Ginecologia, Pré-Natal &amp; Emergências Obstétricas?</strong> <span class="muted">Abra o Submódulo GO aqui na Unidade 3 ou busque no topo (Ctrl+K).</span></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -147,6 +147,15 @@ function renderPsUpa(ctx){
 
   return `
     ${ctx.renderAdBar('full')}
+    <div class="card" style="border-left:4px solid var(--banner-bd);padding:11px 14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div><strong>Atalhos Guiados por Tempo (Sala Vermelha):</strong> <span class="muted">Cronômetros Porta-Agulha/Balão, fibrinolítico do serviço, NIHSS e GRACE/TIMI/HEART → CATE.</span></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-primary btn-sm" data-action="u3-jump" data-unit="u4" data-mod="u4_avc_din">Código AVC Dinâmico</button>
+          <button class="btn-primary btn-sm" data-action="u3-jump" data-unit="u4" data-mod="u4_sca_din">Código Dor Torácica / SCA</button>
+        </div>
+      </div>
+    </div>
     <div class="filter-bar">
       <input type="search" id="u3_g2_q" value="${ctx.esc(ctx.STATE.filterText)}" placeholder="Filtrar entre 22 emergências de PS / UPA (ex.: iam, eap, avc, crise hipertensiva, cad, convulsão, dengue c, hda, cólica, sutura)...">
     </div>
@@ -489,7 +498,7 @@ function handleAction(action, target, ctx){
   const { valN, valS, F, R, esc } = ctx;
 
   if (action === 'u3-jump') {
-    ctx.openModule('u3', target.dataset.mod);
+    ctx.openModule(target.dataset.unit || 'u3', target.dataset.mod);
     return true;
   }
   if (action === 'u3-copy-anx-sel') {

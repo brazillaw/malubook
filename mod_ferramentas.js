@@ -402,7 +402,7 @@ function renderCatalogoExames(ctx){
 
   return `
     ${window._examBag.length ? `
-      <div class="card" style="border-left:4px solid var(--primary);">
+      <div class="card" style="border-left:4px solid var(--banner-bd);">
         <h3>🧾 Pedido Rápido Montado (${window._examBag.length} exame(s))</h3>
         <div style="font-size:13px;margin-bottom:8px;">${window._examBag.map((n,i)=>`<span class="lab-pill">${i+1}. ${ctx.esc(n)}</span>`).join('')}</div>
         <div class="btn-row">
@@ -678,14 +678,14 @@ function renderAtalhos(ctx){
         <button class="btn-danger btn-sm" data-action="open-logout-pc">🚪 Encerrar Sessão neste PC</button>
       </div>
     </div>
-    <div class="block-title">⚡ ATALHOS RÁPIDOS ENTRE UNIDADES</div>
+    <div class="block-title">ATALHOS RÁPIDOS ENTRE UNIDADES</div>
     <div class="grid-2">
-      <button class="mod-card red" data-action="u6-jump" data-unit="u4" data-mod="u4_iot_sri"><div class="mod-ico">🚨</div><div class="mod-t">Sala Vermelha: IOT &amp; DVA</div><div class="mod-s">Sequência rápida de intubação e bombas</div></button>
-      <button class="mod-card red" data-action="u6-jump" data-unit="u4" data-mod="u4_intox"><div class="mod-ico">☠️</div><div class="mod-t">Intoxicações &amp; Carvão Ativado</div><div class="mod-s">Antídotos Adulto/Ped e semáforo do carvão</div></button>
-      <button class="mod-card blue" data-action="u6-jump" data-unit="u2" data-mod="u2_fluido"><div class="mod-ico">💧</div><div class="mod-t">Fluidoterapia Ped/Neo + VIG</div><div class="mod-s">Holliday isotônico vs trava neonatal SG 10%</div></button>
-      <button class="mod-card amber" data-action="u6-jump" data-unit="u3" data-mod="u3_atb_renal"><div class="mod-ico">🦠</div><div class="mod-t">ATB Ajuste Renal (ClCr) &amp; Switch</div><div class="mod-s">Cálculo Cockcroft-Gault ao vivo</div></button>
-      <button class="mod-card purple" data-action="u6-jump" data-unit="u3" data-mod="u3_go_calc"><div class="mod-ico">🤰</div><div class="mod-t">Submódulo GO &amp; Pré-Natal</div><div class="mod-s">IG/DPP DUM vs USG, Cartão Gestante e Protocolos</div></button>
-      <button class="mod-card green" data-action="u6-jump" data-unit="u5" data-mod="bib_exames"><div class="mod-ico">📊</div><div class="mod-t">Devolutiva Visual de Exames</div><div class="mod-s">Linhas elásticas com impressão A4 multipágina</div></button>
+      <button class="mod-card red" data-action="u6-jump" data-unit="u4" data-mod="u4_iot_sri"><div class="mod-t">Sala Vermelha: IOT &amp; DVA</div><div class="mod-s">Sequência rápida de intubação e bombas</div></button>
+      <button class="mod-card red" data-action="u6-jump" data-unit="u4" data-mod="u4_intox"><div class="mod-t">Intoxicações &amp; Carvão Ativado</div><div class="mod-s">Antídotos Adulto/Ped e semáforo do carvão</div></button>
+      <button class="mod-card blue" data-action="u6-jump" data-unit="u2" data-mod="u2_fluido"><div class="mod-t">Fluidoterapia Ped/Neo + VIG</div><div class="mod-s">Holliday isotônico vs trava neonatal SG 10%</div></button>
+      <button class="mod-card amber" data-action="u6-jump" data-unit="u3" data-mod="u3_atb_renal"><div class="mod-t">ATB Ajuste Renal (ClCr) &amp; Switch</div><div class="mod-s">Cálculo Cockcroft-Gault ao vivo</div></button>
+      <button class="mod-card purple" data-action="u6-jump" data-unit="u3" data-mod="u3_go_calc"><div class="mod-t">Submódulo GO &amp; Pré-Natal</div><div class="mod-s">IG/DPP DUM vs USG, Cartão Gestante e Protocolos</div></button>
+      <button class="mod-card green" data-action="u6-jump" data-unit="u5" data-mod="bib_exames"><div class="mod-t">Devolutiva Visual de Exames</div><div class="mod-s">Linhas elásticas com impressão A4 multipágina</div></button>
     </div>`;
 }
 
@@ -1051,7 +1051,7 @@ function handleAction(action, target, ctx){
     const file = document.getElementById('u6_ex_file')?.files?.[0];
     if (!file) { ctx.toast('Selecione uma foto ou PDF primeiro.'); return true; }
     ctx.toast('Lendo com IA Gemini...');
-    window.EXAM_READER.readFileWithGemini(file, ctx.state.sync.apiKey, ctx.CFG.PIN_CODE, getU6ManualDate()).then(obj => {
+    window.EXAM_READER.readFileWithGemini(file, ctx.state.sync.apiKey, ctx.CFG.PIN_CODE, getU6ManualDate(), m => ctx.toast(m)).then(obj => {
       applyU6Exam(obj); ctx.toast('Leitura IA concluída!');
     }).catch(e => ctx.toast(e.message));
     return true;
@@ -1140,8 +1140,13 @@ function handleAction(action, target, ctx){
           headers:{'Content-Type':'application/json'},
           body: JSON.stringify({ pin: ctx.CFG.PIN_CODE, tipo, texto, arquivo: dataUrl || '', imagem: dataUrl || '' })
         });
-        const j = await resp.json();
-        if (!resp.ok) { out.innerHTML = `<div class="alert amber">${esc(j.erro || 'Configure GEMINI_API_KEY no Netlify.')}</div>`; return; }
+        const rawTxt = await resp.text();
+        let j = {}; try { j = JSON.parse(rawTxt); } catch(e){}
+        if (!resp.ok) {
+          const msg = j.erro || (resp.status === 504 ? 'Tempo limite excedido no Netlify (HTTP 504).' : `Falha HTTP ${resp.status} na função do Netlify.`);
+          out.innerHTML = `<div class="alert amber">${esc(msg)}</div>`;
+          return;
+        }
         out.innerHTML = `<div class="ai-resp">${esc(j.resultado || '')}</div>`;
       } catch(e) {
         out.innerHTML = `<div class="alert amber">Função /.netlify/functions/analisar indisponível neste ambiente.</div>`;
