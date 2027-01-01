@@ -91,6 +91,7 @@ body.dark{
 html,body{
   font-family:'Nunito',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   background:var(--bg);color:var(--text);line-height:1.46;font-size:14px;-webkit-text-size-adjust:100%;
+  width:100%;max-width:100%;overflow-x:clip;
 }
 button,input,select,textarea{font-family:inherit;font-size:14px;}
 button{cursor:pointer;touch-action:manipulation;}
@@ -153,7 +154,7 @@ ul.tight li{margin-bottom:4px;font-size:13.6px;}
 .search-wrap{flex:1;min-width:0;position:relative;}
 .search-ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#E5D6C1;pointer-events:none;}
 .search-wrap input{
-  width:100%;height:37px;padding:0 34px;border-radius:8px;border:1px solid rgba(229,214,193,.28);font-size:13.8px;
+  width:100%;min-width:0;height:37px;padding:0 34px;border-radius:8px;border:1px solid rgba(229,214,193,.28);font-size:13.8px;
   background:rgba(255,255,255,.11);color:#fff;outline:none;transition:background .15s;
 }
 .search-wrap input::placeholder{color:#EADCD7;opacity:1;}
@@ -248,13 +249,22 @@ body.dark .pillar-tab.active i{color:#1E293B;}
 .pt-strip{
   background:var(--card);border:1px solid var(--line);border-left:4px solid var(--primary);
   border-radius:var(--radius);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;
-  gap:10px;box-shadow:var(--shadow);flex-wrap:wrap;
+  gap:10px;box-shadow:var(--shadow);flex-wrap:wrap;max-width:100%;
 }
-.pt-info{min-width:0;flex:1;}
+.pt-strip.linked{border-left-color:var(--green);}
+.pt-info{min-width:0;flex:1 1 240px;}
 .pt-name{font-weight:800;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
 body.dark .pt-name{color:#F8FAFC;}
-.pt-sub{font-size:12.3px;color:var(--muted);margin-top:1px;overflow:hidden;text-overflow:ellipsis;}
-.pt-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;}
+.pt-sub{font-size:12.3px;color:var(--muted);margin-top:1px;overflow-wrap:break-word;}
+.pt-actions{display:flex;align-items:center;gap:6px;flex-shrink:1;flex-wrap:wrap;max-width:100%;min-width:0;}
+.btn-exit-pt{background:var(--amber-bg) !important;color:var(--amber) !important;border-color:var(--amber-bd) !important;font-weight:800 !important;}
+.btn-exit-pt:hover{background:var(--amber-bd) !important;color:#fff !important;}
+.pt-list-scroll{max-height:48vh;overflow-y:auto;margin:6px 0 10px;padding-right:2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.pt-list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.pt-list-row:last-child{border-bottom:none;}
+.pt-list-row.active-row{background:var(--primary-soft);border-radius:8px;padding:10px 8px;margin:3px 0;}
+.pt-list-main{flex:1 1 200px;min-width:0;cursor:pointer;}
+.pt-list-btns{display:flex;align-items:center;gap:6px;flex-shrink:0;}
 
 /* CONTAINER & BREADCRUMB DE MÓDULO */
 .container{max-width:1380px;width:100%;margin:0 auto;padding:14px var(--gutter) 32px;flex:1;}
@@ -623,8 +633,22 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   .kv-grid{grid-template-columns:170px minmax(0,1fr);}
 }
 @media screen and (max-width:700px){
-  :root{--gutter:12px;}
-  .brand span,.brand-txt,.sync-lbl,.lock-lbl{display:none;}
+  :root{--gutter:11px;}
+  #app,.topbar,.mod-nav-bar,.pt-strip-wrap,.container{max-width:100vw;}
+  .brand span,.sync-lbl,.lock-lbl{display:none;}
+  .topbar-inner{flex-wrap:wrap;gap:6px;padding:7px var(--gutter);}
+  .brand{margin-right:auto;font-size:15px;gap:7px;}
+  .search-wrap{order:10;flex:1 1 100%;width:100%;margin-top:1px;}
+  .search-wrap input{height:35px;}
+  .mode-pill,.sync-pill,.icon-btn{height:33px;min-width:33px;padding:0 8px;}
+  .pt-strip{flex-direction:column;align-items:stretch;padding:10px 12px;gap:8px;}
+  .pt-info{flex:1 1 auto;width:100%;}
+  .pt-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  .pt-actions > button{width:100%;min-width:0;justify-content:center;text-align:center;padding:6px 8px;font-size:12.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .pt-actions > button:last-child:nth-child(odd){grid-column:1 / -1;}
+  .modal-bg{padding:10px;width:100%;max-width:100vw;}
+  .modal,.modal.wide{width:100%;max-width:100%;max-height:88vh;padding:14px;overflow-x:hidden;}
+  .mod-card,.card{min-width:0;overflow-wrap:break-word;}
   .mod-menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .subtabs,.pills,.vm-preset-grid{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
   .subtabs::-webkit-scrollbar,.pills::-webkit-scrollbar{display:none;}
@@ -633,7 +657,7 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   .kv-grid > .kv-lbl{display:block;font-size:12.4px;}
   .dil-row{grid-template-columns:minmax(0,1fr);}
   .bros-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
-  .calc-row,.sel-row{grid-template-columns:minmax(0,1fr);gap:6px;}
+  .calc-row,.sel-row{grid-template-columns:minmax(0,1fr) !important;gap:6px;}
   .field-box input,.field-box select,.field input,.field select,.field textarea,.search-wrap input{font-size:16px;}
   .tbl-wrap:not(.keep-table){border:none;background:transparent;overflow:visible;}
   table.med-tbl.mob-cards,table.med-tbl.mob-cards tbody{display:block;width:100%;}
@@ -645,6 +669,9 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   table.med-tbl.mob-cards td:first-child{display:block;background:var(--sand-soft);border-bottom:1px solid var(--border);color:var(--navy);font-size:14.5px;font-weight:800;}
   body.dark table.med-tbl.mob-cards td:first-child{background:#1E293B;color:#F8FAFC;}
   table.med-tbl.mob-cards td:first-child::before{content:none;}
+}
+@media screen and (max-width:365px){
+  .brand-txt{display:none;}
 }
 @media screen and (hover:hover) and (pointer:fine){
   .mod-nav-inner,.subtabs,.pills{scrollbar-width:thin;scrollbar-color:#94A3B8 #E8EDF3;}
@@ -861,8 +888,8 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   <div class="pt-strip-wrap">
     <div class="pt-strip" id="ptStrip">
       <div class="pt-info" id="ptStripInfo"></div>
-      <div class="pt-actions">
-        <button class="btn-primary btn-sm" data-action="open-new-pt">+ Vincular Paciente</button>
+      <div class="pt-actions" id="ptStripActions">
+        <button class="btn-primary btn-sm" data-action="open-new-pt">+ Novo Paciente</button>
         <button class="btn-outline btn-sm" data-action="open-pt-list">📁 Fichas (<span id="ptCount">0</span>)</button>
         <button class="btn-outline btn-sm" data-action="go-prontuario">📋 Prontuário</button>
         <button class="btn-outline btn-sm" data-action="open-logout-pc" title="Sincronizar e limpar fichas locais deste computador">🚪 Encerrar PC</button>
@@ -1009,6 +1036,7 @@ let activeUnit = 'u1';
 let currentView = 'home'; // 'home' | 'mod:<id>' | 'prontuario'
 let ptTab = 'evolucao';   // 'evolucao' | 'conduta' | 'prescricao' | 'exames' | 'sync'
 let ptListFilter = 'all';
+let ptSearch = '';
 let tlSubTab = 'all';
 let tlSearch = '';
 let subTab = {};
@@ -1130,6 +1158,16 @@ document.addEventListener('keydown', (e) => {
     if (e.key >= '0' && e.key <= '9') pinKey(e.key);
     else if (e.key === 'Backspace') { pinBuf = pinBuf.slice(0,-1); renderPinDots(false); }
     else if (e.key === 'Escape') { pinBuf = ''; renderPinDots(false); }
+    return;
+  }
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'pt_search_inp') {
+    const filtered = getFilteredPatientList();
+    if (filtered.length >= 1) {
+      e.preventDefault();
+      state.activePatientId = filtered[0].id;
+      saveState(); closeModal(); render();
+      toast(`✅ Ficha aberta: ${filtered[0].name}`);
+    }
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -2157,18 +2195,27 @@ function updateBadges(){
 
 function renderPtStrip(){
   const p = activePt();
+  const strip = document.getElementById('ptStrip');
   const info = document.getElementById('ptStripInfo');
-  const cnt = document.getElementById('ptCount');
-  if (cnt) cnt.textContent = state.patients.length;
+  const acts = document.getElementById('ptStripActions');
+  const nPts = state.patients.length;
+  if (strip) strip.classList.toggle('linked', Boolean(p));
   if (!info) return;
   if (!p) {
     info.innerHTML = `<div class="pt-name">🔓 Modo Avulso (sem paciente vinculado)</div>
-      <div class="pt-sub">Calculadoras livres em todas as abas • Vincule uma ficha para salvar evoluções, prescrições e sincronizar com o Drive</div>`;
+      <div class="pt-sub">Calculadoras livres em todas as abas • Crie um novo paciente ou busque em Fichas para salvar no prontuário</div>`;
+    if (acts) {
+      acts.innerHTML = `
+        <button class="btn-primary btn-sm" data-action="open-new-pt">+ Novo Paciente</button>
+        <button class="btn-outline btn-sm" data-action="open-pt-list">📁 Fichas (${nPts})</button>
+        <button class="btn-outline btn-sm" data-action="go-prontuario">📋 Prontuário</button>
+        <button class="btn-outline btn-sm" data-action="open-logout-pc" title="Sincronizar e limpar fichas locais deste computador">🚪 Encerrar PC</button>`;
+    }
     return;
   }
   syncLinkedToLiveBars();
   const al = computeAlerts(p);
-  const badge = al.length ? `<span class="badge red">${al.length} alerta(s)</span>` : `<span class="badge green">Sem alertas</span>`;
+  const badge = al.length ? `<span class="badge red">${al.length} alerta(s)</span>` : `<span class="badge green">Ativo</span>`;
   const prof = ptProfile(p);
   const ico = prof==='rn'?'👶':(prof==='ped'?'🧸':(prof==='gestante'?'🤰':'🩺'));
   let sub = `Reg: ${esc(p.reg||'-')} • `;
@@ -2178,6 +2225,14 @@ function renderPtStrip(){
   else sub += `${p.ageYears||'-'} anos • ${p.weightKg||'-'} kg • Cr ${p.creatinine||'-'} mg/dL`;
   info.innerHTML = `<div class="pt-name">${ico} ${esc(p.name)} ${badge} <span class="badge gray">${p.synced?'☁️ Sync':'⏳ Pendente'}</span></div>
     <div class="pt-sub">${sub}</div>`;
+  if (acts) {
+    acts.innerHTML = `
+      <button class="btn-outline btn-sm btn-exit-pt" data-action="unlink-pt" title="Fechar ficha atual e voltar ao Modo Avulso">🔓 Sair (Avulso)</button>
+      <button class="btn-outline btn-sm" data-action="open-pt-list" title="Buscar ou trocar para outro paciente cadastrado">🔄 Trocar (${nPts})</button>
+      <button class="btn-primary btn-sm" data-action="open-new-pt" title="Cadastrar novo paciente">+ Novo Paciente</button>
+      <button class="btn-outline btn-sm" data-action="go-prontuario">📋 Prontuário</button>
+      <button class="btn-outline btn-sm" data-action="open-logout-pc" title="Sincronizar e limpar fichas locais deste computador">🚪 Encerrar PC</button>`;
+  }
 }
 
 function findModMeta(modId){
@@ -2639,8 +2694,8 @@ function renderExamesTab(p){
     ${!p ? `<div class="alert blue"><strong>🔓 Modo Avulso:</strong> formate exames (Ctrl+A, OCR Local Offline ou IA Gemini) livremente. Para salvar alertas na conduta, vincule um paciente acima.</div>` : ''}
     <div class="card"><h3>⚡ Leitor &amp; Formatador Universal de Exames (+350 exames • Offline + IA)</h3>
       <div class="form-grid">
-        <div class="field"><label>Foto do Papel ou PDF Multipágina do Lab</label><input type="file" id="ex_foto" accept="image/*,application/pdf"></div>
-        <div class="field"><label>Data dos Exames</label><input id="ex_dt" value="${esc(todayStr)}" placeholder="DD/MM/AAAA"></div>
+        <div class="field"><label>Foto do Papel ou PDF Multipágina do Lab</label><input type="file" id="ex_foto" accept="image/*,application/pdf" onchange="const d=document.getElementById('ex_dt');if(d)d.dataset.manual='';"></div>
+        <div class="field"><label>Data dos Exames <small style="font-weight:500;opacity:.8;">(auto do laudo ou manual)</small></label><input id="ex_dt" value="${esc(todayStr)}" placeholder="DD/MM/AAAA" oninput="this.dataset.manual='1'"></div>
       </div>
       <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
         <button class="btn-primary btn-sm" data-action="run-ocr">🤖 Ler Foto / PDF com IA Gemini (Netlify)</button>
@@ -2776,30 +2831,86 @@ function openPatientForm(editPt){
   `);
 }
 
-function openPatientList(){
-  const filtered = state.patients.filter(p => ptListFilter === 'all' || (p.setting||'hospital') === ptListFilter);
-  const items = filtered.map(p => `
-    <div class="rx-item">
-      <div style="flex:1;cursor:pointer;" data-action="select-pt" data-ptid="${esc(p.id)}">
-        <strong>${p.id===state.activePatientId?'✅ ':''}${esc(p.name)} <span class="badge ${p.setting==='consultorio'?'blue':'gray'}">${(p.profile||'rn').toUpperCase()} • ${p.setting==='consultorio'?'Consultório':'Hospital'}</span></strong>
-        <div class="muted">Reg: ${esc(p.reg||'-')} • ${p.synced?'☁️ Sincronizado':'⏳ Pendente'} • Atualizado: ${fmtDateTime(p.updatedAt)}</div>
+function normPtSearch(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
+function getFilteredPatientList(){
+  const tokens = normPtSearch(ptSearch).split(/\s+/).filter(Boolean);
+  return state.patients.filter(p => {
+    if (!p) return false;
+    if (ptListFilter !== 'all' && (p.setting || 'hospital') !== ptListFilter) return false;
+    if (!tokens.length) return true;
+    const regRaw = String(p.reg || '');
+    const regNoZero = regRaw.replace(/^0+/, '');
+    const dobBR = p.dob ? fmtDateTime(p.dob).slice(0, 10) : '';
+    const hay = normPtSearch(`${p.name||''} ${regRaw} ${regNoZero} ${p.mother||''} ${dobBR} ${p.profile||''}`);
+    return tokens.every(tk => hay.includes(tk));
+  });
+}
+
+function renderPatientListItems(filtered){
+  if (!state.patients.length) {
+    return '<p class="muted" style="padding:12px 4px;">Nenhuma ficha cadastrada neste aparelho ainda. Clique em <strong>+ Novo Paciente</strong> ou <strong>☁️ Puxar do Drive</strong>.</p>';
+  }
+  if (!filtered.length) {
+    return `<p class="muted" style="padding:12px 4px;">Nenhum paciente encontrado para <strong>"${esc(ptSearch)}"</strong> neste filtro.</p>`;
+  }
+  return filtered.map(p => {
+    const isAct = p.id === state.activePatientId;
+    const dobLbl = p.dob ? ` • DN: ${fmtDateTime(p.dob).slice(0,10)}` : '';
+    const momLbl = p.mother ? ` • Resp: ${esc(p.mother)}` : '';
+    return `
+    <div class="pt-list-row ${isAct ? 'active-row' : ''}">
+      <div class="pt-list-main" data-action="select-pt" data-ptid="${esc(p.id)}">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:14px;color:var(--navy);">${isAct ? '✅ ' : ''}${esc(p.name)}</strong>
+          <span class="badge ${p.setting==='consultorio'?'blue':'gray'}">${(p.profile||'rn').toUpperCase()} • ${p.setting==='consultorio'?'Consultório':'Hospital'}</span>
+        </div>
+        <div class="muted" style="margin-top:2px;">
+          <strong>Reg: ${esc(p.reg || '-')}</strong>${dobLbl}${momLbl} • ${p.synced?'☁️ Sync':'⏳ Pendente'} • ${fmtDateTime(p.updatedAt)}
+        </div>
       </div>
-      <button class="btn-outline btn-sm" data-action="delete-pt" data-ptid="${esc(p.id)}">🗑️</button>
-    </div>`).join('');
+      <div class="pt-list-btns">
+        ${isAct
+          ? `<button class="btn-outline btn-sm btn-exit-pt" data-action="unlink-pt">🔓 Sair</button>`
+          : `<button class="btn-primary btn-sm" data-action="select-pt" data-ptid="${esc(p.id)}">Abrir</button>`}
+        <button class="btn-outline btn-sm" data-action="edit-pt-by-id" data-ptid="${esc(p.id)}" title="Editar cadastro">✏️</button>
+        <button class="btn-outline btn-sm" data-action="delete-pt" data-ptid="${esc(p.id)}" title="Excluir ficha">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openPatientList(keepSearch=false){
+  if (!keepSearch) ptSearch = '';
+  const filtered = getFilteredPatientList();
+  const hasActive = Boolean(activePt());
   openModal(`
-    <div class="modal-hd"><h3>📁 Fichas de Pacientes (${filtered.length}/${state.patients.length})</h3><button class="btn-outline btn-sm" data-action="close-modal">✕</button></div>
+    <div class="modal-hd">
+      <h3 id="ptListHdrCount">📁 Fichas de Pacientes (${filtered.length}/${state.patients.length})</h3>
+      <button class="btn-outline btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <div class="filter-bar" style="margin-bottom:8px;">
+      <input id="pt_search_inp" type="search" value="${esc(ptSearch)}" placeholder="🔍 Buscar por nome, registro (prontuário), mãe ou DN..." autocomplete="off">
+    </div>
     <div class="pills" style="margin-bottom:8px;">
-      <button class="pill ${ptListFilter==='all'?'active':''}" data-action="filter-pt" data-pf="all">Todos</button>
+      <button class="pill ${ptListFilter==='all'?'active':''}" data-action="filter-pt" data-pf="all">Todos (${state.patients.length})</button>
       <button class="pill ${ptListFilter==='consultorio'?'active':''}" data-action="filter-pt" data-pf="consultorio">💼 Consultório</button>
       <button class="pill ${ptListFilter==='hospital'?'active':''}" data-action="filter-pt" data-pf="hospital">🏥 Hospital / PS</button>
     </div>
-    <button class="btn-outline btn-block" style="margin-bottom:10px;" data-action="select-pt" data-ptid="">🔓 Voltar ao Modo Avulso (desvincular)</button>
-    ${items || '<p class="muted">Nenhuma ficha local neste filtro.</p>'}
+    ${hasActive ? `<button class="btn-outline btn-block btn-exit-pt" style="margin-bottom:8px;" data-action="unlink-pt">🔓 Sair do paciente atual e voltar ao Modo Avulso</button>` : ''}
+    <div class="pt-list-scroll" id="ptListItemsZone">
+      ${renderPatientListItems(filtered)}
+    </div>
     <div class="btn-row">
       <button class="btn-primary" data-action="open-new-pt">+ Novo Paciente</button>
       <button class="btn-outline" data-action="pull-drive-now">☁️ Puxar do Drive</button>
     </div>
   `);
+  if (window.innerWidth > 700) {
+    setTimeout(() => document.getElementById('pt_search_inp')?.focus(), 40);
+  }
 }
 
 function openLogoutSharedPCModal(){
@@ -2857,8 +2968,17 @@ function buildUnifiedSearchIndex(){
 }
 
 // ===== TRATAMENTO GLOBAL DE AÇÕES =====
+function getExManualDate(){
+  const el = document.getElementById('ex_dt');
+  return (el && el.dataset.manual === '1') ? el.value.trim() : '';
+}
+
 function applyParsedExamsToUI(parsed){
   window._lastParsedExam = parsed;
+  const dtEl = document.getElementById('ex_dt');
+  if (dtEl && parsed && parsed.data && dtEl.dataset.manual !== '1') {
+    dtEl.value = parsed.data;
+  }
   const fmt = window.EXAM_READER.formatForProntuario(parsed);
   const alerts = window.EXAM_READER.generateAlerts(parsed, makeCtx());
   window._lastExamAlerts = alerts;
@@ -2946,9 +3066,21 @@ async function handleAction(action, target){
   // Pacientes & Modais
   if (action === 'open-new-pt') { openPatientForm(null); return; }
   if (action === 'open-edit-pt') { openPatientForm(activePt()); return; }
-  if (action === 'open-pt-list') { openPatientList(); return; }
+  if (action === 'open-pt-list') { openPatientList(false); return; }
   if (action === 'close-modal') { closeModal(); return; }
-  if (action === 'filter-pt') { ptListFilter = target.dataset.pf || 'all'; openPatientList(); return; }
+  if (action === 'filter-pt') { ptListFilter = target.dataset.pf || 'all'; openPatientList(true); return; }
+  if (action === 'edit-pt-by-id') {
+    const pt = state.patients.find(x => x.id === target.dataset.ptid);
+    if (pt) openPatientForm(pt);
+    return;
+  }
+  if (action === 'unlink-pt') {
+    state.activePatientId = null;
+    STATE.doc4Patient = '';
+    saveState(); closeModal(); render();
+    toast('🔓 Modo Avulso ativado (paciente desvinculado).');
+    return;
+  }
   if (action === 'save-pt') {
     const name = valS('pf_name');
     if (!name) { toast('Informe o nome do paciente.'); return; }
@@ -3002,16 +3134,25 @@ async function handleAction(action, target){
   }
   if (action === 'select-pt') {
     state.activePatientId = target.dataset.ptid || null;
+    if (!state.activePatientId) STATE.doc4Patient = '';
     saveState(); closeModal(); render();
-    toast(state.activePatientId ? 'Paciente vinculado!' : 'Modo Avulso ativado.');
+    const cur = activePt();
+    toast(cur ? `✅ Ficha aberta: ${cur.name}` : '🔓 Modo Avulso ativado.');
     return;
   }
   if (action === 'delete-pt') {
+    if (target.dataset.confirmed !== '1') {
+      target.dataset.confirmed = '1';
+      target.textContent = '⚠️ Excluir?';
+      target.classList.add('btn-danger');
+      return;
+    }
     const id = target.dataset.ptid;
     if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
     state.patients = state.patients.filter(p => p.id !== id);
-    if (state.activePatientId === id) state.activePatientId = null;
-    saveState(); openPatientList(); renderPtStrip(); scheduleAutoSync();
+    if (state.activePatientId === id) { state.activePatientId = null; STATE.doc4Patient = ''; }
+    saveState(); openPatientList(true); renderPtStrip(); scheduleAutoSync();
+    toast('Ficha excluída.');
     return;
   }
 
@@ -3279,7 +3420,7 @@ async function handleAction(action, target){
     const raw = valS('ex_raw');
     if (!raw) { toast('Cole o texto dos exames primeiro.'); return; }
     if (!window.EXAM_READER) { toast('Módulo leitor_exames.js ainda não carregado.'); return; }
-    applyParsedExamsToUI(window.EXAM_READER.parseRawText(raw, valS('ex_dt')));
+    applyParsedExamsToUI(window.EXAM_READER.parseRawText(raw, getExManualDate()));
     toast('Exames formatados offline!');
     return;
   }
@@ -3288,7 +3429,7 @@ async function handleAction(action, target){
     if (!file) { toast('Selecione uma foto ou PDF primeiro.'); return; }
     if (!window.EXAM_READER) return;
     toast('Lendo Foto/PDF com IA Gemini...');
-    window.EXAM_READER.readFileWithGemini(file, state.sync.apiKey, CFG.PIN_CODE).then(obj => {
+    window.EXAM_READER.readFileWithGemini(file, state.sync.apiKey, CFG.PIN_CODE, getExManualDate()).then(obj => {
       applyParsedExamsToUI(obj);
       toast('Foto/PDF lido com sucesso!');
     }).catch(e => toast('Aviso IA: ' + e.message));
@@ -3298,7 +3439,7 @@ async function handleAction(action, target){
     const file = document.getElementById('ex_foto')?.files?.[0];
     if (!file) { toast('Selecione uma foto ou PDF primeiro.'); return; }
     if (!window.EXAM_READER || !window.EXAM_READER.readFileOfflineOCR) { toast('OCR local indisponível.'); return; }
-    window.EXAM_READER.readFileOfflineOCR(file, valS('ex_dt'), msg => toast(msg)).then(obj => {
+    window.EXAM_READER.readFileOfflineOCR(file, getExManualDate(), msg => toast(msg)).then(obj => {
       applyParsedExamsToUI(obj);
       toast('OCR Local concluído!');
     }).catch(e => toast('Erro OCR Local: ' + e.message));
@@ -3472,6 +3613,15 @@ function applyLiveBinding(el){
 document.addEventListener('input', (e) => {
   const el = e.target;
   if (el.tagName === 'INPUT' && applyLiveBinding(el)) return;
+  if (el.id === 'pt_search_inp') {
+    ptSearch = el.value;
+    const filtered = getFilteredPatientList();
+    const zone = document.getElementById('ptListItemsZone');
+    const hdr = document.getElementById('ptListHdrCount');
+    if (zone) zone.innerHTML = renderPatientListItems(filtered);
+    if (hdr) hdr.textContent = `📁 Fichas de Pacientes (${filtered.length}/${state.patients.length})`;
+    return;
+  }
   if (el.id === 'tl_search_inp') {
     tlSearch = el.value;
     const p = activePt();

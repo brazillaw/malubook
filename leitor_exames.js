@@ -1,5 +1,5 @@
 /* =========================================================================
-   MALUBOOK UNIFICADO — LEITOR & FORMATADOR UNIVERSAL DE EXAMES (v5 CALIBRADO)
+   MALUBOOK UNIFICADO — LEITOR & FORMATADOR UNIVERSAL DE EXAMES (v7 CALIBRADO)
    - Camada 1 (Offline Imediato): Parser Multi-Layout calibrado para:
      • Grupo Fleury (Fleury, a+, Alta — blocos 2 colunas + descarte Evolutivo)
      • Rede Dasa (Delboni, Lavoisier, SalomãoZoppi) & Apoio (Pardini, DB, Sabin)
@@ -1040,7 +1040,7 @@ async function readFileOfflineOCR(file, customDate, onProgress){
 }
 
 // ===== LEITURA MULTIMODAL COM IA GEMINI (PONTE NETLIFY OU CHAVE DIRETA — INTOCADA!) =====
-async function readFileWithGemini(file, apiKey, pinCode){
+async function readFileWithGemini(file, apiKey, pinCode, customDate){
   if (!navigator.onLine) {
     throw new Error('Sem internet no momento. Clique em "OCR Local Offline" ou cole o texto (Ctrl+A).');
   }
@@ -1130,11 +1130,11 @@ Retorne APENAS JSON válido nesta estrutura:
     if (jm) { try { obj = JSON.parse(jm[0]); } catch(e2){} }
   }
   if (!obj || typeof obj !== 'object') {
-    const fb = parseRawText(txt);
+    const fb = parseRawText(txt, customDate);
     fb.devolutiva = buildDevolutivaItems(fb);
     return fb;
   }
-  obj.data = normalizeDate(obj.data);
+  obj.data = customDate ? normalizeDate(customDate) : normalizeDate(obj.data);
   obj.labs = Object.assign({}, obj.labs || {});
   obj.specials = Object.assign({}, obj.specials || {});
   obj.imagens = Array.isArray(obj.imagens) ? obj.imagens : [];

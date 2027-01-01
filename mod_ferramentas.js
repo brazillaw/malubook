@@ -312,8 +312,8 @@ function renderLeitorHub(ctx){
     ${tab === 'fmt' ? `
       <div class="card"><h3>⚡ Leitor &amp; Formatador Universal de Exames (+440 exames • 3 Camadas)</h3>
         <div class="form-grid">
-          <div class="field"><label>Foto do Papel ou PDF Multipágina do Laboratório</label><input type="file" id="u6_ex_file" accept="image/*,application/pdf"></div>
-          <div class="field"><label>Data dos Exames</label><input id="u6_ex_dt" value="${ctx.esc(todayStr)}" placeholder="DD/MM/AAAA"></div>
+          <div class="field"><label>Foto do Papel ou PDF Multipágina do Laboratório</label><input type="file" id="u6_ex_file" accept="image/*,application/pdf" onchange="const d=document.getElementById('u6_ex_dt');if(d)d.dataset.manual='';"></div>
+          <div class="field"><label>Data dos Exames <small style="font-weight:500;opacity:.8;">(auto do laudo ou manual)</small></label><input id="u6_ex_dt" value="${ctx.esc(todayStr)}" placeholder="DD/MM/AAAA" oninput="this.dataset.manual='1'"></div>
         </div>
         <div class="btn-row" style="margin-top:0;margin-bottom:10px;">
           <button class="btn-primary btn-sm" data-action="u6-ocr-ia">🤖 Ler Foto/PDF c/ IA Gemini (Netlify)</button>
@@ -1021,8 +1021,16 @@ function handleAction(action, target, ctx){
   }
 
   // --- LEITOR UNIVERSAL & GASOMETRIA NA UNIDADE 6 ---
+  function getU6ManualDate(){
+    const el = document.getElementById('u6_ex_dt');
+    return (el && el.dataset.manual === '1') ? el.value.trim() : '';
+  }
   function applyU6Exam(parsed){
     window._lastParsedExam = parsed;
+    const dtEl = document.getElementById('u6_ex_dt');
+    if (dtEl && parsed && parsed.data && dtEl.dataset.manual !== '1') {
+      dtEl.value = parsed.data;
+    }
     const fmt = window.EXAM_READER.formatForProntuario(parsed);
     const alerts = window.EXAM_READER.generateAlerts(parsed, ctx);
     window._lastExamAlerts = alerts;
@@ -1035,7 +1043,7 @@ function handleAction(action, target, ctx){
   if (action === 'u6-parse-raw') {
     const raw = valS('u6_ex_raw');
     if (!raw) { ctx.toast('Cole o texto do exame primeiro.'); return true; }
-    applyU6Exam(window.EXAM_READER.parseRawText(raw, valS('u6_ex_dt')));
+    applyU6Exam(window.EXAM_READER.parseRawText(raw, getU6ManualDate()));
     ctx.toast('Exames formatados offline!');
     return true;
   }
@@ -1043,7 +1051,7 @@ function handleAction(action, target, ctx){
     const file = document.getElementById('u6_ex_file')?.files?.[0];
     if (!file) { ctx.toast('Selecione uma foto ou PDF primeiro.'); return true; }
     ctx.toast('Lendo com IA Gemini...');
-    window.EXAM_READER.readFileWithGemini(file, ctx.state.sync.apiKey, ctx.CFG.PIN_CODE).then(obj => {
+    window.EXAM_READER.readFileWithGemini(file, ctx.state.sync.apiKey, ctx.CFG.PIN_CODE, getU6ManualDate()).then(obj => {
       applyU6Exam(obj); ctx.toast('Leitura IA concluída!');
     }).catch(e => ctx.toast(e.message));
     return true;
@@ -1051,7 +1059,7 @@ function handleAction(action, target, ctx){
   if (action === 'u6-ocr-local') {
     const file = document.getElementById('u6_ex_file')?.files?.[0];
     if (!file) { ctx.toast('Selecione uma foto ou PDF primeiro.'); return true; }
-    window.EXAM_READER.readFileOfflineOCR(file, valS('u6_ex_dt'), m => ctx.toast(m)).then(obj => {
+    window.EXAM_READER.readFileOfflineOCR(file, getU6ManualDate(), m => ctx.toast(m)).then(obj => {
       applyU6Exam(obj); ctx.toast('OCR Local concluído!');
     }).catch(e => ctx.toast(e.message));
     return true;
