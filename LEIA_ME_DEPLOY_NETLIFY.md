@@ -6,6 +6,8 @@ Pacote completo unificado (`v8`) pronto para publicação no **Netlify** (via Gi
 1. **Visual Limpo, Contraste & Padronização de Arquivos A4/PDF (`index.html`, `mod_guias_a4.js`):**
    - Títulos e faixas de cartões/alertas com estética limpa e bordas de alto contraste em Modo Claro e Modo Escuro (`--banner-bd`).
    - Nome automático padronizado ao imprimir/exportar PDF, `.doc` ou `.txt`: `ANO.MES.DIA. NOME DO PACIENTE_REGISTRO_TIPO DE DOCUMENTO`.
+   - **IMC & Classificação Automáticos no Prontuário:** cálculo em tempo real e salvamento junto das infos da ficha (OMS LMS 0–19a com Z-score, Adulto OMS, Idoso ≥60a MS/Lipschitz e Gestante IOM/MS).
+   - **Aba `🔁 Uso Contínuo (MUC)`:** preenchimento manual (individual ou em lote), por Foto/PDF da receita do paciente (IA Gemini / OCR Offline) ou extração automática ao salvar evolução com seção `MUC:`.
    - Preenchimento automático da **Idade** a partir da Data de Nascimento no cadastro e avisos/alertas clicáveis com botão **`✓ OK, ciente`** (`dismissedAlerts`).
 2. **Central Global de 3 Cronômetros & Modo Líder Dinâmico de RCP (`index.html`, `mod_neonatologia.js`, `mod_sala_vermelha_1.js`):**
    - **Avulso (FC / FR):** marcas de 15s, 30s e 60s + contador de frequência por toque.

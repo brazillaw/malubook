@@ -1,5 +1,5 @@
 /* =========================================================================
-   MALUBOOK UNIFICADO — ETAPA 5A (UNIDADE 4 PARTE 1: SALA VERMELHA)
+   MALUBOOK UNIFICADO — ETAPA 5A (UNIDADE 4 PARTE 1: SALA VERMELHA • v8.1)
    - 1. SRI / Intubação Orotraqueal (Adulto & Ped/RN — 7 Ps, LEMON, Push-Dose,
         Indutores, Bloqueadores e Sedoanalgesia Pós-IOT calculados em mg e mL)
    - 2. PCR Adulto & Arritmias ACLS (FV/TVsp, AESP/Assistolia, 5H/5T, CVE

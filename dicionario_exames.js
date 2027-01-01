@@ -773,6 +773,10 @@ function extractStructuredBlocks(cleanedText){
       } else if (catItem && catItem.sigla === 'CAI' && /^1\d\d$/.test(foundVal)) {
         foundVal = foundVal[0] + ',' + foundVal.slice(1);
       }
+      // Corrige erro clássico do Tesseract em PDF escaneado que lê "µg/dL" ou "µg/L" como "pg" (ex: Ferro Sérico 87 µg/dL -> 87 pg)
+      if (catItem && /^pg$/i.test(foundUnit) && catItem.unit && !/^pg\b/i.test(catItem.unit)) {
+        foundUnit = catItem.unit;
+      }
       const refJoined = refAccum.join(' | ');
       const eb = extractRefBounds(refJoined);
       blockMatches.push({

@@ -301,7 +301,13 @@ function renderEnfUti(ctx){
       <div class="card">
         <h3>📝 Roteiros Rápidos de Evolução Clínica, Cirúrgica &amp; Alta Segura</h3>
         ${rot.map(r => `<div class="tpl-box">
-          <div class="tpl-head"><b>${esc(r.item)}</b><button class="btn-copy" onclick="doCopy(${ctx.regCopy(r.desc, r.item+' copiado!')})">📋 Copiar</button></div>
+          <div class="tpl-head" style="flex-wrap:wrap;">
+            <b>${esc(r.item)}</b>
+            <div class="tpl-acts">
+              <button class="btn-copy" onclick="doCopy(${ctx.regCopy(r.desc, r.item+' copiado!')})">📋 Copiar</button>
+              <button class="btn-primary btn-sm" data-action="open-in-evo" data-title="${esc(r.item)}" data-body="${esc(r.desc)}">📝 Abrir na Evolução</button>
+            </div>
+          </div>
           <div class="tpl-pre">${esc(r.desc)}</div>
         </div>`).join('')}
       </div>

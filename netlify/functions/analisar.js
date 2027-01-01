@@ -57,7 +57,7 @@ exports.handler = async (event) => {
       exame: 'Resuma os principais achados alterados deste exame laboratorial em português (BR), destacando alertas críticos e sugestões de checagem.'
     };
 
-    const isStructuredJson = (tipo === 'exames_json' || Boolean(body.wantJson));
+    const isStructuredJson = (tipo === 'exames_json' || tipo === 'muc_json' || Boolean(body.wantJson));
     const parts = [{ text: isStructuredJson ? texto : (promptMap[tipo] || promptMap.exame) }];
 
     if (!isStructuredJson && texto) {

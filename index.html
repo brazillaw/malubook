@@ -1080,7 +1080,8 @@ const STATE = {
     raw: ''
   },
   filterText: '',
-  dilFilter: ''
+  dilFilter: '',
+  evoDraft: ''
 };
 window.MB_LIVE_STATE = STATE;
 
@@ -1317,6 +1318,610 @@ function ptCorrectedMonths(){
   const igDays = (Number(p.igW)||37)*7 + (Number(p.igD)||0);
   const premM = Math.max(0, 280 - igDays) / 30.4375;
   return Math.max(0, m - premM);
+}
+
+// ===== IMC & CLASSIFICAÇÃO AUTOMÁTICA (OMS 0–19a LMS • ADULTO OMS • IDOSO ≥60a MS/LIPSCHITZ • GESTANTE) =====
+const WHO_BMI_LMS = {
+  M: [
+    [0,0.3059,13.4069,0.09559],[1,0.2224,14.9177,0.08826],[2,0.0419,16.3262,0.08377],[3,-0.1235,16.8977,0.08206],
+    [4,-0.2562,17.1856,0.08135],[6,-0.4454,17.3401,0.0809],[9,-0.6163,17.1687,0.08059],[12,-0.7131,16.8195,0.08031],
+    [18,-0.8027,16.193,0.07988],[24,-0.8226,15.731,0.07959],[36,-0.8197,15.565,0.07978],[48,-0.892,15.323,0.08072],
+    [60,-1.045,15.206,0.08312],[72,-1.258,15.306,0.0870],[84,-1.482,15.518,0.0924],[96,-1.674,15.819,0.0990],
+    [108,-1.805,16.216,0.1063],[120,-1.864,16.716,0.1136],[132,-1.855,17.319,0.1202],[144,-1.789,18.019,0.1255],
+    [156,-1.682,18.803,0.1292],[168,-1.551,19.636,0.1313],[180,-1.411,20.464,0.1322],[192,-1.273,21.233,0.1324],
+    [204,-1.143,21.908,0.1324],[216,-1.023,22.473,0.1325],[228,-0.914,22.927,0.1328]
+  ],
+  F: [
+    [0,0.3413,13.3363,0.09222],[1,0.1578,14.5679,0.09092],[2,-0.0631,15.792,0.08867],[3,-0.2555,16.3602,0.08777],
+    [4,-0.4085,16.6787,0.08749],[6,-0.625,16.895,0.08742],[9,-0.8174,16.7369,0.08742],[12,-0.9231,16.3958,0.08748],
+    [18,-1.015,15.772,0.0878],[24,-1.03,15.385,0.0886],[36,-1.018,15.377,0.0906],[48,-1.077,15.276,0.0937],
+    [60,-1.201,15.244,0.0981],[72,-1.366,15.289,0.1038],[84,-1.524,15.466,0.1105],[96,-1.637,15.803,0.1179],
+    [108,-1.682,16.302,0.1253],[120,-1.653,16.953,0.1319],[132,-1.559,17.734,0.1370],[144,-1.421,18.599,0.1401],
+    [156,-1.264,19.479,0.1413],[168,-1.111,20.289,0.1412],[180,-0.975,20.957,0.1406],[192,-0.861,21.448,0.1401],
+    [204,-0.768,21.766,0.1401],[216,-0.692,21.946,0.1406],[228,-0.630,22.037,0.1415]
+  ]
+};
+
+function normalizeHeightCm(rawH){
+  const v = parseFloat(String(rawH || '').replace(',', '.'));
+  if (isNaN(v) || v <= 0) return 0;
+  // Se digitou em metros (ex: 1,73 ou 0,68), converte automaticamente para cm
+  if (v >= 0.30 && v <= 2.60) return R(v * 100, 1);
+  if (v >= 25 && v <= 260) return R(v, 1);
+  return 0;
+}
+
+function calcWhoBmiZ(sex, ageM, bmiVal){
+  const tbl = WHO_BMI_LMS[sex === 'F' ? 'F' : 'M'];
+  if (!tbl || !(bmiVal > 0)) return null;
+  const clM = Math.max(0, Math.min(228, Number(ageM) || 0));
+  let L = tbl[0][1], M = tbl[0][2], S = tbl[0][3];
+  if (clM >= tbl[tbl.length - 1][0]) {
+    const last = tbl[tbl.length - 1]; L = last[1]; M = last[2]; S = last[3];
+  } else {
+    for (let i = 0; i < tbl.length - 1; i++) {
+      const a = tbl[i], b = tbl[i + 1];
+      if (clM >= a[0] && clM <= b[0]) {
+        const t = (clM - a[0]) / (b[0] - a[0]);
+        L = a[1] + t * (b[1] - a[1]);
+        M = a[2] + t * (b[2] - a[2]);
+        S = a[3] + t * (b[3] - a[3]);
+        break;
+      }
+    }
+  }
+  let z = Math.abs(L) < 1e-6 ? Math.log(bmiVal / M) / S : (Math.pow(bmiVal / M, L) - 1) / (L * S);
+  if (Math.abs(z) > 3 && Math.abs(L) >= 1e-6) {
+    const sd3p = M * Math.pow(1 + L * S * 3, 1 / L), sd2p = M * Math.pow(1 + L * S * 2, 1 / L);
+    const sd3n = M * Math.pow(1 - L * S * 3, 1 / L), sd2n = M * Math.pow(1 - L * S * 2, 1 / L);
+    if (z > 3) z = 3 + (bmiVal - sd3p) / (sd3p - sd2p);
+    else if (z < -3) z = -3 + (bmiVal - sd3n) / (sd2n - sd3n);
+  }
+  return R(z, 2);
+}
+
+function calcBmiClassification({ weightKg, heightCm, profile, ageYears, ageMonths, sex, preWeightKg }){
+  const w = parseFloat(String(weightKg || '').replace(',', '.'));
+  const cm = normalizeHeightCm(heightCm);
+  if (!(w > 0.2 && w <= 450) || !(cm >= 25 && cm <= 260)) return null;
+  const hM = cm / 100;
+  const bmi = R(w / (hM * hM), 1);
+  if (!(bmi > 5 && bmi < 120)) return null;
+
+  const prof = profile || 'adulto';
+  const aM = (ageMonths != null && !isNaN(ageMonths)) ? Number(ageMonths) : ((ageYears != null && !isNaN(ageYears)) ? Number(ageYears) * 12 : null);
+  const aY = (ageYears != null && !isNaN(ageYears)) ? Number(ageYears) : (aM != null ? aM / 12 : 30);
+
+  // 1) Pediatria & Adolescentes (< 19 anos / 228 meses)
+  if ((prof === 'rn' || prof === 'ped') || (prof !== 'gestante' && aM != null && aM < 228 && aY < 19)) {
+    const effM = aM != null ? aM : 24;
+    const z = calcWhoBmiZ(sex || 'M', effM, bmi);
+    let cls = 'Eutrofia', sev = 'green';
+    if (z != null) {
+      if (effM < 60) {
+        if (z < -3) { cls = 'Magreza acentuada'; sev = 'red'; }
+        else if (z < -2) { cls = 'Magreza'; sev = 'amber'; }
+        else if (z <= 1) { cls = 'Eutrofia'; sev = 'green'; }
+        else if (z <= 2) { cls = 'Risco de sobrepeso'; sev = 'amber'; }
+        else if (z <= 3) { cls = 'Sobrepeso'; sev = 'amber'; }
+        else { cls = 'Obesidade'; sev = 'red'; }
+      } else {
+        if (z < -3) { cls = 'Magreza acentuada'; sev = 'red'; }
+        else if (z < -2) { cls = 'Magreza'; sev = 'amber'; }
+        else if (z <= 1) { cls = 'Eutrofia'; sev = 'green'; }
+        else if (z <= 2) { cls = 'Sobrepeso'; sev = 'amber'; }
+        else if (z <= 3) { cls = 'Obesidade'; sev = 'red'; }
+        else { cls = 'Obesidade grave'; sev = 'red'; }
+      }
+      const zStr = `Z ${z >= 0 ? '+' : ''}${fmtNum(z, 1)}`;
+      return {
+        bmi, cm, z, sev,
+        shortClass: `${cls} (${zStr})`,
+        fullClass: `${cls} — OMS IMC/Idade (${zStr})`
+      };
+    }
+  }
+
+  // 2) Gestante (IMC atual + Pré-gestacional IOM/MS quando disponível)
+  if (prof === 'gestante') {
+    const classifyGest = (v) => {
+      if (v < 18.5) return ['Baixo peso', 'amber', 'meta ganho 12,5–18 kg'];
+      if (v < 25.0) return ['Eutrofia', 'green', 'meta ganho 11,5–16 kg'];
+      if (v < 30.0) return ['Sobrepeso', 'amber', 'meta ganho 7–11,5 kg'];
+      return ['Obesidade', 'red', 'meta ganho 5–9 kg'];
+    };
+    const [curCls, curSev] = classifyGest(bmi);
+    const preW = parseFloat(String(preWeightKg || '').replace(',', '.'));
+    if (preW > 25 && preW < 350) {
+      const preBmi = R(preW / (hM * hM), 1);
+      const [preCls, preSev, metaG] = classifyGest(preBmi);
+      return {
+        bmi, cm, z: null, sev: preSev,
+        shortClass: `${curCls} (Pré-gest: ${fmtNum(preBmi,1)} ${preCls})`,
+        fullClass: `Atual: ${curCls} • Pré-gestacional: ${fmtNum(preBmi,1)} kg/m² (${preCls} — ${metaG})`
+      };
+    }
+    return { bmi, cm, z: null, sev: curSev, shortClass: `${curCls} (Gestante)`, fullClass: `${curCls} (IMC Gestacional atual)` };
+  }
+
+  // 3) Idoso (≥ 60 anos — Caderneta da Pessoa Idosa MS / OPAS / Lipschitz)
+  if (aY >= 60) {
+    let cls = 'Eutrofia (Idoso)', sev = 'green', detail = 'Eutrofia geriátrica (MS/Lipschitz: 22–27 kg/m²)';
+    if (bmi < 22.0) {
+      cls = 'Baixo peso (Idoso)'; sev = 'amber';
+      detail = 'Baixo peso no idoso (< 22 kg/m² — atenção à sarcopenia/nutrição)';
+    } else if (bmi <= 27.0) {
+      cls = 'Eutrofia'; sev = 'green';
+      detail = 'Eutrofia no idoso (faixa adequada ≥60a: 22,0 a 27,0 kg/m²)';
+    } else if (bmi < 30.0) {
+      cls = 'Excesso de peso (Idoso)'; sev = 'amber';
+      detail = 'Excesso de peso no idoso (> 27,0 kg/m²)';
+    } else if (bmi < 35.0) {
+      cls = 'Obesidade Grau I'; sev = 'red';
+      detail = 'Excesso de peso no idoso / Obesidade Grau I (30,0–34,9 kg/m²)';
+    } else if (bmi < 40.0) {
+      cls = 'Obesidade Grau II'; sev = 'red';
+      detail = 'Excesso de peso no idoso / Obesidade Grau II (35,0–39,9 kg/m²)';
+    } else {
+      cls = 'Obesidade Grau III'; sev = 'red';
+      detail = 'Excesso de peso no idoso / Obesidade Grau III (≥ 40,0 kg/m²)';
+    }
+    return { bmi, cm, z: null, sev, shortClass: cls, fullClass: detail };
+  }
+
+  // 4) Adulto (19 a 59 anos — OMS)
+  let cls = 'Eutrofia', sev = 'green';
+  if (bmi < 16.0) { cls = 'Magreza Grau III'; sev = 'red'; }
+  else if (bmi < 17.0) { cls = 'Magreza Grau II'; sev = 'red'; }
+  else if (bmi < 18.5) { cls = 'Baixo peso'; sev = 'amber'; }
+  else if (bmi < 25.0) { cls = 'Eutrofia'; sev = 'green'; }
+  else if (bmi < 30.0) { cls = 'Sobrepeso'; sev = 'amber'; }
+  else if (bmi < 35.0) { cls = 'Obesidade Grau I'; sev = 'red'; }
+  else if (bmi < 40.0) { cls = 'Obesidade Grau II'; sev = 'red'; }
+  else { cls = 'Obesidade Grau III'; sev = 'red'; }
+  return { bmi, cm, z: null, sev, shortClass: cls, fullClass: `${cls} (OMS Adulto)` };
+}
+
+function getPtCurrentWeightKg(p){
+  if (!p) return 0;
+  if (p.weights && p.weights.length) {
+    const lastG = Number(p.weights[p.weights.length - 1].g);
+    if (lastG > 0) return lastG / 1000;
+  }
+  if (p.weightKg && Number(p.weightKg) > 0) return Number(p.weightKg);
+  if (p.birthWeight && Number(p.birthWeight) > 0) return Number(p.birthWeight) / 1000;
+  return 0;
+}
+
+function getEffectivePtBmi(p){
+  if (!p) return null;
+  const wKg = getPtCurrentWeightKg(p);
+  const cm = normalizeHeightCm(p.lengthCm);
+  if (!(wKg > 0 && cm > 0)) return null;
+  const prof = ptProfile(p);
+  let ageM = null, ageY = ptEffectiveAgeYears(p);
+  if (p.dob) {
+    const diffM = (Date.now() - new Date(p.dob).getTime()) / (86400000 * 30.4375);
+    if (diffM >= 0) {
+      ageM = diffM;
+      if (p.isPremature && ageM < 24) {
+        const igDays = (Number(p.igW)||37)*7 + (Number(p.igD)||0);
+        ageM = Math.max(0, ageM - Math.max(0, 280 - igDays) / 30.4375);
+      }
+    }
+  }
+  return calcBmiClassification({
+    weightKg: wKg,
+    heightCm: cm,
+    profile: prof,
+    ageYears: ageY,
+    ageMonths: ageM,
+    sex: p.sex || 'M',
+    preWeightKg: p.preWeightKg
+  });
+}
+
+function applySavedBmiFieldsToPatient(p){
+  if (!p) return null;
+  const info = getEffectivePtBmi(p);
+  if (info) {
+    p.lengthCm = String(info.cm);
+    p.bmi = info.bmi;
+    p.bmiClass = info.shortClass;
+    p.bmiDetail = info.fullClass;
+    p.bmiSev = info.sev;
+    p.bmiZ = info.z;
+  } else {
+    p.bmi = '';
+    p.bmiClass = '';
+    p.bmiDetail = '';
+    p.bmiSev = '';
+    p.bmiZ = null;
+  }
+  return info;
+}
+
+// ===== MEDICAÇÕES DE USO CONTÍNUO (MUC): EXTRAÇÃO DA EVOLUÇÃO, RECEITA (FOTO IA / OCR) & MESCLAGEM =====
+const MUC_NEXT_SEC_RE = /^(?:#+\s*(?!muc\b)|(?:qd|qp|queixa(?:\s+principal)?|hda|hpma|hist[oó]ria|hpp|ap|antecedentes|af|alergias?|h[aá]bitos|alimenta[cç][aã]o|vacinas?|dnpm|evolu[cç][aã]o(?:\s+24h)?|ef|exame\s+f[ií]sico|ssvv|sinais\s+vitais|antropometria|tap|ectoscopia|geral|cp|ar|ap\.?\s*resp|acv|ap\.?\s*cardio|abd|abdome|neuro|snc|ext|extremidades|pele|oroscopia|otoscopia|fo|ferida\s+operat[oó]ria|dispositivos|lab|exames?(?:\s+complementares)?|imagem|resultados?|hd|hip[oó]teses?(?:\s+diagn[oó]sticas?)?|diagn[oó]sticos?|impress[aã]o|avalia[cç][aã]o|cd|condutas?|plano|orienta[cç][oõ]es|prescri[cç][aã]o|identifica[cç][aã]o|[soap](?:\s*\([^)]*\))?)(?:\s*[\/&,]\s*[A-Za-zÀ-ÿ0-9\s()\-]+)*\s*[:\-—])/i;
+const MUC_HDR_RE = /^(?:[#*•\-–—\s]*)(?:muc|medica[cç][oõ]es\s+de\s+uso\s+cont[ií]nuo|uso\s+cont[ií]nuo|medica[cç][oõ]es\s+em\s+uso(?:\s+cont[ií]nuo)?)(?:\s*\(muc\))?(?:[*]*)\s*(?:[:\-–—]\s*(.*))?$/i;
+const MUC_NEG_RE = /^(?:nega|nenhuma?|n[aã]o\s+(?:usa|faz\s+uso|utiliza|toma|h[aá]|possui)|sem\s+(?:muc|medica[cç][oõ]es|uso(?:\s+cont[ií]nuo)?)|s\/\s*(?:muc|medica[cç][oõ]es)|ndn|zero|nada|\-+|\.+|\[.*\])$/i;
+const MUC_POSO_CONT_RE = /^(?:\d+(?:[.,]\d+)?\s*(?:cp|comp|comprimidos?|caps?|c[aá]psulas?|gt|gts|gotas?|ml|unid|ui|puff|jatos?|sach[eê]s?|amp|aplic|colher)|meio\s+cp|1\/2\s*cp|½\s*cp|vo\b|via\s+oral|uso\s+(?:oral|cont[ií]nuo|nasal|inalat[oó]rio|t[oó]pico|subcut[aâ]neo)|sc\b|im\b|ev\b|de\s+\d+\/\d+\s*h|\d+\/\d+\s*h|\d+\s*x\s*\/?\s*(?:dia|d|sem|semana)|pela\s+manh[aã]|manh[aã]|[àa]\s+noite|noite|[àa]\s+tarde|tarde|em\s+jejum|jejum|ap[oó]s\s+|antes\s+|junto\s+|no\s+almo[cç]o|no\s+jantar|ao\s+deitar|se\s+dor|se\s+febre|cont[ií]nuo|di[aá]rio)/i;
+
+function splitInlineMucTokens(line){
+  const parts = String(line || '').trim().split(/\s*[;|•]\s*/);
+  const out = [];
+  parts.forEach(part => {
+    if (!part) return;
+    const subSlash = part.split(/\s+\/\s+(?=[A-Za-zÀ-ÿ]{3,})/);
+    const mergedSlash = [];
+    subSlash.forEach(s => {
+      const st = s.trim();
+      if (!st) return;
+      if (mergedSlash.length && MUC_POSO_CONT_RE.test(st)) mergedSlash[mergedSlash.length - 1] += ' / ' + st;
+      else mergedSlash.push(st);
+    });
+    mergedSlash.forEach(seg => {
+      // Separa por vírgula apenas quando não é decimal (ex: 12,5) e quando o próximo termo não é posologia
+      const commaChunks = seg.split(/,\s+(?=[A-Za-zÀ-ÿ])/);
+      const acc = [];
+      commaChunks.forEach(ch => {
+        const cs = ch.trim();
+        if (!cs) return;
+        if (acc.length && (MUC_POSO_CONT_RE.test(cs) || /^\d+\s*(?:mg|mcg|g|ui|ml|%)/i.test(cs))) {
+          acc[acc.length - 1] += ', ' + cs;
+        } else {
+          acc.push(cs);
+        }
+      });
+      acc.forEach(x => out.push(x));
+    });
+  });
+  return out;
+}
+
+function parseSingleMucLine(rawItem){
+  let s = String(rawItem || '').trim()
+    .replace(/^(?:[\-*•▸►]+|\d+\s*[).:\-])\s*/, '')
+    .replace(/\s*[-.]{3,}\s*(?:\d+\s*(?:cx|caixas?|fr|frascos?|cp|comp|comprimidos?|caps?|unid|amp)|uso\s+cont[ií]nuo|cont)\s*$/i, '')
+    .replace(/^[.,;:\-\s]+|[.,;\s]+$/g, '')
+    .trim();
+  if (!s || s.length < 2 || MUC_NEG_RE.test(s) || /^\[.*\]$/.test(s) || s.includes('__')) return null;
+  if (/^(?:receitu[aá]rio|uso\s+interno|uso\s+oral|uso\s+externo|uso\s+cont[ií]nuo|uso\s+inalat[oó]rio|uso\s+nasal|paciente\s*:|data\s*:|crm\b|dr[a.]?\s+|assinatura|peso\b|estatura\b|altura\b|imc\b|pa\s|fc\s|fr\s|sato2\b|spo2\b|tax\b|hgt\b)/i.test(s)) return null;
+
+  const mSep = s.match(/^(.{3,70}?)\s+(?:—|–|-|:)\s+(.+)$/);
+  if (mSep && (/\b(?:mg|mcg|ui|g|ml|%)\s*$/i.test(mSep[1]) || MUC_POSO_CONT_RE.test(mSep[2].trim()))) {
+    return { nome: mSep[1].trim(), posologia: mSep[2].trim(), obs: '' };
+  }
+  const mConc = s.match(/^([A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9\s+/\-().,]{1,58}?\b\d+(?:[.,]\d+)?\s*(?:mg(?:\/ml|\/5\s*ml)?|mcg(?:\/jato|\/dose)?|g|ui(?:\/ml)?|%|ml|mEq))(?:[\s,:\-–—]+)(.+)$/i);
+  if (mConc) {
+    const tail = mConc[2].trim().replace(/^[,:\-–—\s]+/, '').trim();
+    if (/^\/(?:dia|d)\b/i.test(tail)) {
+      return { nome: mConc[1].trim(), posologia: '1x' + tail, obs: '' };
+    }
+    return { nome: mConc[1].trim(), posologia: tail, obs: '' };
+  }
+  const mReg = s.match(/^([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9\s+\-()]{2,48}?)\s+(\d+-\d+-\d+.*|\d+(?:[.,]\d+)?\s*(?:cp|comp|caps?|gt|gts|gotas?|ml|jatos?|puff).*|(?:pela\s+)?manh[aã].*|[àa]\s+noite.*|em\s+jejum.*|\d+x\/d(?:ia)?.*|\d+\/\d+h.*)$/i);
+  if (mReg) {
+    return { nome: mReg[1].trim(), posologia: mReg[2].trim(), obs: '' };
+  }
+  return { nome: s, posologia: '', obs: '' };
+}
+
+function extractMucFromEvolutionText(evoText){
+  const lines = String(evoText || '').replace(/\r\n?/g, '\n').split('\n');
+  let inMuc = false;
+  const rawCollected = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i].trim();
+    const mHdr = ln.match(MUC_HDR_RE);
+    if (mHdr) {
+      inMuc = true;
+      const tail = (mHdr[1] || '').trim();
+      if (tail) {
+        if (MUC_NEG_RE.test(tail.replace(/[.!]+$/, '').trim())) {
+          inMuc = false;
+          continue;
+        }
+        splitInlineMucTokens(tail).forEach(x => rawCollected.push(x));
+      }
+      continue;
+    }
+    if (inMuc) {
+      if (!ln) { inMuc = false; continue; }
+      if (MUC_NEXT_SEC_RE.test(ln)) { inMuc = false; continue; }
+      if (MUC_NEG_RE.test(ln.replace(/[.!]+$/, '').trim())) { inMuc = false; continue; }
+      // Se já pegou itens inline na linha "MUC: ..." e a linha de baixo é prosa longa de evolução, encerra a seção MUC
+      if (rawCollected.length && !/^(?:[\-*•▸►]|\d+\s*[).:\-])/.test(ln) && (ln.length > 98 || /^(?:paciente|refere|nega\b|evolui|mant[eé]m|beg\b|lote\b|corad[oa]|hidratad[oa]|eupneic[oa])/i.test(ln))) {
+        inMuc = false;
+        continue;
+      }
+      splitInlineMucTokens(ln).forEach(x => rawCollected.push(x));
+    }
+  }
+
+  const out = [];
+  rawCollected.forEach(item => {
+    const parsed = parseSingleMucLine(item);
+    if (parsed && parsed.nome) out.push(parsed);
+  });
+  return out;
+}
+
+// Interpreta texto livre ou OCR de Receituário (inclusive formato brasileiro em 2 linhas: "1) DROGA --- 1 CX \n TOMAR 1 CP...")
+function parsePrescriptionTextToMuc(rawText){
+  const lines = String(rawText || '').replace(/\r\n?/g, '\n').split('\n').map(l => l.trim()).filter(Boolean);
+  const items = [];
+  const posoVerbRe = /^(?:tomar|dar|aplicar|usar|utilizar|ingerir|inalar|pingar|administrar|fazer)\b/i;
+
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i];
+    if (/^(?:receitu[aá]rio|prescri[cç][aã]o|uso\s+(?:interno|oral|externo|cont[ií]nuo|inalat[oó]rio|nasal)|paciente\s*:|nome\s*:|data\s*:|endere[cç]o\s*:|crm\b|dr[a.]?\s+|assinatura|carimbo|\d{2}\/\d{2}\/\d{4})/i.test(ln)) continue;
+    if (posoVerbRe.test(ln) && items.length && !items[items.length - 1].posologia) {
+      items[items.length - 1].posologia = ln.replace(/[.]+$/, '').trim();
+      continue;
+    }
+    const tokens = splitInlineMucTokens(ln);
+    tokens.forEach(tk => {
+      const p = parseSingleMucLine(tk);
+      if (p && p.nome) items.push(p);
+    });
+  }
+  return items;
+}
+
+function normMucBaseKey(nome){
+  let s = String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  // Remove concentração numérica final mantendo palavras distintivas (ex: "insulina nph" != "insulina regular")
+  const stripped = s.replace(/\b\d+(?:[.,]\d+)?\s*(?:mg|mcg|g|ui|ml|%|meq)\b.*$/i, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  return stripped.length >= 3 ? stripped : s.replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function normMucFullKey(nome){
+  return String(nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function mergeMucItemsIntoPatient(p, newItems, sourceLabel='Manual', matchByBase=true){
+  if (!p || !Array.isArray(newItems) || !newItems.length) return { added: 0, updated: 0 };
+  p.muc = Array.isArray(p.muc) ? p.muc : [];
+  let added = 0, updated = 0;
+  const nowIso = new Date().toISOString();
+
+  newItems.forEach(it => {
+    if (!it || !String(it.nome || '').trim()) return;
+    const nome = String(it.nome).trim();
+    const poso = String(it.posologia || '').trim();
+    const obs = String(it.obs || '').trim();
+    const bKey = normMucBaseKey(nome);
+    const fKey = normMucFullKey(nome);
+    if (!fKey) return;
+
+    const existingIdx = p.muc.findIndex(m => {
+      if (!m || !m.nome) return false;
+      return normMucFullKey(m.nome) === fKey || (matchByBase && normMucBaseKey(m.nome) === bKey);
+    });
+
+    if (existingIdx >= 0) {
+      const cur = p.muc[existingIdx];
+      let changed = false;
+      if (nome.length >= cur.nome.length && nome !== cur.nome) { cur.nome = nome; changed = true; }
+      if (poso && poso !== cur.posologia) { cur.posologia = poso; changed = true; }
+      if (obs && obs !== cur.obs) { cur.obs = obs; changed = true; }
+      if (changed) {
+        cur.source = sourceLabel;
+        cur.at = nowIso;
+        updated++;
+      }
+    } else {
+      p.muc.push({
+        id: 'muc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        nome,
+        posologia: poso,
+        obs,
+        source: sourceLabel,
+        at: nowIso
+      });
+      added++;
+    }
+  });
+
+  if (added > 0 || updated > 0) {
+    p.updatedAt = nowIso;
+    p.synced = false;
+  }
+  return { added, updated };
+}
+
+function formatPatientMucLine(m){
+  if (!m) return '';
+  return `${m.nome}${m.posologia ? ' — ' + m.posologia : ''}${m.obs ? ' (' + m.obs + ')' : ''}`;
+}
+
+async function compressImageFileToDataUrl(file, maxDim=1500, quality=0.82){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = rej;
+      im.src = url;
+    });
+    const w = img.naturalWidth || img.width || 1000;
+    const h = img.naturalHeight || img.height || 1000;
+    const sc = Math.min(1, maxDim / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * sc);
+    c.height = Math.round(h * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', quality);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function ensureExternalScript(src){
+  return new Promise((resolve, reject) => {
+    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Biblioteca offline não disponível em cache: ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function readMucPrescriptionWithAI(file, onProgress){
+  if (!navigator.onLine) {
+    throw new Error('Aparelho sem internet. Use o botão "OCR Local Offline" ao lado ou digite manualmente.');
+  }
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  const prompt = `Você é um médico assistente. Leia esta foto ou PDF da receita médica / lista de medicamentos de uso contínuo do paciente.
+Extraia TODAS as medicações prescritas com sua concentração/apresentação e posologia clara.
+REGRAS:
+1) Em "nome", coloque o nome do medicamento + concentração/forma (ex.: "Losartana Potássica 50 mg", "Levotiroxina 75 mcg", "Salbutamol Spray 100 mcg/jato").
+2) Em "posologia", coloque como o paciente toma/usa de forma objetiva (ex.: "1 cp VO de 12/12h", "1 cp em jejum", "20 gotas se dor").
+3) Em "obs", coloque observação curta apenas se relevante (ex.: "uso contínuo", "manhã/noite", indicação clínica), ou "".
+Retorne APENAS JSON válido neste formato exato:
+{
+  "medicacoes": [
+    { "nome": "Nome + concentração", "posologia": "Posologia e via", "obs": "" }
+  ]
+}`;
+
+  let attachments = [];
+  if (!isPdf) {
+    if (onProgress) onProgress('Otimizando foto da receita para leitura rápida...');
+    const jpegUrl = await compressImageFileToDataUrl(file, 1550, 0.82);
+    attachments = [jpegUrl];
+  } else if (file.size > 1.3 * 1024 * 1024) {
+    if (onProgress) onProgress('Convertendo páginas da receita em PDF...');
+    await ensureExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const buf = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    const maxP = Math.min(pdf.numPages, 6);
+    for (let pNo = 1; pNo <= maxP; pNo++) {
+      const page = await pdf.getPage(pNo);
+      const vp1 = page.getViewport({ scale: 1.0 });
+      const sc = Math.min(1.7, 1300 / Math.max(1, vp1.width));
+      const vp = page.getViewport({ scale: sc });
+      const c = document.createElement('canvas');
+      c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+      await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+      attachments.push(c.toDataURL('image/jpeg', 0.80));
+    }
+  } else {
+    const dataUrl = await new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result));
+      r.onerror = () => rej(new Error('Falha ao ler arquivo da receita.'));
+      r.readAsDataURL(file);
+    });
+    attachments = [dataUrl];
+  }
+
+  if (onProgress) onProgress('Extraindo medicações da receita com IA Gemini...');
+  const cleanKey = String(state.sync.apiKey || '').trim();
+  let rawJsonTxt = '';
+
+  if (!cleanKey) {
+    const payload = {
+      pin: CFG.PIN_CODE || '0400',
+      tipo: 'muc_json',
+      wantJson: true,
+      prompt
+    };
+    if (attachments.length === 1) { payload.arquivo = attachments[0]; payload.imagem = attachments[0]; }
+    else { payload.arquivos = attachments; }
+
+    const resp = await fetch('/.netlify/functions/analisar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const rawResp = await resp.text();
+    let j = {}; try { j = JSON.parse(rawResp); } catch(e){}
+    if (!resp.ok) {
+      throw new Error(j.erro || `Falha HTTP ${resp.status} ao ler receita no Netlify.`);
+    }
+    rawJsonTxt = j.resultado || '';
+  } else {
+    const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+    const parts = [{ text: prompt }];
+    attachments.forEach(att => {
+      const m = String(att).match(/^data:([a-zA-Z0-9.+/-]+);base64,(.+)$/);
+      if (m) parts.push({ inline_data: { mime_type: m[1], data: m[2] } });
+    });
+    let data = null, lastErr = 'Falha na API Gemini.';
+    for (const model of models) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cleanKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json', temperature: 0.1 } })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (res.ok && json && Array.isArray(json.candidates) && json.candidates.length) { data = json; break; }
+        lastErr = (json && json.error && json.error.message) || `HTTP ${res.status}`;
+      } catch(e){ lastErr = e.message; }
+    }
+    if (!data) throw new Error('IA indisponível: ' + lastErr);
+    const cParts = (data.candidates[0].content && data.candidates[0].content.parts) || [];
+    rawJsonTxt = cParts.filter(p => !p.thought && p.text).map(p => p.text).join('\n').trim() || cParts.map(p => p.text || '').join('\n').trim();
+  }
+
+  let txt = String(rawJsonTxt || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
+  let obj = null;
+  try { obj = JSON.parse(txt); } catch(e1) {
+    const jm = txt.match(/\{[\s\S]*\}/);
+    if (jm) { try { obj = JSON.parse(jm[0]); } catch(e2){} }
+  }
+  const meds = (obj && Array.isArray(obj.medicacoes)) ? obj.medicacoes : (Array.isArray(obj) ? obj : []);
+  if (!meds.length) {
+    const fallback = parsePrescriptionTextToMuc(txt);
+    if (fallback.length) return fallback;
+    throw new Error('Nenhuma medicação legível encontrada na imagem/PDF.');
+  }
+  return meds;
+}
+
+async function readMucPrescriptionOfflineOCR(file, onProgress){
+  const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+  let rawTxt = '';
+  if (isPdf) {
+    if (onProgress) onProgress('Lendo texto do PDF da receita localmente...');
+    await ensureExternalScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const buf = await file.arrayBuffer();
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    for (let pNo = 1; pNo <= Math.min(pdf.numPages, 6); pNo++) {
+      const pg = await pdf.getPage(pNo);
+      const tc = await pg.getTextContent();
+      rawTxt += (tc.items || []).map(it => it.str || '').join(' ') + '\n';
+    }
+    if (rawTxt.replace(/\s+/g, '').length < 20) {
+      await ensureExternalScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+      for (let pNo = 1; pNo <= Math.min(pdf.numPages, 4); pNo++) {
+        if (onProgress) onProgress(`OCR local na página ${pNo} da receita...`);
+        const pg = await pdf.getPage(pNo);
+        const vp = pg.getViewport({ scale: 2.0 });
+        const c = document.createElement('canvas');
+        c.width = vp.width; c.height = vp.height;
+        await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        const r = await window.Tesseract.recognize(c, 'por');
+        rawTxt += ((r && r.data && r.data.text) || '') + '\n';
+      }
+    }
+  } else {
+    if (onProgress) onProgress('Executando OCR local na foto da receita (Tesseract)...');
+    await ensureExternalScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    const jpegUrl = await compressImageFileToDataUrl(file, 1750, 0.90);
+    const r = await window.Tesseract.recognize(jpegUrl, 'por');
+    rawTxt = (r && r.data && r.data.text) || '';
+  }
+  const meds = parsePrescriptionTextToMuc(rawTxt);
+  if (!meds.length) throw new Error('OCR local não conseguiu identificar medicações estruturadas nesta foto.');
+  return meds;
 }
 
 function syncLinkedToLiveBars(){
@@ -1736,27 +2341,33 @@ function buildStandardDocFilename(docTitle, opts={}){
   return `${yyyy}.${mm}.${dd}. ${pacPart}_${regPart}_${tipoPart}`;
 }
 
+function formatPdfDocumentTitle(rawName){
+  const clean = String(rawName || 'DOCUMENTO').trim();
+  // Crítico p/ Android & Chrome: como a data usa pontos (ex: "2027.01.01. NOME_REG_TIPO"),
+  // o PrintSpooler corta tudo após o ÚLTIMO ponto (lastIndexOf('.')) achando que é extensão.
+  // Terminar explicitamente em ".pdf" faz o último ponto ser o ".pdf", preservando o nome inteiro!
+  return /\.pdf$/i.test(clean) ? clean : (clean + '.pdf');
+}
+
 function printNativeA4(docTitle, opts={}){
   const pdfTitle = buildStandardDocFilename(docTitle, opts);
-  document.title = pdfTitle;
-  let restored = false;
-  const restore = () => {
-    if (restored) return;
-    restored = true;
+  document.title = formatPdfDocumentTitle(pdfTitle);
+  let titleRestored = false;
+  const restoreTitle = () => {
+    if (titleRestored) return;
+    titleRestored = true;
     document.title = DEFAULT_APP_TITLE;
-    window.removeEventListener('afterprint', restore);
-    window.removeEventListener('pointerdown', restore, true);
-    window.removeEventListener('keydown', restore, true);
+    window.removeEventListener('pointerdown', restoreTitle, true);
+    window.removeEventListener('keydown', restoreTitle, true);
   };
-  window.addEventListener('afterprint', restore);
   setTimeout(() => {
     window.print();
+    // No Android window.print() dispara afterprint antes de o usuário clicar em Salvar/Compartilhar PDF;
+    // por isso mantemos document.title até o usuário tocar de volta no aplicativo!
     setTimeout(() => {
-      if (!restored) {
-        window.addEventListener('pointerdown', restore, true);
-        window.addEventListener('keydown', restore, true);
-      }
-    }, 800);
+      window.addEventListener('pointerdown', restoreTitle, true);
+      window.addEventListener('keydown', restoreTitle, true);
+    }, 900);
   }, 40);
 }
 
@@ -1818,7 +2429,7 @@ async function printRichPages(title, itemBlocksHtmlArray, _itemsPerPageIgnored=0
 
 async function triggerSheetPrint(sheet, checkImages=false, customPdfTitle=''){
   document.body.classList.add('doc-printing');
-  if (customPdfTitle) document.title = customPdfTitle;
+  if (customPdfTitle) document.title = formatPdfDocumentTitle(customPdfTitle);
   if (checkImages && sheet) {
     const imgs = Array.from(sheet.querySelectorAll('img.timb-hdr, img.timb-ftr'));
     await Promise.race([
@@ -1836,26 +2447,31 @@ async function triggerSheetPrint(sheet, checkImages=false, customPdfTitle=''){
       toast('⚠️ Não foi possível carregar ./timbrado.jpg — verifique se timbrado.jpg está na raiz do GitHub.');
     }
   }
-  let cleaned = false;
-  const cleanup = () => {
-    if (cleaned) return;
-    cleaned = true;
+  let layoutCleaned = false;
+  let titleCleaned = false;
+  const cleanupLayout = () => {
+    if (layoutCleaned) return;
+    layoutCleaned = true;
     document.body.classList.remove('doc-printing');
-    document.title = DEFAULT_APP_TITLE;
-    window.removeEventListener('afterprint', cleanup);
-    window.removeEventListener('pointerdown', cleanup, true);
-    window.removeEventListener('keydown', cleanup, true);
+    window.removeEventListener('afterprint', cleanupLayout);
   };
-  window.addEventListener('afterprint', cleanup);
+  const cleanupAll = () => {
+    cleanupLayout();
+    if (titleCleaned) return;
+    titleCleaned = true;
+    document.title = DEFAULT_APP_TITLE;
+    window.removeEventListener('pointerdown', cleanupAll, true);
+    window.removeEventListener('keydown', cleanupAll, true);
+  };
+  window.addEventListener('afterprint', cleanupLayout);
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   setTimeout(() => {
     window.print();
+    // Mantém document.title com ".pdf" ativo até o usuário interagir de volta com o app (evita perda do nome no Android!)
     setTimeout(() => {
-      if (!cleaned) {
-        window.addEventListener('pointerdown', cleanup, true);
-        window.addEventListener('keydown', cleanup, true);
-      }
-    }, 800);
+      window.addEventListener('pointerdown', cleanupAll, true);
+      window.addEventListener('keydown', cleanupAll, true);
+    }, 900);
   }, 60);
 }
 function allowTimbradoWarn(checkImages, imgs){
@@ -2194,8 +2810,11 @@ function buildPatientReport(p, lgpd=false){
     `Gerado em: ${fmtDateTime()}`,
     `Paciente: ${lgpd ? '[ANONIMIZADO LGPD]' : p.name} (${(p.profile||'rn').toUpperCase()})`,
     `Mãe/Resp: ${lgpd ? '[ANONIMIZADO]' : (p.mother||'-')} | Registro: ${lgpd ? '[***]' : (p.reg||'-')}`,
-    `DN: ${p.dob ? fmtDateTime(p.dob) : '-'} | Sexo: ${p.sex||'-'} | Peso: ${p.weightKg ? p.weightKg+' kg' : ptWeightG()+' g'}`,
+    `DN: ${p.dob ? fmtDateTime(p.dob) : '-'} | Sexo: ${p.sex||'-'} | Peso: ${p.weightKg ? p.weightKg+' kg' : ptWeightG()+' g'}${p.lengthCm ? ' | Estatura: '+p.lengthCm+' cm' : ''}${(()=>{ const bi = getEffectivePtBmi(p); return bi ? ` | IMC: ${fmtNum(bi.bmi,1)} kg/m² (${bi.shortClass})` : ''; })()}`,
     p.igW ? `IG: ${p.igW}s ${p.igD||0}d | PN: ${p.birthWeight||'-'} g | TS Mãe/RN: ${p.matBlood||'-'} / ${p.rnBlood||'-'} (Coombs: ${p.coombs||'-'})` : '',
+    '',
+    '--- MEDICAÇÕES DE USO CONTÍNUO (MUC) ---',
+    ...((p.muc && p.muc.length) ? p.muc.map((m,i)=>`${i+1}. ${formatPatientMucLine(m)}`) : ['Nenhuma medicação de uso contínuo cadastrada.']),
     '',
     '--- AVISOS & CONDUTAS ATIVAS ---',
     ...(al.length ? al.map((a,i)=>`${i+1}. [${(a.sev||'').toUpperCase()}] ${a.title}: ${a.msg}`) : ['Sem alertas críticos ativos.']),
@@ -2724,9 +3343,74 @@ function openModule(unitId, modId, subOpt){
   render();
 }
 
+function fillEvolutionTemplateWithPatient(rawBody){
+  let out = String(rawBody || '');
+  const p = activePt();
+  if (!p) return out;
+  const prof = ptProfile(p);
+  const ag = p.dob ? calcExactAgeFromDob(p.dob) : null;
+  const effAge = ptEffectiveAgeYears(p);
+  const ageLbl = ag ? ag.label : (effAge ? (effAge + ' anos') : '[idade]');
+  const wStr = prof === 'rn' ? `${ptWeightG()} g` : `${F(ptWeightKg(), 1)} kg`;
+  const bmiObj = getEffectivePtBmi(p);
+  const hStr = bmiObj ? `${bmiObj.cm} cm` : (p.lengthCm ? `${p.lengthCm} cm` : '__ cm');
+  const bmiStr = bmiObj ? `${fmtNum(bmiObj.bmi, 1)} kg/m² (${bmiObj.shortClass})` : '__';
+  const mucs = Array.isArray(p.muc) ? p.muc : [];
+  const mucRepl = mucs.length ? ('MUC: ' + mucs.map(m => formatPatientMucLine(m)).join('; ')) : 'MUC: ';
+
+  out = out
+    .replace(/\[nome\]/gi, p.name || '[nome]')
+    .replace(/\[idade\]/gi, ageLbl)
+    .replace(/\[m[aã]e\/pai\/respons[aá]vel\]/gi, p.mother || '[mãe/pai/responsável]')
+    .replace(/IG\s*\[__s__d\]/gi, p.igW ? `IG ${p.igW}s${p.igD||0}d` : 'IG [__s__d]')
+    .replace(/PN\s*\[____\s*g\]/gi, p.birthWeight ? `PN ${p.birthWeight} g` : 'PN [____ g]')
+    .replace(/PC\s*__\s*cm/gi, p.hcCm ? `PC ${p.hcCm} cm` : 'PC __ cm')
+    .replace(/Peso\s*__\s*kg\s*\|\s*Estatura\s*__\s*cm\s*\|\s*PC\s*([^|]+)\|\s*IMC\s*__/gi, `Peso ${wStr} | Estatura ${hStr} | PC $1| IMC ${bmiStr}`)
+    .replace(/Peso\s*__\s*kg\s*\|\s*Estatura\s*__\s*cm\s*\|\s*IMC\s*__/gi, `Peso ${wStr} | Estatura ${hStr} | IMC ${bmiStr}`)
+    .replace(/Peso\s*__\s*kg\s*\|\s*IMC\s*__/gi, `Peso ${wStr} | IMC ${bmiStr}`)
+    .replace(/^MUC:\s*\[[^\]]*\]/gim, mucRepl);
+  return out;
+}
+
+function openTemplateInEvolution(rawBody, title=''){
+  const p = activePt();
+  if (!p) {
+    copyText(String(rawBody || ''), '📋 Modelo copiado! Vincule um paciente acima p/ editar na ficha.');
+    return;
+  }
+  const filled = fillEvolutionTemplateWithPatient(rawBody);
+  const isEf = /^EXAME\s+F[IÍ]SICO/i.test(String(title || '').trim());
+  const curDraft = String(STATE.evoDraft || '').trim();
+
+  if (isEf && curDraft) {
+    if (/\[Colar\s+Exame\s+F[ií]sico[^\]]*\]\.?/i.test(curDraft)) {
+      STATE.evoDraft = curDraft.replace(/\[Colar\s+Exame\s+F[ií]sico[^\]]*\]\.?/i, filled);
+    } else {
+      STATE.evoDraft = curDraft + '\n\nEF: ' + filled;
+    }
+  } else if (isEf) {
+    STATE.evoDraft = 'EF: ' + filled;
+  } else {
+    STATE.evoDraft = filled;
+  }
+
+  currentView = 'prontuario';
+  ptTab = 'evolucao';
+  render();
+  setTimeout(() => {
+    const el = document.getElementById('ev_txt');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus({ preventScroll: true });
+    }
+  }, 60);
+  toast(isEf ? '🩺 Exame Físico inserido na Evolução!' : '📝 Modelo carregado na Evolução (c/ IMC e MUC da ficha)!');
+}
+
 function makeCtx(){
   return {
     CFG, state, STATE, subTab,
+    getEffectivePtBmi, formatPatientMucLine, openInEvolution: openTemplateInEvolution,
     setSubTab(modId, val){ subTab[modId] = val; STATE.filterText = ''; render(); },
     activePt, ptProfile, ptWeightG, ptWeightKg, ptIgW, ptAgeDays, ptAgeHours, ptAgeMonths, ptAgeYears, ptCorrectedMonths,
     getPed, getAd, getGest, renderPedBar, renderAdBar,
@@ -2783,15 +3467,21 @@ function renderPtStrip(){
   const badge = al.length
     ? `<button class="badge red" style="cursor:pointer;" data-action="open-alerts-modal" title="Clique para ver e dar OK nos alertas">${al.length} alerta(s) • dar OK</button>`
     : `<span class="badge green">Ativo</span>`;
+  const nMuc = (p.muc && p.muc.length) ? p.muc.length : 0;
+  const mucBadge = nMuc
+    ? `<button class="badge blue" style="cursor:pointer;" data-action="go-muc" title="Ver Medicações de Uso Contínuo">🔁 ${nMuc} MUC</button>`
+    : '';
   const prof = ptProfile(p);
   const effAge = ptEffectiveAgeYears(p);
+  const bmiInfo = getEffectivePtBmi(p);
+  const bmiStr = bmiInfo ? ` • ${bmiInfo.cm} cm • IMC ${fmtNum(bmiInfo.bmi,1)} (${esc(bmiInfo.shortClass)})` : (p.lengthCm ? ` • ${esc(p.lengthCm)} cm` : '');
   const ico = prof==='rn'?'👶':(prof==='ped'?'🧸':(prof==='gestante'?'🤰':'🩺'));
   let sub = `Reg: ${esc(p.reg||'-')} • `;
-  if (prof === 'rn') sub += `Mãe: ${esc(p.mother||'-')} • ${ptWeightG()} g • IG ${p.igW||'-'}s${p.igD||0}d • TS ${esc(p.rnBlood||'-')}`;
-  else if (prof === 'ped') sub += `Resp: ${esc(p.mother||'-')} • ${F(ptWeightKg(),1)} kg • ${F(ptAgeYears(),1)} anos`;
-  else if (prof === 'gestante') sub += `${effAge||'-'} anos • ${p.weightKg||'-'} kg • DUM: ${esc(p.dum||'-')} • TS ${esc(p.matBlood||'-')}`;
-  else sub += `${effAge||'-'} anos • ${p.weightKg||'-'} kg • Cr ${p.creatinine||'-'} mg/dL`;
-  info.innerHTML = `<div class="pt-name">${ico} ${esc(p.name)} ${badge} <span class="badge gray">${p.synced?'☁️ Sync':'⏳ Pendente'}</span></div>
+  if (prof === 'rn') sub += `Mãe: ${esc(p.mother||'-')} • ${ptWeightG()} g${bmiStr} • IG ${p.igW||'-'}s${p.igD||0}d • TS ${esc(p.rnBlood||'-')}`;
+  else if (prof === 'ped') sub += `Resp: ${esc(p.mother||'-')} • ${F(ptWeightKg(),1)} kg${bmiStr} • ${F(ptAgeYears(),1)} anos`;
+  else if (prof === 'gestante') sub += `${effAge||'-'} anos • ${p.weightKg||'-'} kg${bmiStr} • DUM: ${esc(p.dum||'-')} • TS ${esc(p.matBlood||'-')}`;
+  else sub += `${effAge||'-'} anos • ${p.weightKg||'-'} kg${bmiStr} • Cr ${p.creatinine||'-'} mg/dL`;
+  info.innerHTML = `<div class="pt-name">${ico} ${esc(p.name)} ${badge} ${mucBadge} <span class="badge gray">${p.synced?'☁️ Sync':'⏳ Pendente'}</span></div>
     <div class="pt-sub">${sub}</div>`;
   if (acts) {
     acts.innerHTML = `
@@ -2874,7 +3564,15 @@ function render(){
     root.innerHTML = renderUnitHome(activeUnit);
   }
   enhanceMobileTables();
-  window.scrollTo(0, 0);
+  // Alinha horizontalmente a aba da unidade ativa na barra superior
+  const activeTabBtn = document.querySelector('.pillar-tab.active');
+  if (activeTabBtn && typeof activeTabBtn.scrollIntoView === 'function') {
+    try { activeTabBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch(e){}
+  }
+  if (!render._skipTopScroll) {
+    window.scrollTo(0, 0);
+  }
+  render._skipTopScroll = false;
 }
 
 // Atualiza apenas a zona dinâmica sem perder foco do input em edição nas barras de paciente
@@ -2965,10 +3663,145 @@ function enhanceMobileTables(){
 }
 
 // ===== MÓDULO COMPLETO DE PRONTUÁRIO (5 SUB-ABAS + MODO PC COMPARTILHADO) =====
+function updateEvBmiLivePreview(){
+  const box = document.getElementById('ev_bmi_preview');
+  const p = activePt();
+  if (!box || !p) return;
+  const prof = ptProfile(p);
+  const isGram = (prof === 'rn');
+  const rawW = parseFloat(String(document.getElementById('ev_peso')?.value || '').replace(',', '.'));
+  const rawH = document.getElementById('ev_altura')?.value || '';
+  const wKg = isGram ? (rawW / 1000) : rawW;
+  if (!(wKg > 0) || !String(rawH).trim()) {
+    box.innerHTML = `<span class="muted">💡 Preencha Peso e Estatura/Altura (cm) acima para calcular e salvar automaticamente o <strong>IMC e Classificação</strong> na ficha.</span>`;
+    return;
+  }
+  let ageM = null, ageY = ptEffectiveAgeYears(p);
+  if (p.dob) {
+    const diffM = (Date.now() - new Date(p.dob).getTime()) / (86400000 * 30.4375);
+    if (diffM >= 0) {
+      ageM = diffM;
+      if (p.isPremature && ageM < 24) {
+        const igDays = (Number(p.igW)||37)*7 + (Number(p.igD)||0);
+        ageM = Math.max(0, ageM - Math.max(0, 280 - igDays) / 30.4375);
+      }
+    }
+  }
+  const info = calcBmiClassification({
+    weightKg: wKg,
+    heightCm: rawH,
+    profile: prof,
+    ageYears: ageY,
+    ageMonths: ageM,
+    sex: p.sex || 'M',
+    preWeightKg: p.preWeightKg
+  });
+  if (!info) {
+    box.innerHTML = `<span class="muted">Informe peso e altura válidos (ex.: 65 kg e 165 cm).</span>`;
+    return;
+  }
+  box.innerHTML = `<div class="alert ${info.sev}" style="margin:0;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    <div><strong>📐 IMC Calculado: ${fmtNum(info.bmi, 1)} kg/m²</strong> — <strong>${esc(info.fullClass)}</strong></div>
+    <span class="badge ${info.sev}">${esc(info.shortClass)}</span>
+  </div>`;
+}
+window._updateEvBmi = updateEvBmiLivePreview;
+
+function renderMucTab(p){
+  const mucs = Array.isArray(p.muc) ? p.muc : [];
+  const editItem = window._editingMucId ? mucs.find(x => x.id === window._editingMucId) : null;
+  return `
+    <div class="card" style="border-left:4px solid var(--banner-bd);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <div>
+          <h3 style="margin:0;">🔁 Medicações de Uso Contínuo — MUC (${mucs.length})</h3>
+          <div class="muted">Salvas na ficha de <strong>${esc(p.name)}</strong> e sincronizadas automaticamente com o Google Drive</div>
+        </div>
+        ${mucs.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-primary btn-sm" data-action="muc-to-evo">📝 Inserir na Evolução</button>
+          <button class="btn-outline btn-sm" data-action="muc-renew-all-rx">💊 Renovar Todas na Prescrição</button>
+          <button class="btn-outline btn-sm" data-action="muc-print" data-mode="timbrado">🖨️ Receita A4 (Timbrado)</button>
+          <button class="btn-outline btn-sm" data-action="muc-print" data-mode="limpo">📄 Receita A4 (SUS)</button>
+          <button class="btn-outline btn-sm" data-action="muc-copy-all">📋 Copiar MUC</button>
+        </div>` : ''}
+      </div>
+
+      ${mucs.length ? `
+        <div style="margin-top:6px;">
+          ${mucs.map((m, idx) => `
+            <div class="rx-item" style="align-items:center;">
+              <div style="flex:1;min-width:0;">
+                <div style="font-size:14px;"><strong>${idx + 1}. ${esc(m.nome)}</strong>${m.posologia ? ` — <span style="color:var(--primary);font-weight:700;">${esc(m.posologia)}</span>` : ''}</div>
+                <div class="muted" style="font-size:11.5px;">
+                  ${m.obs ? `<span>Obs: ${esc(m.obs)} • </span>` : ''}Origem: ${esc(m.source || 'Manual')} • Atualizado em ${fmtDateTime(m.at)}
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                <button class="btn-outline btn-sm" data-action="muc-edit" data-mucid="${esc(m.id)}" title="Editar medicação">✏️</button>
+                <button class="btn-outline btn-sm" data-action="muc-send-one-rx" data-mucid="${esc(m.id)}" title="Enviar para a aba Prescrição">+ Rx</button>
+                <button class="btn-outline btn-sm" data-action="muc-del" data-mucid="${esc(m.id)}" title="Remover da lista MUC">🗑️</button>
+              </div>
+            </div>`).join('')}
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn-danger btn-sm" data-action="muc-clear-all">🗑️ Limpar Lista MUC</button>
+        </div>
+      ` : `<div class="alert blue" style="margin:6px 0 0;">Nenhuma medicação de uso contínuo cadastrada ainda. Adicione abaixo <strong>manualmente</strong>, por <strong>foto/PDF da receita do paciente</strong> ou digitando uma seção <code>MUC:</code> na <strong>Evolução Clínica</strong>!</div>`}
+    </div>
+
+    <div class="card">
+      <h3>✍️ ${editItem ? 'Editar Medicação de Uso Contínuo' : '1. Adicionar Medicação Manualmente'}</h3>
+      <div class="form-grid-3">
+        <div class="field"><label>Medicamento &amp; Concentração *</label>
+          <input type="text" id="muc_nome" value="${esc(editItem ? editItem.nome : '')}" placeholder="Ex.: Losartana 50 mg / Levotiroxina 75 mcg">
+        </div>
+        <div class="field"><label>Posologia / Horários</label>
+          <input type="text" id="muc_poso" value="${esc(editItem ? editItem.posologia : '')}" placeholder="Ex.: 1 cp VO de 12/12h ou 1-0-1">
+        </div>
+        <div class="field"><label>Indicação / Observação (opcional)</label>
+          <input type="text" id="muc_obs" value="${esc(editItem ? editItem.obs : '')}" placeholder="Ex.: HAS / Hipotireoidismo">
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button class="btn-primary" data-action="muc-save-manual">${editItem ? '💾 Salvar Alteração' : '+ Adicionar à Lista MUC'}</button>
+        ${editItem ? `<button class="btn-outline" data-action="muc-cancel-edit">Cancelar Edição</button>` : ''}
+      </div>
+
+      <details style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);">
+        <summary style="cursor:pointer;font-weight:700;font-size:13px;color:var(--primary);">⚡ Ou colar / digitar várias medicações de uma só vez (em lote)</summary>
+        <div style="margin-top:8px;">
+          <div class="field"><textarea id="muc_bulk_txt" style="min-height:80px;" placeholder="Cole ou digite 1 por linha (ou separadas por ; )&#10;Ex.:&#10;Losartana 50mg 1 cp 12/12h&#10;Hidroclorotiazida 12,5mg 1 cp manhã&#10;Rosuvastatina 10mg 1 cp à noite"></textarea></div>
+          <button class="btn-outline btn-sm" data-action="muc-add-bulk">⚡ Importar Lista p/ MUC</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>📷 2. Preencher com Foto ou PDF da Receita do Paciente</h3>
+      <p class="muted" style="margin-bottom:8px;">Tire foto da receita médica (impressa ou manuscrita) ou selecione um PDF para extrair e salvar automaticamente os medicamentos na lista de Uso Contínuo.</p>
+      <div class="field">
+        <label>Foto da Receita / Caixa ou PDF</label>
+        <input type="file" id="muc_foto" accept="image/*,application/pdf">
+      </div>
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="btn-primary btn-sm" data-action="muc-ocr-ia">🤖 Ler Receita c/ IA Gemini (Netlify)</button>
+        <button class="btn-outline btn-sm" data-action="muc-ocr-local">📴 OCR Local Offline (Sem Internet)</button>
+      </div>
+      <div id="muc_ocr_status" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>🔄 3. Sincronização Automática via Evolução (Seção <code>MUC</code>)</h3>
+      <p class="muted">Sempre que você digitar uma seção <strong><code>MUC:</code></strong> na evolução clínica (ex.: <code>MUC: Losartana 50mg 12/12h; Levotiroxina 75mcg jejum</code> ou em linhas abaixo de <code>MUC:</code>) e clicar em <strong>💾 Salvar Evolução</strong>, o MaluBook puxa e atualiza esta aba automaticamente.</p>
+    </div>`;
+}
+
 function renderProntuario(){
   const p = activePt();
+  const nMuc = (p && Array.isArray(p.muc)) ? p.muc.length : 0;
   const tabs = [
     ['evolucao', '📈 Evolução & Peso'],
+    ['muc', `🔁 Uso Contínuo (MUC)${nMuc ? ' (' + nMuc + ')' : ''}`],
     ['conduta', '⚠️ Conduta & Avisos'],
     ['prescricao', '💊 Prescrição'],
     ['exames', '🧪 Exames & Leitor'],
@@ -2981,7 +3814,7 @@ function renderProntuario(){
 
   if (!p) {
     return html + `<div class="card"><h3>📋 Nenhum paciente vinculado</h3>
-      <p class="muted">Você está no <strong>Modo Avulso</strong>. Crie ou selecione uma ficha (RN, Criança, Adulto ou Gestante) para registrar evoluções, peso, exames, alertas e prescrições sincronizadas com o Google Drive.</p>
+      <p class="muted">Você está no <strong>Modo Avulso</strong>. Crie ou selecione uma ficha (RN, Criança, Adulto ou Gestante) para registrar evoluções, peso/IMC, medicações de uso contínuo (MUC), exames, alertas e prescrições sincronizadas com o Google Drive.</p>
       <div class="btn-row">
         <button class="btn-primary" data-action="open-new-pt">+ Vincular Novo Paciente</button>
         ${state.patients.length ? `<button class="btn-outline" data-action="open-pt-list">📁 Selecionar Ficha (${state.patients.length})</button>` : ''}
@@ -2990,43 +3823,95 @@ function renderProntuario(){
     </div>`;
   }
 
+  if (ptTab === 'muc') return html + renderMucTab(p);
+
   const prof = ptProfile(p);
   if (ptTab === 'evolucao') {
     const weights = p.weights || [];
     const pn = Number(p.birthWeight) || 0;
     const isGram = (prof === 'rn');
+    const curBmi = getEffectivePtBmi(p);
     let wRows = '';
     weights.forEach((w, i) => {
       const pct = (isGram && pn) ? (((w.g - pn) / pn) * 100) : 0;
       let gd = '-';
       if (i > 0) {
         const days = Math.max(0.5, (new Date(w.at) - new Date(weights[i-1].at)) / 86400000);
-        gd = fmtNum((w.g - weights[i-1].g) / days, 1) + ' g/d';
+        gd = isGram
+          ? (fmtNum((w.g - weights[i-1].g) / days, 1) + ' g/d')
+          : ((w.g >= weights[i-1].g ? '+' : '') + fmtNum((w.g - weights[i-1].g) / 1000, 2) + ' kg');
       }
-      wRows += `<tr><td>${fmtDateTime(w.at)}</td><td><strong>${isGram ? w.g+' g' : F(w.g/1000,2)+' kg'}</strong></td><td>${isGram && pn ? (pct>=0?'+':'')+fmtNum(pct,1)+'%' : '-'}</td><td>${gd}</td></tr>`;
+      const rowCm = w.cm || p.lengthCm || '';
+      let rowBmiHtml = '-';
+      if (w.bmi) {
+        rowBmiHtml = `<span class="badge ${esc(w.bmiSev||'blue')}">${fmtNum(w.bmi,1)} • ${esc(w.bmiClass||'')}</span>`;
+      } else if (rowCm && w.g) {
+        const calcRow = calcBmiClassification({
+          weightKg: w.g / 1000,
+          heightCm: rowCm,
+          profile: prof,
+          ageYears: ptEffectiveAgeYears(p),
+          ageMonths: p.dob ? Math.max(0, (new Date(w.at).getTime() - new Date(p.dob).getTime()) / (86400000 * 30.4375)) : null,
+          sex: p.sex || 'M',
+          preWeightKg: p.preWeightKg
+        });
+        if (calcRow) rowBmiHtml = `<span class="badge ${calcRow.sev}">${fmtNum(calcRow.bmi,1)} • ${esc(calcRow.shortClass)}</span>`;
+      }
+      wRows += `<tr>
+        <td>${fmtDateTime(w.at)}</td>
+        <td><strong>${isGram ? w.g+' g' : F(w.g/1000,2)+' kg'}</strong></td>
+        <td>${rowCm ? esc(rowCm)+' cm' : '-'}</td>
+        <td>${rowBmiHtml}</td>
+        <td>${isGram && pn ? ((pct>=0?'+':'')+fmtNum(pct,1)+'% • '+gd) : gd}</td>
+      </tr>`;
     });
 
     html += `
-      <div class="card"><h3>⚖️ Registro de Peso ${isGram ? `(PN: ${pn} g)` : ''}</h3>
-        <div class="form-grid">
-          <div class="field"><label>Novo Peso (${isGram ? 'gramas' : 'kg'})</label><input type="number" step="${isGram?'5':'0.1'}" id="ev_peso" value="${isGram ? ptWeightG() : R(ptWeightKg(),2)}"></div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h3 style="margin:0;">⚖️ Registro de Peso, Estatura &amp; IMC ${isGram ? `(PN: ${pn} g)` : ''}</h3>
+          ${curBmi ? `<span class="badge ${curBmi.sev}" style="font-size:12.5px;padding:4px 10px;">Atual: IMC ${fmtNum(curBmi.bmi,1)} kg/m² • ${esc(curBmi.shortClass)}</span>` : ''}
+        </div>
+        <div class="form-grid-3">
+          <div class="field"><label>Novo Peso (${isGram ? 'gramas' : 'kg'})</label><input type="number" step="${isGram?'5':'0.1'}" id="ev_peso" value="${isGram ? ptWeightG() : R(ptWeightKg(),2)}" oninput="window._updateEvBmi&&window._updateEvBmi()"></div>
+          <div class="field"><label>${isGram || prof==='ped' ? 'Estatura / Comp. (cm)' : 'Altura (cm)'}</label><input type="number" step="0.1" id="ev_altura" value="${esc(p.lengthCm||'')}" placeholder="Ex.: ${isGram?'50':(prof==='ped'?'110':'165')}" oninput="window._updateEvBmi&&window._updateEvBmi()"></div>
           <div class="field"><label>Data/Hora</label><input type="datetime-local" id="ev_wdt" value="${new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}"></div>
         </div>
-        <button class="btn-primary btn-block" data-action="add-weight">+ Registrar Peso</button>
-        ${weights.length ? `<div class="tbl-wrap"><table class="med-tbl"><thead><tr><th>Data</th><th>Peso</th><th>% vs PN</th><th>Variação</th></tr></thead><tbody>${wRows}</tbody></table></div>` : ''}
+        <div id="ev_bmi_preview" style="margin-bottom:10px;">
+          ${curBmi
+            ? `<div class="alert ${curBmi.sev}" style="margin:0;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div><strong>📐 IMC Calculado: ${fmtNum(curBmi.bmi, 1)} kg/m²</strong> — <strong>${esc(curBmi.fullClass)}</strong></div>
+                <span class="badge ${curBmi.sev}">${esc(curBmi.shortClass)}</span>
+              </div>`
+            : `<span class="muted">💡 Preencha Peso e Estatura/Altura (cm) acima para calcular e salvar automaticamente o <strong>IMC e Classificação</strong> na ficha.</span>`}
+        </div>
+        <button class="btn-primary btn-block" data-action="add-weight">+ Registrar Peso, Estatura &amp; IMC</button>
+        ${weights.length ? `<div class="tbl-wrap"><table class="med-tbl"><thead><tr><th>Data</th><th>Peso</th><th>Estatura</th><th>IMC &amp; Classificação</th><th>${isGram ? '% vs PN / Ganho' : 'Variação'}</th></tr></thead><tbody>${wRows}</tbody></table></div>` : ''}
       </div>
 
-      <div class="card"><h3>📝 Nova Evolução Clínica</h3>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <h3 style="margin:0;">📝 Nova Evolução Clínica</h3>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-outline btn-sm" data-action="goto-sist-modelos" title="Ver todos os modelos de evolução e exame físico em Materiais">📚 Modelos &amp; Exame Físico</button>
+            ${STATE.evoDraft ? `<button class="btn-outline btn-sm" data-action="clear-evo-draft" title="Limpar rascunho atual">↺ Limpar</button>` : ''}
+          </div>
+        </div>
         <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
-          <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="sp">Sala de Parto</button>
-          <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="ac">Alojamento / Puer</button>
+          <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="porta">Porta PS / UPA</button>
+          <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="soap">SOAP / Consultório</button>
+          <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="ac">Puericultura / Aloj.</button>
           <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="ped">Enfermaria / PS Ped</button>
           <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="ad">Enfermaria / UTI Adulto</button>
           <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="go">Pré-Natal / GO</button>
+          <button class="btn-outline btn-sm" data-action="tpl-evo" data-tpl="sp">Sala de Parto</button>
+          <button class="btn-outline btn-sm" data-action="insert-muc-in-evo" title="Insere a seção MUC na evolução">🔁 MUC${nMuc ? ' ('+nMuc+')' : ''}</button>
           <button class="btn-primary btn-sm" data-action="gen-sbar">🔄 Passagem (I-PASS)</button>
         </div>
-        <div class="field"><textarea id="ev_txt" placeholder="Digite a evolução clínica..."></textarea></div>
-        <button class="btn-primary btn-block" data-action="add-evo">💾 Salvar Evolução</button>
+        <div class="field">
+          <textarea id="ev_txt" style="min-height:150px;" placeholder="Digite a evolução clínica...&#10;Dica: tudo que você escrever na seção &quot;MUC:&quot; (ex: MUC: Losartana 50mg 12/12h; Levotiroxina 75mcg jejum) será puxado e salvo automaticamente na aba Uso Contínuo!">${esc(STATE.evoDraft || '')}</textarea>
+        </div>
+        <button class="btn-primary btn-block" data-action="add-evo">💾 Salvar Evolução (Sincroniza MUC automaticamente)</button>
       </div>
 
       ${renderTimelineSection(p)}`;
@@ -3361,6 +4246,47 @@ function openModal(html){
 }
 function closeModal(){ document.getElementById('modalBg').classList.remove('open'); document.querySelector('#modalBg .modal')?.classList.remove('wide'); }
 
+function syncModalBmiPreview(){
+  const box = document.getElementById('pf_bmi_preview');
+  if (!box) return;
+  const prof = document.getElementById('pf_profile')?.value || 'rn';
+  const sex = (prof === 'gestante') ? 'F' : (document.getElementById('pf_sex')?.value || 'M');
+  const dobVal = document.getElementById('pf_dob')?.value || '';
+  const ag = calcExactAgeFromDob(dobVal);
+  const ageY = parseFloat(document.getElementById('pf_agey')?.value || '') || (ag ? ag.years : 30);
+  const ageM = ag ? (ag.totalDays / 30.4375) : (ageY * 12);
+
+  let wKg = 0, hRaw = '';
+  if (prof === 'adulto' || prof === 'gestante') {
+    wKg = parseFloat(String(document.getElementById('pf_wkg_ad')?.value || '').replace(',', '.')) || 0;
+    hRaw = document.getElementById('pf_alt_ad')?.value || '';
+  } else {
+    const wPed = parseFloat(String(document.getElementById('pf_wkg_ped')?.value || '').replace(',', '.')) || 0;
+    const pnG = parseFloat(String(document.getElementById('pf_pn')?.value || '').replace(',', '.')) || 0;
+    wKg = prof === 'rn' ? (pnG / 1000) : (wPed > 0 ? wPed : (pnG / 1000));
+    hRaw = document.getElementById('pf_comp')?.value || '';
+  }
+  const preW = document.getElementById('pf_prew')?.value || '';
+  const info = calcBmiClassification({
+    weightKg: wKg,
+    heightCm: hRaw,
+    profile: prof,
+    ageYears: ageY,
+    ageMonths: ageM,
+    sex,
+    preWeightKg: preW
+  });
+  if (!info) {
+    box.innerHTML = `<div class="muted" style="padding:4px 2px;">📐 Preencha Peso e Estatura/Altura (cm) para calcular e salvar automaticamente o <strong>IMC e Classificação</strong>.</div>`;
+    return;
+  }
+  box.innerHTML = `<div class="alert ${info.sev}" style="margin:4px 0 8px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    <div><strong>📐 IMC: ${fmtNum(info.bmi, 1)} kg/m²</strong> — <strong>${esc(info.fullClass)}</strong></div>
+    <span class="badge ${info.sev}">${esc(info.shortClass)}</span>
+  </div>`;
+}
+window._syncPfBmi = syncModalBmiPreview;
+
 function syncModalDobToAge(){
   const dobEl = document.getElementById('pf_dob');
   if (!dobEl) return;
@@ -3369,12 +4295,12 @@ function syncModalDobToAge(){
   const ageInp = document.getElementById('pf_agey');
   if (hint) hint.textContent = ag ? `(${ag.label})` : '';
   if (ageInp && ag) {
-    // Só preenche automaticamente se a data escolhida não for o instante atual recém-aberto p/ adulto novo (totalHours > 24 ou perfil RN/Ped)
     const prof = document.getElementById('pf_profile')?.value || 'rn';
     if (ag.totalHours >= 20 || prof === 'rn' || prof === 'ped') {
       ageInp.value = ag.years;
     }
   }
+  syncModalBmiPreview();
 }
 window._syncPfAge = syncModalDobToAge;
 
@@ -3437,15 +4363,15 @@ function openPatientForm(editPt){
       <div class="field"><label>Mãe / Responsável</label><input id="pf_mother" value="${esc(p.mother||'')}"></div>
       <div class="field"><label>Registro / Prontuário</label><input id="pf_reg" value="${esc(p.reg||'')}"></div>
       <div class="field"><label>Data/Hora Nascimento <small id="pf_dob_hint" style="color:var(--primary);font-weight:800;">${esc(initHint)}</small></label><input type="datetime-local" id="pf_dob" value="${esc(dobDef)}" oninput="window._syncPfAge&&window._syncPfAge()" onchange="window._syncPfAge&&window._syncPfAge()"></div>
-      <div class="field"><label>Sexo</label><select id="pf_sex"><option value="M" ${p.sex==='M'?'selected':''}>Masculino</option><option value="F" ${p.sex==='F'?'selected':''}>Feminino</option></select></div>
+      <div class="field"><label>Sexo</label><select id="pf_sex" onchange="window._syncPfBmi&&window._syncPfBmi()"><option value="M" ${p.sex==='M'?'selected':''}>Masculino</option><option value="F" ${p.sex==='F'?'selected':''}>Feminino</option></select></div>
     </div>
 
     <div class="form-grid pf-sec" data-prof="rn,ped" style="display:${(prof==='rn'||prof==='ped')?'grid':'none'};">
-      <div class="field"><label>Peso Nascer / Atual (g — RN)</label><input type="number" id="pf_pn" value="${p.birthWeight||3200}"></div>
-      <div class="field"><label>Peso em kg (se Criança maior)</label><input type="number" step="0.1" id="pf_wkg_ped" value="${p.weightKg||''}" placeholder="Opcional se >28d"></div>
+      <div class="field"><label>Peso Nascer / Atual (g — RN)</label><input type="number" id="pf_pn" value="${p.birthWeight||3200}" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
+      <div class="field"><label>Peso em kg (se Criança maior)</label><input type="number" step="0.1" id="pf_wkg_ped" value="${(prof==='rn'||prof==='ped')?(p.weightKg||''):''}" placeholder="Opcional se >28d" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
       <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" id="pf_igw" value="${p.igW||39}"></div>
       <div class="field"><label>IG (dias 0–6)</label><input type="number" id="pf_igd" value="${p.igD||0}" min="0" max="6"></div>
-      <div class="field"><label>Estatura / Comp. (cm)</label><input type="number" step="0.1" id="pf_comp" value="${p.lengthCm||''}"></div>
+      <div class="field"><label>Estatura / Comp. (cm)</label><input type="number" step="0.1" id="pf_comp" value="${(prof==='rn'||prof==='ped')?(p.lengthCm||''):''}" placeholder="Ex.: 50 ou 112" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
       <div class="field"><label>Perímetro Cefálico (cm)</label><input type="number" step="0.1" id="pf_pc" value="${p.hcCm||''}"></div>
       <div class="field"><label>TS/Rh Mãe</label><input id="pf_matb" value="${esc(p.matBlood||'')}" placeholder="O+"></div>
       <div class="field"><label>TS/Rh Paciente</label><input id="pf_rnb" value="${esc(p.rnBlood||'')}" placeholder="A+"></div>
@@ -3453,13 +4379,15 @@ function openPatientForm(editPt){
     </div>
 
     <div class="form-grid pf-sec" data-prof="adulto,gestante" style="display:${(prof==='adulto'||prof==='gestante')?'grid':'none'};">
-      <div class="field"><label>Idade (anos — auto pela DN)</label><input type="number" id="pf_agey" value="${esc(initAgeY)}" placeholder="Preenche automático pela DN"></div>
-      <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.1" id="pf_wkg_ad" value="${p.weightKg||70}"></div>
-      <div class="field"><label>Altura (cm)</label><input type="number" id="pf_alt_ad" value="${p.lengthCm||165}"></div>
+      <div class="field"><label>Idade (anos — auto pela DN)</label><input type="number" id="pf_agey" value="${esc(initAgeY)}" placeholder="Preenche automático pela DN" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
+      <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.1" id="pf_wkg_ad" value="${(prof==='adulto'||prof==='gestante')?(p.weightKg||70):70}" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
+      <div class="field"><label>Altura (cm)</label><input type="number" step="0.1" id="pf_alt_ad" value="${(prof==='adulto'||prof==='gestante')?(p.lengthCm||''):''}" placeholder="Ex.: 165" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
       <div class="field"><label>Creatinina (mg/dL)</label><input type="number" step="0.1" id="pf_cr" value="${p.creatinine||0.9}"></div>
       <div class="field"><label>DUM (se Gestante)</label><input type="date" id="pf_dum" value="${esc(p.dum||'')}"></div>
-      <div class="field"><label>Peso Pré-Gestacional (kg)</label><input type="number" step="0.1" id="pf_prew" value="${p.preWeightKg||''}"></div>
+      <div class="field"><label>Peso Pré-Gestacional (kg)</label><input type="number" step="0.1" id="pf_prew" value="${p.preWeightKg||''}" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
     </div>
+
+    <div id="pf_bmi_preview"></div>
 
     <div class="form-grid" style="margin:6px 0 10px;">
       <label class="chk-item" style="padding:4px 0;border:none;"><input type="checkbox" id="pf_prem" ${p.isPremature?'checked':''}><span>Prematuro (&lt;37s)</span></label>
@@ -3470,6 +4398,7 @@ function openPatientForm(editPt){
     </div>
     <button class="btn-primary btn-block" data-action="save-pt" data-editid="${esc(p.id||'')}">💾 Salvar Ficha</button>
   `);
+  setTimeout(syncModalBmiPreview, 15);
 }
 
 function normPtSearch(s){
@@ -3509,7 +4438,7 @@ function renderPatientListItems(filtered){
           <span class="badge ${p.setting==='consultorio'?'blue':'gray'}">${(p.profile||'rn').toUpperCase()} • ${p.setting==='consultorio'?'Consultório':'Hospital'}</span>
         </div>
         <div class="muted" style="margin-top:2px;">
-          <strong>Reg: ${esc(p.reg || '-')}</strong>${dobLbl}${momLbl} • ${p.synced?'☁️ Sync':'⏳ Pendente'} • ${fmtDateTime(p.updatedAt)}
+          <strong>Reg: ${esc(p.reg || '-')}</strong>${dobLbl}${momLbl}${(()=>{ const bi = getEffectivePtBmi(p); return bi ? ` • IMC ${fmtNum(bi.bmi,1)} (${esc(bi.shortClass)})` : ''; })()}${(p.muc&&p.muc.length)?` • ${p.muc.length} MUC`:''} • ${p.synced?'☁️ Sync':'⏳ Pendente'} • ${fmtDateTime(p.updatedAt)}
         </div>
       </div>
       <div class="pt-list-btns">
@@ -3601,7 +4530,8 @@ function buildUnifiedSearchIndex(){
   // 2. Atalhos do Prontuário
   idx.push(
     { kind:'pt', tab:'exames', badge:'Prontuário', title:'Leitor & Formatador Universal de Exames (Ctrl+A / Foto / PDF)', snip:'Formatar LAB offline, OCR local e IA Gemini + Devolutiva', kw:'exames leitor ocr ctrl+a pdf foto laboratorio hemograma gasometria culturas' },
-    { kind:'pt', tab:'evolucao', badge:'Prontuário', title:'Prontuário: Evolução, Peso Diário & Passagem I-PASS', snip:'Registrar evolução clínica, curva de peso e SBAR/I-PASS', kw:'prontuario evolucao peso ipass sbar passagem plantao' },
+    { kind:'pt', tab:'evolucao', badge:'Prontuário', title:'Prontuário: Evolução, Peso, Estatura, IMC Automático & I-PASS', snip:'Calcula e salva IMC + Classificação (OMS / Adulto / Idoso) e puxa seção MUC da evolução', kw:'prontuario evolucao peso altura estatura imc classificacao ipass sbar passagem plantao' },
+    { kind:'pt', tab:'muc', badge:'Prontuário', title:'Medicações de Uso Contínuo (MUC) — Manual, Foto da Receita ou Evolução', snip:'Lista de uso contínuo por digitação, foto/PDF da receita (IA/OCR) ou seção MUC da evolução', kw:'muc medicacoes uso continuo remedios habituais foto receita renovar receita' },
     { kind:'pt', tab:'prescricao', badge:'Prontuário', title:'Prescrição Montada & Receituário A4 (Timbrado / SUS)', snip:'Imprimir receita médica limpa ou com timbrado', kw:'prescricao receita receituario timbrado imprimir' },
     { kind:'pt', tab:'sync', badge:'Prontuário', title:'Sincronização Google Drive & Encerrar Sessão neste PC', snip:'Pasta fixa, mesclagem automática e limpeza em PC compartilhado', kw:'sync google drive backup lgpd encerrar sessao pc compartilhado' }
   );
@@ -3713,8 +4643,22 @@ async function handleAction(action, target){
   if (action === 'timer-new-cycle') { startNextRcpCycle(true); toast(`Ciclo #${timerCycleNum} iniciado (02:00)`); return; }
   if (action === 'timer-open-leader') {
     const tgt = target.dataset.target;
+    // Recolhe a gaveta superior do timer (que continua rodando no ícone verde do topo e dentro do Líder!)
+    // para que o painel do Líder Dinâmico apareça imediatamente na tela, especialmente no celular!
+    document.getElementById('timerBar')?.classList.remove('open');
+    render._skipTopScroll = true;
     if (tgt === 'pals') openModule('u4', 'u4_pals_broselow', 'lider');
     else openModule('u4', 'u4_acls', 'lider');
+    renderTimer();
+    setTimeout(() => {
+      const rootEl = document.getElementById('appRoot');
+      if (rootEl) {
+        const topbarH = (document.querySelector('.topbar')?.offsetHeight || 56) + (document.getElementById('modNavBar')?.offsetHeight || 43) + 6;
+        const y = Math.max(0, rootEl.getBoundingClientRect().top + window.scrollY - topbarH);
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }, 50);
+    toast(tgt === 'pals' ? '⚡ Painel Líder Dinâmico PALS (Ped) aberto!' : '⚡ Painel Líder Dinâmico ACLS (Adulto) aberto!');
     return;
   }
   if (action === 'clear-gsearch') {
@@ -3762,6 +4706,7 @@ async function handleAction(action, target){
   if (action === 'unlink-pt') {
     state.activePatientId = null;
     STATE.doc4Patient = '';
+    STATE.evoDraft = '';
     saveState(); closeModal(); render();
     toast('🔓 Modo Avulso ativado (paciente desvinculado).');
     return;
@@ -3792,7 +4737,11 @@ async function handleAction(action, target){
       ageYears: computedAgeY,
       creatinine: valN('pf_cr') || '',
       dum: valS('pf_dum'),
-      lengthCm: valS('pf_comp') || valS('pf_alt_ad'),
+      lengthCm: (() => {
+        const rawL = (prof === 'adulto' || prof === 'gestante') ? valS('pf_alt_ad') : valS('pf_comp');
+        const normL = normalizeHeightCm(rawL);
+        return normL ? String(normL) : '';
+      })(),
       hcCm: valS('pf_pc'),
       matBlood: valS('pf_matb'),
       rnBlood: valS('pf_rnb'),
@@ -3807,21 +4756,36 @@ async function handleAction(action, target){
     };
     if (editId) {
       const idx = state.patients.findIndex(p => p.id === editId);
-      if (idx >= 0) Object.assign(state.patients[idx], obj);
+      if (idx >= 0) {
+        Object.assign(state.patients[idx], obj);
+        applySavedBmiFieldsToPatient(state.patients[idx]);
+      }
     } else {
       const id = 'pt_' + Date.now();
       const initWeightAt = (prof === 'rn' && obj.dob) ? obj.dob : new Date().toISOString();
-      state.patients.unshift(Object.assign({
+      const newPt = Object.assign({
         id,
-        weights: [{ at: initWeightAt, g: pnG || Math.round((obj.weightKg||3)*1000) }],
-        timeline: [], rx: [], exams: [], dismissedAlerts: []
-      }, obj));
+        weights: [],
+        timeline: [], rx: [], exams: [], muc: [], dismissedAlerts: []
+      }, obj);
+      const bInfo = applySavedBmiFieldsToPatient(newPt);
+      newPt.weights.push({
+        at: initWeightAt,
+        g: pnG || Math.round((obj.weightKg||3)*1000),
+        cm: newPt.lengthCm || '',
+        bmi: bInfo ? bInfo.bmi : '',
+        bmiClass: bInfo ? bInfo.shortClass : '',
+        bmiSev: bInfo ? bInfo.sev : ''
+      });
+      state.patients.unshift(newPt);
       state.activePatientId = id;
+      STATE.evoDraft = '';
     }
     saveState(); closeModal(); render(); toast('Ficha salva!'); scheduleAutoSync();
     return;
   }
   if (action === 'select-pt') {
+    if (state.activePatientId !== (target.dataset.ptid || null)) STATE.evoDraft = '';
     state.activePatientId = target.dataset.ptid || null;
     if (!state.activePatientId) STATE.doc4Patient = '';
     saveState(); closeModal(); render();
@@ -3916,44 +4880,251 @@ async function handleAction(action, target){
     return;
   }
 
-  // Ações do Prontuário
+  // Ações do Prontuário (Peso/Estatura/IMC, Evolução & Uso Contínuo MUC)
+  if (action === 'go-muc') {
+    currentView = 'prontuario'; ptTab = 'muc'; render(); return;
+  }
   if (action === 'add-weight') {
     const p = activePt(); if (!p) return;
     const val = valN('ev_peso'), at = valS('ev_wdt') || new Date().toISOString();
+    const rawAlt = valS('ev_altura');
     if (!val) { toast('Informe um peso válido.'); return; }
     const g = ptProfile(p) === 'rn' ? Math.round(val) : Math.round(val * 1000);
-    p.weights = p.weights || [];
-    p.weights.push({ at: new Date(at).toISOString(), g });
     p.weightKg = R(g / 1000, 2);
+    const normCm = normalizeHeightCm(rawAlt);
+    if (normCm > 0) p.lengthCm = String(normCm);
+    const bInfo = applySavedBmiFieldsToPatient(p);
+    p.weights = p.weights || [];
+    p.weights.push({
+      at: new Date(at).toISOString(),
+      g,
+      cm: normCm > 0 ? String(normCm) : (p.lengthCm || ''),
+      bmi: bInfo ? bInfo.bmi : '',
+      bmiClass: bInfo ? bInfo.shortClass : '',
+      bmiSev: bInfo ? bInfo.sev : ''
+    });
     p.updatedAt = new Date().toISOString(); p.synced = false;
-    saveState(); render(); toast('Peso registrado!'); scheduleAutoSync();
+    saveState(); render();
+    toast(bInfo ? `Salvo! IMC ${fmtNum(bInfo.bmi,1)} kg/m² (${bInfo.shortClass})` : 'Peso registrado!');
+    scheduleAutoSync();
+    return;
+  }
+  if (action === 'open-in-evo') {
+    openTemplateInEvolution(target.dataset.body || '', target.dataset.title || '');
+    return;
+  }
+  if (action === 'goto-sist-modelos') {
+    const curEl = document.getElementById('ev_txt');
+    if (curEl) STATE.evoDraft = curEl.value;
+    openModule('u7', 'u7_sist', 'all');
+    return;
+  }
+  if (action === 'clear-evo-draft') {
+    STATE.evoDraft = '';
+    const curEl = document.getElementById('ev_txt');
+    if (curEl) curEl.value = '';
+    render();
+    return;
+  }
+  if (action === 'insert-muc-in-evo') {
+    const p = activePt(); if (!p) return;
+    const el = document.getElementById('ev_txt'); if (!el) return;
+    const mucs = Array.isArray(p.muc) ? p.muc : [];
+    const block = mucs.length
+      ? ('MUC:\n' + mucs.map(m => `- ${formatPatientMucLine(m)}`).join('\n'))
+      : 'MUC: ';
+    el.value = el.value.trim() ? (el.value.trim() + '\n\n' + block) : (block + '\n\n');
+    STATE.evoDraft = el.value;
+    el.focus();
     return;
   }
   if (action === 'tpl-evo') {
     const el = document.getElementById('ev_txt'); if (!el) return;
+    const p = activePt();
+    const prof = ptProfile(p);
+    const mucLine = (p && Array.isArray(p.muc) && p.muc.length)
+      ? ('\nMUC: ' + p.muc.map(m => formatPatientMucLine(m)).join('; '))
+      : '\nMUC: ';
+    const bmiObj = p ? getEffectivePtBmi(p) : null;
+    const anthroStr = bmiObj ? ` | Estatura ${bmiObj.cm} cm | IMC ${fmtNum(bmiObj.bmi,1)} kg/m² (${bmiObj.shortClass})` : (p && p.lengthCm ? ` | Estatura ${p.lengthCm} cm` : '');
     const t = target.dataset.tpl;
     const tpls = {
+      porta: fillEvolutionTemplateWithPatient(
+        (prof === 'ped' || prof === 'rn')
+          ? `QP / HDA: [nome], [idade], acompanhado(a) por [mãe/pai/responsável]. Início há [X] dias de [sintomas]. Boa aceitação oral, diurese preservada.\nHPP / ALERGIAS: [Hígido(a) prévio(a)] | Alergias: [Nega].${mucLine}\nSSVV / ANTROPOMETRIA: Peso ${prof==='rn'?ptWeightG()+' g':F(ptWeightKg(),1)+' kg'}${anthroStr} | Tax __°C | FC __ bpm | FR __ irpm | SatO2 __% AA.\nEF: BEG, ativo(a) e reativo(a), corado(a), hidratado(a), eupneico(a) em AA, sem tiragens. AR: MVBD s/ RA. ACV: RCR 2T BNF. ABD: flácido, indolor.\nHD: [Hipótese diagnóstica].\nCD: Sintomáticos ajustados ao peso + orientações e sinais de alarme explicados ao responsável.`
+          : `QP / HDA: Paciente [nome], [idade], relata início há [X] dias/horas de [sintomas]. Nega sinais de alarme.\nHPP / ALERGIAS: [Nega comorbidades] | Alergias: [Nega].${mucLine}\nSSVV / ANTROPOMETRIA: PA __x__ mmHg | FC __ bpm | FR __ irpm | SatO2 __% AA | Tax __°C | Peso ${F(ptWeightKg(),1)} kg${anthroStr}.\nEF: BEG, LOTE, corado(a), hidratado(a), eupneico(a) em AA. AR: MVBD s/ RA. ACV: RCR 2T BNF. ABD: flácido, indolor, s/ sinais de IP. EXT: s/ edemas ou sinais de TVP.\nHD: [Hipótese diagnóstica].\nCD: Receita domiciliar + orientações de retorno imediato se sinais de alarme.`
+      ),
+      soap: fillEvolutionTemplateWithPatient(
+        (prof === 'ped' || prof === 'rn')
+          ? `S (SUBJETIVO): [nome], [idade], consulta de puericultura / seguimento acompanhado(a) por [mãe/pai/responsável]. [Queixas / rotina alimentar e sono].\nANTECEDENTES & ALERGIAS: IG [__s__d], PN [____ g] | Vacinas: [atualizadas] | Alergias: [Nega].${mucLine}\nO (OBJETIVO): Peso ${prof==='rn'?ptWeightG()+' g':F(ptWeightKg(),2)+' kg'}${anthroStr}${p&&p.hcCm?' | PC '+p.hcCm+' cm':''}.\nEF: BEG, ativo(a), corado(a), hidratado(a), eupneico(a) em AA. Otoscopia/oroscopia s/ alterações. AR: MVBD s/ RA. ACV: RCR 2T BNF. ABD: flácido, indolor. DNPM adequado para a idade.\nA (AVALIAÇÃO): Puericultura — crescimento e desenvolvimento adequados.\nP (PLANO): 1) Orientações para a faixa etária + prevenção de acidentes; 2) Manutenção/ajuste de suplementações; 3) Sinais de alarme e retorno programado.`
+          : `S (SUBJETIVO): Paciente [nome], [idade], comparece para consulta ambulatorial / seguimento. [Relato clínico e adesão].\nHPP / ALERGIAS: [Comorbidades] | Alergias: [Nega].${mucLine}\nO (OBJETIVO): Peso ${F(ptWeightKg(),1)} kg${anthroStr} | PA __x__ mmHg | FC __ bpm | SatO2 __% AA.\nEF: BEG, LOTE, corado(a), hidratado(a), eupneico(a) em AA. AR: MVBD s/ RA. ACV: RCR 2T BNF. ABD: flácido, indolor. EXT: bem perfundidas, s/ edemas.\nA (AVALIAÇÃO): 1) [Diagnóstico / status de controle].\nP (PLANO): 1) Reconciliação/renovação terapêutica; 2) Exames/rastreios; 3) MEV, sinais de alarme e retorno.`
+      ),
       sp: `RN nascido de parto [normal/cesárea], IG ${ptIgW()}s, PN ${ptWeightG()}g. Boa vitalidade ao nascer, tônus em flexão. Clampeamento oportuno ≥60s (SBP 2026), pele-a-pele e amamentação na 1ªh. Profilaxias realizadas.`,
-      ac: `Alojamento conjunto / Puericultura. Ativo, reativo, mamando bem em livre demanda. Diurese e evacuações presentes. Exame físico segmentar sem alterações.`,
-      ped: `Paciente pediátrico (${F(ptWeightKg(),1)} kg). BEG, ativo, corado, hidratado, eupneico em AA, sem tiragens. AR: MVBD s/ RA. ACV: RCR 2T BNF. ABD: flácido, indolor. Conduta mantida.`,
-      ad: `Paciente em [X]º DIH por [diagnóstico]. Estável hemodinamicamente, afebril 24h, eupneico em AA. Aceitando dieta, diurese presente. Revisados dias de ATB, profilaxia TEV e desinvasão.`,
-      go: `Gestante comparece para avaliação. Nega perda líquida, sangramento vaginal, cefaleia, escotomas ou epigastralgia. Movimentação fetal presente. PA __x__ mmHg | AU __ cm | BCF __ bpm.`
+      ac: `Alojamento conjunto / Puericultura (${prof==='rn'?ptWeightG()+' g':F(ptWeightKg(),2)+' kg'}${anthroStr}).${mucLine}\nEF: Ativo, reativo, mamando bem em livre demanda. Diurese e evacuações presentes. Exame físico segmentar sem alterações.\nCD: Orientações de aleitamento, sono seguro e sinais de alarme.`,
+      ped: `Paciente pediátrico (${F(ptWeightKg(),1)} kg${anthroStr}).${mucLine}\nEF: BEG, ativo, corado, hidratado, eupneico em AA, sem tiragens. AR: MVBD s/ RA. ACV: RCR 2T BNF. ABD: flácido, indolor.\nCD: Conduta mantida.`,
+      ad: `Paciente (${F(ptWeightKg(),1)} kg${anthroStr}) em [X]º DIH por [diagnóstico].${mucLine}\nEF: Estável hemodinamicamente, afebril 24h, eupneico em AA. Aceitando dieta, diurese presente.\nCD: Revisados dias de ATB, profilaxia TEV, desinvasão e reconciliação medicamentosa.`,
+      go: `Gestante (${F(ptWeightKg(),1)} kg${anthroStr}) comparece para avaliação.${mucLine}\nHDA: Nega perda líquida, sangramento vaginal, cefaleia, escotomas ou epigastralgia. Movimentação fetal presente.\nEF: PA __x__ mmHg | AU __ cm | BCF __ bpm.\nCD: Orientações + sinais de alerta obstétricos.`
     };
     el.value = tpls[t] || '';
+    STATE.evoDraft = el.value;
+    el.focus();
     return;
   }
   if (action === 'gen-sbar') {
     const p = activePt(); if (!p) return;
     const al = computeAlerts(p);
-    const sbar = `PASSAGEM DE PLANTÃO (I-PASS) — ${fmtDateTime()}\n• I (Identificação): ${p.name} | Peso ${ptProfile(p)==='rn'?ptWeightG()+'g':F(ptWeightKg(),1)+'kg'} | Status: ${al.length ? al.length+' alerta(s)' : 'Estável'}\n• P (Resumo): ${(p.timeline&&p.timeline[0]) ? p.timeline[0].title+' — '+p.timeline[0].detail.slice(0,220) : 'Sem evolução registrada.'}\n• A (Alertas/Pendências): ${al.length ? al.map(a=>a.title).join('; ') : 'Sem pendências críticas.'}\n• S (Prescrição): ${(p.rx&&p.rx.length) ? p.rx.map((r,i)=>(i+1)+'. '+r.text).join(' | ') : 'Sem itens.'}`;
+    const bi = getEffectivePtBmi(p);
+    const mucTxt = (p.muc && p.muc.length) ? p.muc.map(m => formatPatientMucLine(m)).join(' | ') : 'Nenhuma registrada';
+    const sbar = `PASSAGEM DE PLANTÃO (I-PASS) — ${fmtDateTime()}\n• I (Identificação): ${p.name} | Peso ${ptProfile(p)==='rn'?ptWeightG()+'g':F(ptWeightKg(),1)+'kg'}${bi?` | IMC ${fmtNum(bi.bmi,1)} (${bi.shortClass})`:''} | Status: ${al.length ? al.length+' alerta(s)' : 'Estável'}\n• P (Resumo): ${(p.timeline&&p.timeline[0]) ? p.timeline[0].title+' — '+p.timeline[0].detail.slice(0,220) : 'Sem evolução registrada.'}\n• MUC (Uso Contínuo): ${mucTxt}\n• A (Alertas/Pendências): ${al.length ? al.map(a=>a.title).join('; ') : 'Sem pendências críticas.'}\n• S (Prescrição Atual): ${(p.rx&&p.rx.length) ? p.rx.map((r,i)=>(i+1)+'. '+r.text).join(' | ') : 'Sem itens.'}`;
     copyText(sbar, 'Passagem I-PASS copiada!');
-    const el = document.getElementById('ev_txt'); if (el) el.value = sbar;
+    const el = document.getElementById('ev_txt');
+    if (el) { el.value = sbar; STATE.evoDraft = sbar; }
     return;
   }
   if (action === 'add-evo') {
     const txt = valS('ev_txt');
     if (!txt) { toast('Escreva a evolução antes de salvar.'); return; }
-    addTimeline('Evolução Clínica', txt, 'Evolução'); render(); return;
+    const p = activePt();
+    let mucNotice = '';
+    if (p) {
+      const extractedMuc = extractMucFromEvolutionText(txt);
+      if (extractedMuc.length) {
+        const resM = mergeMucItemsIntoPatient(p, extractedMuc, 'Evolução (MUC)', true);
+        if (resM.added || resM.updated) {
+          mucNotice = ` + ${resM.added + resM.updated} MUC(s) salva(s) em Uso Contínuo!`;
+        }
+      }
+    }
+    STATE.evoDraft = '';
+    addTimeline('Evolução Clínica', txt, 'Evolução');
+    render();
+    if (mucNotice) toast('💾 Evolução salva' + mucNotice);
+    return;
+  }
+
+  // --- AÇÕES DA ABA MEDICAÇÕES DE USO CONTÍNUO (MUC) ---
+  if (action === 'muc-save-manual') {
+    const p = activePt(); if (!p) return;
+    const nome = valS('muc_nome'), poso = valS('muc_poso'), obs = valS('muc_obs');
+    if (!nome) { toast('Informe o nome e concentração do medicamento.'); return; }
+    p.muc = Array.isArray(p.muc) ? p.muc : [];
+    if (window._editingMucId) {
+      const it = p.muc.find(x => x.id === window._editingMucId);
+      if (it) {
+        it.nome = nome; it.posologia = poso; it.obs = obs;
+        it.at = new Date().toISOString();
+      }
+      window._editingMucId = null;
+      p.updatedAt = new Date().toISOString(); p.synced = false;
+      saveState(); render(); scheduleAutoSync();
+      toast('✓ Medicação atualizada!');
+    } else {
+      mergeMucItemsIntoPatient(p, [{ nome, posologia: poso, obs }], 'Manual', false);
+      saveState(); render(); scheduleAutoSync();
+      toast('✓ Adicionada às Medicações de Uso Contínuo!');
+    }
+    return;
+  }
+  if (action === 'muc-edit') {
+    window._editingMucId = target.dataset.mucid || null;
+    render();
+    setTimeout(() => document.getElementById('muc_nome')?.focus(), 30);
+    return;
+  }
+  if (action === 'muc-cancel-edit') {
+    window._editingMucId = null;
+    render();
+    return;
+  }
+  if (action === 'muc-del') {
+    const p = activePt(); if (!p) return;
+    p.muc = (p.muc || []).filter(x => x.id !== target.dataset.mucid);
+    if (window._editingMucId === target.dataset.mucid) window._editingMucId = null;
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    saveState(); render(); scheduleAutoSync();
+    toast('Medicação removida da lista MUC.');
+    return;
+  }
+  if (action === 'muc-clear-all') {
+    if (target.dataset.confirmed !== '1') {
+      target.dataset.confirmed = '1';
+      target.textContent = '⚠️ Confirmar Limpar Tudo?';
+      return;
+    }
+    const p = activePt(); if (!p) return;
+    p.muc = []; window._editingMucId = null;
+    p.updatedAt = new Date().toISOString(); p.synced = false;
+    saveState(); render(); scheduleAutoSync();
+    toast('Lista MUC limpa.');
+    return;
+  }
+  if (action === 'muc-add-bulk') {
+    const p = activePt(); if (!p) return;
+    const raw = valS('muc_bulk_txt');
+    if (!raw) { toast('Cole ou digite ao menos uma medicação.'); return; }
+    const items = parsePrescriptionTextToMuc(raw);
+    if (!items.length) { toast('Nenhuma medicação válida identificada.'); return; }
+    const resM = mergeMucItemsIntoPatient(p, items, 'Lista Manual', true);
+    saveState(); render(); scheduleAutoSync();
+    toast(`✅ ${resM.added + resM.updated || items.length} medicação(ões) importada(s) para MUC!`);
+    return;
+  }
+  if (action === 'muc-ocr-ia' || action === 'muc-ocr-local') {
+    const p = activePt(); if (!p) return;
+    const file = document.getElementById('muc_foto')?.files?.[0];
+    if (!file) { toast('Selecione uma foto ou PDF da receita primeiro.'); return; }
+    const stEl = document.getElementById('muc_ocr_status');
+    const setSt = (msg, cls='blue') => { if (stEl) stEl.innerHTML = `<div class="alert ${cls}" style="margin:0;">${esc(msg)}</div>`; };
+    const runner = action === 'muc-ocr-ia'
+      ? readMucPrescriptionWithAI(file, m => setSt('⏳ ' + m, 'blue'))
+      : readMucPrescriptionOfflineOCR(file, m => setSt('⏳ ' + m, 'blue'));
+    runner.then(meds => {
+      const resM = mergeMucItemsIntoPatient(p, meds, action === 'muc-ocr-ia' ? 'Foto Receita (IA)' : 'Foto Receita (OCR)', true);
+      saveState(); render(); scheduleAutoSync();
+      toast(`✅ ${meds.length} medicação(ões) lida(s) da receita (${resM.added} nova(s), ${resM.updated} atualizada(s))!`);
+    }).catch(err => {
+      setSt('❌ ' + err.message, 'amber');
+      toast(err.message);
+    });
+    return;
+  }
+  if (action === 'muc-copy-all') {
+    const p = activePt(); if (!p || !(p.muc||[]).length) return;
+    const txt = 'MUC:\n' + p.muc.map(m => `- ${formatPatientMucLine(m)}`).join('\n');
+    copyText(txt, 'Lista MUC copiada!');
+    return;
+  }
+  if (action === 'muc-to-evo') {
+    const p = activePt(); if (!p) return;
+    if ((p.muc || []).length) {
+      const block = 'MUC:\n' + p.muc.map(m => `- ${formatPatientMucLine(m)}`).join('\n');
+      const cur = String(STATE.evoDraft || '').trim();
+      STATE.evoDraft = cur ? (cur + '\n\n' + block) : (block + '\n\n');
+    }
+    ptTab = 'evolucao';
+    render();
+    setTimeout(() => document.getElementById('ev_txt')?.focus(), 30);
+    toast('MUC inserida no campo de Evolução!');
+    return;
+  }
+  if (action === 'muc-send-one-rx') {
+    const p = activePt(); if (!p) return;
+    const m = (p.muc || []).find(x => x.id === target.dataset.mucid);
+    if (m) addRxItems([formatPatientMucLine(m)], 'Uso Contínuo (MUC)');
+    return;
+  }
+  if (action === 'muc-renew-all-rx') {
+    const p = activePt(); if (!p || !(p.muc||[]).length) return;
+    addRxItems(p.muc.map(m => formatPatientMucLine(m)), 'Renovação MUC');
+    ptTab = 'prescricao';
+    render();
+    return;
+  }
+  if (action === 'muc-print') {
+    const p = activePt(); if (!p || !(p.muc||[]).length) return;
+    const body = 'USO CONTÍNUO:\n\n' + p.muc.map((m, i) => `${i + 1}) ${m.nome.toUpperCase()}${m.posologia ? '\n   ' + m.posologia : ''}${m.obs ? ' (' + m.obs + ')' : ''}`).join('\n\n');
+    printDocument('RECEITUÁRIO — USO CONTÍNUO', body, target.dataset.mode === 'timbrado');
+    return;
   }
   if (action === 'add-rx-manual') {
     const txt = valS('rx_new');
@@ -4003,6 +5174,10 @@ async function handleAction(action, target){
       title,
       detail
     });
+    if (bucket === 'evolucao' && detail) {
+      const extM = extractMucFromEvolutionText(detail);
+      if (extM.length) mergeMucItemsIntoPatient(p, extM, 'Evolução (MUC)', true);
+    }
     p.updatedAt = new Date().toISOString(); p.synced = false;
     tlSubTab = bucket;
     saveState(); closeModal(); render(); scheduleAutoSync();
@@ -4083,6 +5258,10 @@ async function handleAction(action, target){
     t.title = valS('tlm_title') || t.title;
     t.detail = valS('tlm_detail');
     t.bucket = bucket;
+    if (bucket === 'evolucao' && t.detail) {
+      const extM = extractMucFromEvolutionText(t.detail);
+      if (extM.length) mergeMucItemsIntoPatient(p, extM, 'Evolução (MUC)', true);
+    }
     t.category = catMap[bucket] || t.category;
     if (t.meta && t.meta.kind === 'devolutiva') {
       const reb = parseDevolutivaFromText(t.detail);
@@ -4358,6 +5537,7 @@ function applyLiveBinding(el){
 
 document.addEventListener('input', (e) => {
   const el = e.target;
+  if (el.id === 'ev_txt') { STATE.evoDraft = el.value; return; }
   if (el.tagName === 'INPUT' && applyLiveBinding(el)) return;
   if (el.id === 'pt_search_inp') {
     ptSearch = el.value;

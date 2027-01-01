@@ -501,6 +501,52 @@ function renderInfograficos(ctx){
     </div>`;
 }
 
+const STANDARD_EVO_TEMPLATES = {
+  "2": [
+    {
+      "title": "MODELO PRONTO — PRONTUÁRIO DE PORTA / PS / UPA (ADULTO & GERAL)",
+      "body": "QP / HDA: Paciente [nome], [idade], relata início há [X] dias/horas de [sintomas], evoluindo com [piora/melhora]. Nega [sintomas de alarme: febre persistente, dispneia, dor torácica, síncope, vômitos incoercíveis, sangramentos, déficit focal].\nHPP / ALERGIAS: [Nega comorbidades / HAS / DM / ...]. Alergias: [Nega alergias medicamentosas conhecidas].\nMUC: [Nega / listar medicamento + dose + posologia]\nSSVV / ANTROPOMETRIA: PA __x__ mmHg | FC __ bpm | FR __ irpm | SatO2 __% AA | Tax __°C | HGT __ mg/dL | Peso __ kg | Estatura __ cm | IMC __\nEF: [Colar Exame Físico Padrão da Seção 7].\nHD: [Hipótese diagnóstica principal + CID-10].\nCD: Medicação na unidade [se feita] / Reavaliação com melhora clínica / Receita para uso domiciliar + orientações gerais / Atestado médico [X] dias / Oriento retorno IMEDIATO se persistência, piora ou sinais de alarme (dispneia, dor torácica, vômitos incoercíveis, síncope, sangramentos, febre persistente). Oriento seguimento na UBS/ambulatório. Alta após orientações e paciente sem dúvidas."
+    },
+    {
+      "title": "MODELO PRONTO — PRONTUÁRIO DE PORTA / PS PEDIÁTRICO",
+      "body": "QP / HDA: [nome], [idade], acompanhado(a) por [mãe/pai/responsável]. Início há [X] dias/horas de [febre / tosse / vômitos / ...]. Aceitação oral/líquidos: [preservada / reduzida]. Diurese: [preservada, __ fraldas/24h]. Evacuações: [habituais].\nHPP / VACINAS / ALERGIAS: [Hígido(a) prévio(a) / sibilância / ...]. Vacinas: [atualizadas]. Alergias: [Nega].\nMUC: [Nega / Vitamina D / Ferro / profilaxias em uso]\nTAP & ANTROPOMETRIA: Peso __ kg | Estatura __ cm | IMC __ | Tax __°C | FC __ bpm | FR __ irpm | SatO2 __% AA. Triângulo de Avaliação Pediátrica: estável (aparência, respiração e circulação preservadas).\nEF: [Colar Exame Físico Pediátrico da Seção 7].\nHD: [Hipótese diagnóstica].\nCD: Sintomáticos ajustados ao peso / Teste de tolerância oral na unidade [se feito] / Receita explicada + folha de orientações / Orientados sinais de alarme para retorno imediato (esforço respiratório/tiragens, prostração/irritabilidade intensa, recusa de líquidos, >6–8h sem urinar, vômitos incoercíveis, manchas roxas ou febre persistente >72h). Responsável ciente e sem dúvidas."
+    }
+  ],
+  "4": [
+    {
+      "title": "MODELO PRONTO — CONSULTA AMBULATORIAL / UBS (MÉTODO SOAP — ADULTO & GERAL)",
+      "body": "S (SUBJETIVO): Paciente [nome], [idade], comparece para [consulta de rotina / retorno / demanda espontânea]. Relata [evolução desde a última consulta, sintomas atuais e adesão ao tratamento]. Nega sinais de alarme.\nHPP / ALERGIAS: [Comorbidades ativas] | Alergias: [Nega alergias medicamentosas].\nMUC: [Nega / listar medicamento + dose + posologia]\nO (OBJETIVO): Peso __ kg | Estatura __ cm | IMC __ | PA __x__ mmHg | FC __ bpm | FR __ irpm | SatO2 __% AA.\nEF: [Colar Exame Físico Padrão da Seção 7].\nEXAMES COMPLEMENTARES: [Colar linha formatada do Leitor de Exames].\nA (AVALIAÇÃO / PROBLEMAS):\n1) [Condição 1 — compensada / em ajuste]\n2) [Rastreios oportunos / saúde preventiva]\nP (PLANO / CONDUTA):\n1) [Manutenção / ajuste / renovação de receita de uso contínuo];\n2) [Solicitação de exames / vacinas / encaminhamentos];\n3) Orientações de MEV, sinais de alarme e retorno em [prazo]."
+    },
+    {
+      "title": "MODELO PRONTO — CONSULTÓRIO PEDIÁTRICO & PUERICULTURA (0 A 18 ANOS)",
+      "body": "IDENTIFICAÇÃO: [nome], [idade], acompanhado(a) por [mãe/pai/responsável].\nQD / HDA: Consulta de puericultura / seguimento pediátrico. [Evolução e intercorrências desde a última consulta].\nANTECEDENTES & ALERGIAS: IG [__s__d], PN [____ g], parto [normal/cesárea], triagens neonatais [normais]. Alergias: [Nega].\nMUC: [Vitamina D / Ferro profilático / medicações em uso contínuo]\nALIMENTAÇÃO, SONO & HÁBITOS: [AME / Fórmula / Alimentação da família] | Diurese e evacuações: [fisiológicas] | Sono: [adequado, berço seguro] | Telas: [zero / tempo/dia].\nVACINAS & DNPM: Caderneta vacinal [atualizada p/ idade]. Marcos do desenvolvimento [adequados para a faixa etária].\nANTROPOMETRIA: Peso __ kg | Estatura __ cm | PC __ cm | IMC __\nEF: [Colar Exame Físico Pediátrico ou RN da Seção 7].\nAVALIAÇÃO: Puericultura — crescimento e desenvolvimento neuropsicomotor [adequados].\nCONDUTA / PLANO:\n1) Orientações de alimentação, sono seguro, estímulos do desenvolvimento e prevenção de acidentes para a idade;\n2) Suplementação profilática: [manter/ajustar Vitamina D e Ferro conforme SBP];\n3) Entregue guia de cuidados + sinais de alarme. Retorno programado em [prazo]."
+    }
+  ],
+  "5": [
+    {
+      "title": "MODELO — EVOLUÇÃO DIÁRIA DE ENFERMARIA (CLÍNICA & HOSPITALISTA ADULTO / PED)",
+      "body": "IDENTIFICAÇÃO: Paciente [nome], [idade], [X]º DIH por [diagnóstico principal].\nHPP / ALERGIAS: Comorbidades: [...]. Alergias: [Nega].\nMUC: [Nega / listar medicações habituais pré-internação e reconciliação]\nEVOLUÇÃO 24H: Evolui [estável / em melhora / piora], sem uso de DVA, [afebril nas últimas 24h / Tax máx __°C], em [AA / O2 __ L/min]. Aceitando dieta [oral / enteral / zero]. Diurese presente ([espontânea / SVD], BH [+/- __ mL]). Evacuações [presentes / ausentes]. Sono e controle álgico adequados.\nSSVV / ANTROPOMETRIA: Peso __ kg | Estatura __ cm | IMC __ | PA __x__ mmHg | FC __ bpm | FR __ irpm | SatO2 __% | Tax __°C | HGT __ mg/dL.\nEF: REG/BEG, corado(a), hidratado(a), anictérico(a), acianótico(a), eupneico(a). AR: MVBD s/ RA, sem esforço. ACV: RCR 2T BNF s/ sopros. ABD: flácido, RHA+, indolor, sem visceromegalias ou sinais de IP. EXT: bem perfundidas, TEC < 3s, sem edemas.\nDISPOSITIVOS & ATB: Dispositivos: [AVP / CVC D? / SVD D? / SNE D?]. ATB: [nome — D?/previsto].\nEXAMES COMPLEMENTARES: [Colar linha formatada do Leitor de Exames].\nIMPRESSÃO / AVALIAÇÃO: [Síntese clínica + critérios pendentes para alta].\nCONDUTA / PLANO:\n1) Dieta: [manter / progredir];\n2) Antimicrobiano: [manter / desescalonar / suspender];\n3) Desinvasão & Profilaxias: [revisar dispositivos, profilaxia TEV / úlcera de estresse];\n4) Pendências & Planejamento de alta: [exames / pareceres / critérios de alta segura]."
+    },
+    {
+      "title": "MODELO — EVOLUÇÃO DIÁRIA CIRÚRGICA (SUCINTA)",
+      "body": "IDENTIFICAÇÃO: [nome], [idade], [X]º DPO de [cirurgia realizada] por [diagnóstico].\nHPP / ALERGIAS: [...]. Alergias: [Nega].\nMUC: [Nega / listar medicações de uso contínuo]\nEVOLUÇÃO 24H: Sinais vitais estáveis, afebril, dor controlada. Dieta [boa aceitação / náuseas], flatus e evacuações [presentes / ausentes], diurese [espontânea / SVD].\nEF & FERIDA OPERATÓRIA: Peso __ kg | Estatura __ cm | IMC __. BEG, corado(a), hidratado(a), eupneico(a) em AA. AR/ACV sem alterações. ABD: [flácido, RHA+, sem sinais de IP]. FO: [limpa, seca, bem coaptada, sem sinais flogísticos]. Dreno [local/tipo]: débito [__] mL/24h, aspecto [seroso / sero-hemático / bilioso / purulento].\nCONDUTA:\n1) Dieta: [progredir / manter];\n2) Cuidados com FO e dispositivos: [programar retirada de dreno / SVD / pontos];\n3) Profilaxia TEV + analgesia + reconciliação de MUC;\n4) Previsão e orientações de alta."
+    }
+  ]
+};
+
+function renderTplCardHtml(title, body, ctx){
+  return `<div class="tpl-box">
+    <div class="tpl-head" style="flex-wrap:wrap;">
+      <b>${ctx.esc(title)}</b>
+      <div class="tpl-acts" style="flex-wrap:wrap;">
+        <button class="btn-copy" onclick="doCopy(${ctx.regCopy(body, title + ' copiado!')})">📋 Copiar Modelo</button>
+        <button class="btn-primary btn-sm" data-action="open-in-evo" data-title="${ctx.esc(title)}" data-body="${ctx.esc(body)}" title="Abre na aba Evolução já preenchendo Peso/IMC e MUC da ficha ativa">📝 Abrir na Evolução</button>
+      </div>
+    </div>
+    <div class="tpl-pre">${ctx.esc(body)}</div>
+  </div>`;
+}
+
 function renderSistematizacao(ctx){
   const secs = (window.KIT && window.KIT.sist_sections) || [];
   const sel = ctx.subTab.u7_sist || 'all';
@@ -510,47 +556,38 @@ function renderSistematizacao(ctx){
     <div class="subtabs">
       <button class="subtab ${sel==='all'?'active':''}" data-subtab="u7_sist:all">Ver Tudo (9 Seções)</button>
       <button class="subtab ${sel==='7'?'active':''}" data-subtab="u7_sist:7">🩺 Modelos Exame Físico (5 Perfis)</button>
-      <button class="subtab ${sel==='2'?'active':''}" data-subtab="u7_sist:2">Porta PS / UPA</button>
-      <button class="subtab ${sel==='3'?'active':''}" data-subtab="u7_sist:3">Trauma XABCDE</button>
-      <button class="subtab ${sel==='4'?'active':''}" data-subtab="u7_sist:4">SOAP / UBS</button>
+      <button class="subtab ${sel==='2'?'active':''}" data-subtab="u7_sist:2">Porta PS / UPA (Adulto &amp; Ped)</button>
+      <button class="subtab ${sel==='4'?'active':''}" data-subtab="u7_sist:4">SOAP / Consultório &amp; Puer</button>
       <button class="subtab ${sel==='5'?'active':''}" data-subtab="u7_sist:5">Enfermaria &amp; Cirúrgica</button>
+      <button class="subtab ${sel==='3'?'active':''}" data-subtab="u7_sist:3">Trauma XABCDE</button>
       <button class="subtab ${sel==='8'?'active':''}" data-subtab="u7_sist:8">Leitura ECG / RX / Gaso</button>
       <button class="subtab ${sel==='9'?'active':''}" data-subtab="u7_sist:9">Receituários &amp; SINAN</button>
     </div>
+    <div class="alert blue" style="margin-top:0;">
+      <strong>💡 Integração c/ Prontuário, IMC &amp; MUC:</strong> Todos os modelos de evolução abaixo já trazem <strong><code>MUC:</code> em linha própria</strong> e campos de <strong>Peso / Estatura / IMC</strong>. Clique em <strong>📋 Copiar Modelo</strong> para colar no prontuário do hospital, ou em <strong>📝 Abrir na Evolução</strong> para abrir direto na ficha ativa já preenchido com IMC e MUC (se você já estiver com uma evolução aberta e clicar em um <em>Exame Físico</em> da Seção 7, ele encaixa automaticamente no campo <code>EF:</code>!).
+    </div>
     ${filtered.map(s => {
-      const extraTpls = (s.num === 7) ? EXTRA_EF_TEMPLATES.map(tp => `
-        <div class="tpl-box">
-          <div class="tpl-head">
-            <b>${ctx.esc(tp.title)}</b>
-            <div class="tpl-acts">
-              <button class="btn-copy" onclick="doCopy(${ctx.regCopy(tp.body, tp.title + ' copiado!')})">Copiar Modelo</button>
-              <button class="btn-outline btn-sm" data-action="save-note" data-title="${ctx.esc(tp.title)}" data-detail="${ctx.esc(tp.body)}">+ Prontuário</button>
-            </div>
-          </div>
-          <div class="tpl-pre">${ctx.esc(tp.body)}</div>
-        </div>`).join('') : '';
+      const secKey = String(s.num);
+      const overrideTpls = STANDARD_EVO_TEMPLATES[secKey] || null;
+      const extraEf = (s.num === 7) ? EXTRA_EF_TEMPLATES.map(tp => renderTplCardHtml(tp.title, tp.body, ctx)).join('') : '';
+      const stdEvoHtml = overrideTpls ? overrideTpls.map(tp => renderTplCardHtml(tp.title, tp.body, ctx)).join('') : '';
 
       return `<div class="card" id="sist-sec-${s.num}">
         <h3>${ctx.esc(s.title)}</h3>
         ${(s.blocks || []).map(b => {
           if (b.type === 'para') return `<div class="kv-row">${ctx.renderRichRuns(b.runs)}</div>`;
-          if (b.type === 'template') return `<div class="tpl-box">
-            <div class="tpl-head">
-              <b>${ctx.esc(b.title)}</b>
-              <div class="tpl-acts">
-                <button class="btn-copy" onclick="doCopy(${ctx.regCopy(b.body, b.title + ' copiado!')})">Copiar Modelo</button>
-                <button class="btn-outline btn-sm" data-action="save-note" data-title="${ctx.esc(b.title)}" data-detail="${ctx.esc(b.body)}">+ Prontuário</button>
-              </div>
-            </div>
-            <div class="tpl-pre">${ctx.esc(b.body)}</div>
-          </div>`;
+          if (b.type === 'template') {
+            if (overrideTpls) return '';
+            return renderTplCardHtml(b.title, b.body, ctx);
+          }
           if (b.type === 'table') return `<div class="tbl-wrap"><table class="med-tbl">
             <thead><tr>${b.headers.map(h => `<th>${ctx.esc(h)}</th>`).join('')}</tr></thead>
             <tbody>${b.rows.map(r => `<tr>${r.map((c, ci) => `<td>${ci===0 ? '<b>'+ctx.esc(c)+'</b>' : ctx.esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>
           </table></div>`;
           return '';
         }).join('')}
-        ${extraTpls}
+        ${stdEvoHtml}
+        ${extraEf}
       </div>`;
     }).join('')}`;
 }
@@ -761,9 +798,23 @@ function searchItems(){
       modId: 'u7_sist',
       sub: String(s.num),
       title: s.title,
-      snip: 'Sistematização, modelos prontos e roteiros clínicos',
-      kw: `sistematizacao ${s.title} ${JSON.stringify(s.blocks).slice(0, 300)}`.toLowerCase(),
+      snip: 'Sistematização, modelos prontos c/ MUC + IMC e roteiros clínicos',
+      kw: `sistematizacao modelo evolucao muc imc ${s.title} ${JSON.stringify(s.blocks).slice(0, 300)}`.toLowerCase(),
       onSelect(c){ c.subTab.u7_sist = String(s.num); c.openModule('u7', 'u7_sist'); }
+    });
+  });
+
+  Object.keys(STANDARD_EVO_TEMPLATES).forEach(secNum => {
+    (STANDARD_EVO_TEMPLATES[secNum] || []).forEach(tp => {
+      items.push({
+        kind: 'mod',
+        modId: 'u7_sist',
+        sub: secNum,
+        title: tp.title,
+        snip: 'Modelo copia-e-cola padronizado com MUC: e Peso/Estatura/IMC',
+        kw: `modelo evolucao prontuario copia e cola muc imc ${tp.title} ${tp.body.slice(0, 220)}`.toLowerCase(),
+        onSelect(c){ c.subTab.u7_sist = secNum; c.openModule('u7', 'u7_sist'); }
+      });
     });
   });
 
