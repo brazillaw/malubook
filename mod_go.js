@@ -149,10 +149,10 @@ function renderGoCalc(ctx){
       <div class="card">
         <h3>⚖️ Curva de Ganho de Peso Materno (IOM / MS) &amp; Altura Uterina Esperada (CLAP)</h3>
         <div class="form-grid-3">
-          <div class="field"><label>IG Atual (Semanas)</label><input type="number" min="4" max="42" id="go_p_sem" value="28"></div>
-          <div class="field"><label>Peso Pré-Gestacional (kg)</label><input type="number" step="0.1" id="go_p_pre" value="${G.pesoPre || 62}"></div>
-          <div class="field"><label>Estatura Materna (cm)</label><input type="number" step="0.5" id="go_p_alt" value="${G.altCm || 163}"></div>
-          <div class="field"><label>Peso Atual na Consulta (kg)</label><input type="number" step="0.1" id="go_p_atu" value="${G.pesoAtual || 70}"></div>
+          <div class="field"><label>IG Atual (Semanas)</label><input type="number" min="4" max="42" id="go_p_sem" value="" placeholder="Ex: 28"></div>
+          <div class="field"><label>Peso Pré-Gestacional (kg)</label><input type="number" step="0.1" id="go_p_pre" value="${G.pesoPre || ''}" placeholder="Ex: 62"></div>
+          <div class="field"><label>Estatura Materna (cm)</label><input type="number" step="0.5" id="go_p_alt" value="${G.altCm || ''}" placeholder="Ex: 163"></div>
+          <div class="field"><label>Peso Atual na Consulta (kg)</label><input type="number" step="0.1" id="go_p_atu" value="${G.pesoAtual || ''}" placeholder="Ex: 70"></div>
           <div class="field"><label>Altura Uterina Medida — AU (cm — opc.)</label><input type="number" step="0.5" id="go_p_au" placeholder="Ex: 27" value="${ctx.esc(G.auCm || '')}"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u3-calc-peso-au">⚖️ Avaliar IMC Pré-Gestacional, Meta de Ganho Ponderal &amp; Altura Uterina</button>
@@ -164,7 +164,7 @@ function renderGoCalc(ctx){
         <div class="form-grid">
           <div style="border:1px solid var(--border);border-radius:9px;padding:12px;">
             <h4>1. CCN (Comprimento Cabeça-Nádega) &amp; Viabilidade Inicial</h4>
-            <div class="field"><label>CCN Medido (mm — 3 a 85 mm)</label><input type="number" step="0.5" id="go_b_ccn" value="48"></div>
+            <div class="field"><label>CCN Medido (mm — 3 a 85 mm)</label><input type="number" step="0.5" id="go_b_ccn" value="" placeholder="Ex: 48"></div>
             <div class="field"><label>Diâmetro Médio do Saco Gestacional — DMSG (mm — opc.)</label><input type="number" step="0.5" id="go_b_sg" placeholder="Ex: 26 (alerta se ≥25mm s/ embrião)"></div>
             <div class="field"><label>BCF ao USG</label><select id="go_b_bcf"><option value="pres">Presente (normal 110–170 bpm)</option><option value="aus">Ausente (checar corte diagnóstico de óbito!)</option></select></div>
             <button class="btn-primary btn-block" data-action="u3-calc-ccn">🔍 Interpretar CCN &amp; Janela Morfológica</button>
@@ -173,8 +173,8 @@ function renderGoCalc(ctx){
 
           <div style="border:1px solid var(--border);border-radius:9px;padding:12px;">
             <h4>2. Circunferência Abdominal Fetal — CA (16 a 40 sem • RCF &amp; DMG)</h4>
-            <div class="field"><label>IG no Exame USG (Semanas)</label><input type="number" step="0.5" min="16" max="41" id="go_b_igca" value="32"></div>
-            <div class="field"><label>Circunferência Abdominal Medida</label><input type="number" step="0.5" id="go_b_ca" value="282" placeholder="Ex: 282 (mm) ou 28.2 (cm)"></div>
+            <div class="field"><label>IG no Exame USG (Semanas)</label><input type="number" step="0.5" min="16" max="41" id="go_b_igca" value="" placeholder="Ex: 32"></div>
+            <div class="field"><label>Circunferência Abdominal Medida</label><input type="number" step="0.5" id="go_b_ca" value="" placeholder="Ex: 282 (mm) ou 28.2 (cm)"></div>
             <div class="field"><label>Unidade da CA</label><select id="go_b_ca_u"><option value="mm" selected>Milímetros (mm)</option><option value="cm">Centímetros (cm)</option></select></div>
             <button class="btn-primary btn-block" data-action="u3-calc-ca">📏 Calcular Percentil da CA (Hadlock)</button>
             <div id="go_ca_out"></div>
@@ -277,11 +277,11 @@ function renderGo1Metade(ctx){
         </div>
 
         <div class="form-grid-3">
-          <div class="field"><label>Peso da Paciente (kg)</label><input type="number" step="0.5" id="ec_kg" value="${G.pesoAtual || 64}"></div>
-          <div class="field"><label>Altura da Paciente (cm)</label><input type="number" step="0.5" id="ec_alt" value="${G.altCm || 163}"></div>
-          <div class="field"><label>β-hCG no D1 (dia da aplicação IM)</label><input type="number" step="1" id="ec_d1" value="2400"></div>
-          <div class="field"><label>β-hCG no D4 (pode subir fisiologicamente!)</label><input type="number" step="1" id="ec_d4" value="2850"></div>
-          <div class="field"><label>β-hCG no D7 (meta: queda ≥ 15% vs D4!)</label><input type="number" step="1" id="ec_d7" value="2280"></div>
+          <div class="field"><label>Peso da Paciente (kg)</label><input type="number" step="0.5" id="ec_kg" value="${G.pesoAtual || ''}" placeholder="Ex: 64"></div>
+          <div class="field"><label>Altura da Paciente (cm)</label><input type="number" step="0.5" id="ec_alt" value="${G.altCm || ''}" placeholder="Ex: 163"></div>
+          <div class="field"><label>β-hCG no D1 (dia da aplicação IM)</label><input type="number" step="1" id="ec_d1" value="" placeholder="Ex: 2400"></div>
+          <div class="field"><label>β-hCG no D4 (pode subir fisiologicamente!)</label><input type="number" step="1" id="ec_d4" value="" placeholder="Ex: 2850"></div>
+          <div class="field"><label>β-hCG no D7 (meta: queda ≥ 15% vs D4!)</label><input type="number" step="1" id="ec_d7" value="" placeholder="Ex: 2280"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u3-calc-mtx">💉 Calcular Dose MTX (50 mg/m² IM) &amp; Avaliar Queda D4 → D7</button>
         <div id="ec_out"></div>
@@ -319,10 +319,10 @@ function renderGo1Metade(ctx){
         <h4>Verificador Interativo de Seguimento Pós-Molar &amp; Critérios FIGO de Neoplasia Trofoblástica (NTG)</h4>
         <p class="muted" style="margin-bottom:8px;">Após vácuo-aspiração molar, dosar β-hCG semanal/quinzenal no mesmo laboratório. Insira até 4 dosagens semanais consecutivas (D1, D7, D14, D21) para checar automaticamente se há platô ou ascensão compatíveis com NTG pós-molar:</p>
         <div class="form-grid-3">
-          <div class="field"><label>β-hCG Semana 1 (D1)</label><input type="number" id="ml_v1" value="1800"></div>
-          <div class="field"><label>β-hCG Semana 2 (D7)</label><input type="number" id="ml_v2" value="1720"></div>
-          <div class="field"><label>β-hCG Semana 3 (D14)</label><input type="number" id="ml_v3" value="1760"></div>
-          <div class="field"><label>β-hCG Semana 4 (D21 — p/ critério de platô)</label><input type="number" id="ml_v4" value="1690"></div>
+          <div class="field"><label>β-hCG Semana 1 (D1)</label><input type="number" id="ml_v1" value="" placeholder="Ex: 1800"></div>
+          <div class="field"><label>β-hCG Semana 2 (D7)</label><input type="number" id="ml_v2" value="" placeholder="Ex: 1720"></div>
+          <div class="field"><label>β-hCG Semana 3 (D14)</label><input type="number" id="ml_v3" value="" placeholder="Ex: 1760"></div>
+          <div class="field"><label>β-hCG Semana 4 (D21 — p/ critério de platô)</label><input type="number" id="ml_v4" value="" placeholder="Ex: 1690"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u3-calc-mola">🍇 Avaliar Curva Pós-Molar Pelos Critérios FIGO de NTG</button>
         <div id="ml_out"></div>
@@ -493,7 +493,8 @@ function handleAction(action, target, ctx){
 
   // --- 8B. GANHO DE PESO GESTACIONAL (IOM / MS) & ALTURA UTERINA (CLAP) ---
   if (action === 'u3-calc-peso-au') {
-    const sem = Math.max(4, Math.min(42, valN('go_p_sem') || 28));
+    if (!valN('go_p_sem') || !valN('go_p_pre') || !valN('go_p_alt') || !valN('go_p_atu')) { ctx.toast('Informe IG atual, Peso pré-gestacional, Estatura e Peso atual.'); return true; }
+    const sem = Math.max(4, Math.min(42, valN('go_p_sem')));
     const pPre = Math.max(30, valN('go_p_pre'));
     const altM = Math.max(1.2, (valN('go_p_alt') || 163) / 100);
     const pAtu = Math.max(30, valN('go_p_atu'));
@@ -543,6 +544,7 @@ function handleAction(action, target, ctx){
   // --- 8C. BIOMETRIA FETAL: CCN & CA ---
   if (action === 'u3-calc-ccn') {
     const ccn = valN('go_b_ccn');
+    if (!ccn && !valN('go_b_sg')) { ctx.toast('Informe o CCN (mm) ou o DMSG (mm).'); return true; }
     const sg = valN('go_b_sg');
     const bcf = valS('go_b_bcf');
     const igDays = igDaysFromCCN(ccn);
@@ -573,7 +575,8 @@ function handleAction(action, target, ctx){
   }
 
   if (action === 'u3-calc-ca') {
-    const ig = Math.max(16, Math.min(41, valN('go_b_igca') || 32));
+    if (!valN('go_b_igca') || !valN('go_b_ca')) { ctx.toast('Informe a IG no exame (semanas) e a Circunferência Abdominal (mm).'); return true; }
+    const ig = Math.max(16, Math.min(41, valN('go_b_igca')));
     const rawCa = valN('go_b_ca');
     const unit = valS('go_b_ca_u');
     const caMm = unit === 'cm' ? rawCa * 10 : rawCa;
@@ -612,6 +615,7 @@ function handleAction(action, target, ctx){
 
   // --- 10B. METOTREXATO & CURVA D4 / D7 NA GESTAÇÃO ECTÓPICA ---
   if (action === 'u3-calc-mtx') {
+    if (!valN('ec_kg') || !valN('ec_alt')) { ctx.toast('Informe Peso (kg) e Altura (cm) da paciente para calcular a dose de Metotrexato.'); return true; }
     const kg = Math.max(30, valN('ec_kg'));
     const alt = Math.max(120, valN('ec_alt'));
     const d1 = valN('ec_d1'), d4 = valN('ec_d4'), d7 = valN('ec_d7');
@@ -649,6 +653,7 @@ function handleAction(action, target, ctx){
 
   // --- 10C. CURVA PÓS-MOLAR & CRITÉRIOS FIGO DE NTG ---
   if (action === 'u3-calc-mola') {
+    if (!valN('ml_v1') || !valN('ml_v2') || !valN('ml_v3')) { ctx.toast('Informe ao menos os valores semanais de β-hCG para avaliar a curva.'); return true; }
     const v1 = valN('ml_v1'), v2 = valN('ml_v2'), v3 = valN('ml_v3'), v4 = valN('ml_v4');
     if (!(v1 > 0 && v2 > 0 && v3 > 0)) {
       ctx.toast('Preencha pelo menos 3 dosagens semanais consecutivas.');

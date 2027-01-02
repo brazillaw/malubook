@@ -1,4 +1,4 @@
-const CACHE_NAME = 'malubook-unificado-2026-v8-fix6';
+const CACHE_NAME = 'malubook-unificado-2027-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -87,7 +87,8 @@ self.addEventListener('fetch', (event) => {
     url.pathname.startsWith('/.netlify/') ||
     url.hostname.includes('script.google.com') ||
     url.hostname.includes('script.googleusercontent.com') ||
-    url.hostname.includes('generativelanguage.googleapis.com')
+    url.hostname.includes('generativelanguage.googleapis.com') ||
+    url.hostname.includes('memed.com.br')
   ) {
     return;
   }

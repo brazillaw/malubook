@@ -26,12 +26,13 @@ exports.handler = async (event) => {
 
   try {
     const body = JSON.parse(event.body || '{}');
-    const expectedPin = String(process.env.APP_PIN || '0400').trim();
-    if (String(body.pin || '').trim() !== expectedPin) {
+    const envPin = String(process.env.APP_PIN || '').trim();
+    const sentPin = String(body.pin || '').trim();
+    if (envPin && sentPin !== envPin) {
       return {
         statusCode: 401,
         headers: JSON_HEADERS,
-        body: JSON.stringify({ erro: 'PIN inválido.', codigo: 'BAD_PIN' })
+        body: JSON.stringify({ erro: 'PIN divergente da variável APP_PIN configurada no Netlify.', codigo: 'BAD_PIN' })
       };
     }
 
@@ -54,6 +55,7 @@ exports.handler = async (event) => {
       glicemia: 'Analise este diário de glicemia (HGT): destaque média, episódios de hipoglicemia (<70) e hiperglicemia (>180), padrão por horário e pontos de atenção em português (BR).',
       ecg: 'Auxilie na leitura sistemática deste ECG (ritmo, FC, eixo, PR, QRS, ST/T, QTc) como apoio educacional em português (BR).',
       exames_ocr: 'Extraia todos os exames laboratoriais, culturas, citologias e laudos com data DD/MM/AAAA, siglas em maiúsculo separadas por /, diferenciais em % entre parênteses, em português (BR).',
+      pesquisa_clinica: 'Você é um preceptor médico sênior no Brasil (SUS/SBP/SBC/FEBRASGO/MS). Responda à dúvida clínica abaixo de forma objetiva, prática e estruturada em tópicos curtos (conduta, doses habituais com travas de segurança e sinais de alarme), em português (BR).',
       exame: 'Resuma os principais achados alterados deste exame laboratorial em português (BR), destacando alertas críticos e sugestões de checagem.'
     };
 

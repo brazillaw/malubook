@@ -30,15 +30,29 @@ function getPortaCalcHelper(P){
   if (window.MB_CALC_PED_PORTA) return window.MB_CALC_PED_PORTA(P);
   const R = window.MB_R, F = window.MB_F;
   const kg = P.kg, id = P.idadeAnos;
+  const ibuMg = Math.min(400, R(kg * 10, 0));
+  const amox90Mg = Math.min(1500, R(kg * 45, 0));
+  const amox50Mg = Math.min(500, R(kg * 25, 0));
+  const paraGts = Math.max(1, Math.min(55, P.isNeo ? R((kg * 10) / 13.333, 0) : R(kg * 1.0, 0)));
   return {
     dipBlock: id < 0.25 || kg < 5,
     dipGts: Math.min(40, R(kg * 0.8, 0)),
-    paraMgKg: P.isNeo ? 10 : 15,
-    paraGts: Math.min(55, R((kg * (P.isNeo ? 10 : 15)) / 10, 0)),
+    paraMgKg: P.isNeo ? 10 : 13.3,
+    paraGts,
+    paraDoseMg: Math.min(750, R(paraGts * 13.333, 0)),
     ibuBlock: id < 0.5,
-    ibuPosoCurta: P.ibuApres === '50' ? `${Math.min(160, R(kg*4,0))} gotas (50mg/mL)` : `${Math.min(80, R(kg*2,0))} gotas (100mg/mL)`,
-    amox90: Math.min(20, R((kg * 45) / 50, 1)),
-    amox50: Math.min(10, R((kg * 25) / 50, 1)),
+    ibuMg,
+    ibuPosoCurta: P.ibuApres === '50'
+      ? `${Math.max(1, Math.min(80, R(ibuMg/5,0)))} gotas (50mg/mL • 10gts/mL)`
+      : (P.ibuApres === '50_20'
+          ? `${Math.max(1, Math.min(160, R(ibuMg/2.5,0)))} gotas (50mg/mL • 20gts/mL)`
+          : (P.ibuApres === 'susp30' ? `${F(Math.min(13.3, ibuMg/30),1)} mL (30mg/mL)` : `${Math.max(1, Math.min(40, R(ibuMg/10,0)))} gotas (100mg/mL • 1gt/kg)`)),
+    amox90: R(amox90Mg / 50, 1),
+    amox90_400: R(amox90Mg / 80, 1),
+    amox90Mg,
+    amox50: R(amox50Mg / 50, 1),
+    amox50_400: R(amox50Mg / 80, 1),
+    amox50Mg,
     clav: Math.min(11, R((kg * 45) / 80, 1)),
     azit: Math.min(12.5, R((kg * 10) / 40, 1)),
     cefa: Math.min(10, R((kg * 12.5) / 50, 1)),
@@ -53,6 +67,7 @@ function getPortaCalcHelper(P){
 }
 
 function getG1PedLiveDose(cond, P, S, ctx){
+  if (!P.hasKg) return '';
   const { F, R } = ctx;
   if (cond.includes('IVAS')) return `${S.dipBlock ? 'Dipirona evitada <3m/<5kg | ' : `Dipirona 500mg/mL: ${S.dipGts} gts 6/6h | `}Paracetamol 200mg/mL: ${S.paraGts} gts 6/6h | Lavagem nasal SF 0,9%`;
   if (cond.includes('Rinossinusite') || cond.includes('Otite Média')) return `Amoxicilina 250mg/5mL (90 mg/kg/d): ${F(S.amox90,1)} mL 12/12h | Amoxi+Clav 400+57/5mL: ${F(S.clav,1)} mL 12/12h${S.ibuBlock?'':` | Ibuprofeno: ${S.ibuPosoCurta} 8/8h`}`;
@@ -80,23 +95,31 @@ function renderPortaPed(ctx){
   const list = (window.KIT && window.KIT.g1_ped) || [];
   const q = (ctx.STATE.filterText || '').toLowerCase();
 
+  const ibuDoseMg = Math.min(400, R(kg * 10, 0));
+  const ibuBulaWarn = (ibuDoseMg > 200 && id < 12) ? ' • Nota bula <12a: máx 200 mg/dose' : '';
   const ibuCalcStr = S.ibuBlock
     ? '🚫 Evitar em < 6 meses'
     : (P.ibuApres === '50'
-        ? `${Math.min(160, R((Math.min(400,kg*10))/2.5, 0))} gotas de 8/8h (Frasco 50 mg/mL = 2,5 mg/gt • ${Math.min(400,R(kg*10,0))} mg)`
-        : (P.ibuApres === 'susp30'
-            ? `${F(Math.min(13.3, (Math.min(400,kg*10))/30), 1)} mL de 8/8h (Susp. 30 mg/mL • ${Math.min(400,R(kg*10,0))} mg)`
-            : `${Math.min(80, R((Math.min(400,kg*10))/5, 0))} gotas de 8/8h (Frasco 100 mg/mL = 5 mg/gt • ${Math.min(400,R(kg*10,0))} mg)`));
+        ? `${Math.max(1, Math.min(80, R(ibuDoseMg/5, 0)))} gotas de 8/8h (50 mg/mL • 10 gts/mL = 5 mg/gt • ${ibuDoseMg} mg${ibuBulaWarn})`
+        : (P.ibuApres === '50_20'
+            ? `${Math.max(1, Math.min(160, R(ibuDoseMg/2.5, 0)))} gotas de 8/8h (50 mg/mL • 20 gts/mL = 2,5 mg/gt • ${ibuDoseMg} mg${ibuBulaWarn})`
+            : (P.ibuApres === 'susp30'
+                ? `${F(Math.min(13.3, ibuDoseMg/30), 1)} mL de 8/8h (Susp. 30 mg/mL • ${ibuDoseMg} mg${ibuBulaWarn})`
+                : `${Math.max(1, Math.min(40, R(ibuDoseMg/10, 0)))} gotas de 8/8h (100 mg/mL • 10 gts/mL = 10 mg/gt = 1 gt/kg • ${ibuDoseMg} mg${ibuBulaWarn})`)));
+
+  const ibuLblRow = P.ibuApres === '50'
+    ? 'Gotas 50 mg/mL (10 gts/mL = 5 mg/gt)'
+    : (P.ibuApres === '50_20' ? 'Gotas 50 mg/mL (20 gts/mL = 2,5 mg/gt)' : (P.ibuApres === 'susp30' ? 'Susp 30 mg/mL' : 'Gotas 100 mg/mL (10 gts/mL = 10 mg/gt)'));
 
   const voRows = [
-    ['Paracetamol Gotas 200 mg/mL (~10 mg/gt)', P.isNeo ? 'RN: 10 mg/kg/dose 6/6–8/8h (máx 40–60 mg/kg/d)' : '10–15 mg/kg/dose 6/6h (máx 75 mg/kg/d ou 750 mg/dose)', `${S.paraGts} gotas (${R(Math.min(750,kg*S.paraMgKg),0)} mg) até 6/6h`, false],
-    ['Dipirona Gotas 500 mg/mL (~25 mg/gt)', '20 mg/kg/dose (0,8 gt/kg) até 6/6h (evitar <3m ou <5 kg)', S.dipBlock ? '🚫 Evitar (<3 meses ou <5 kg — usar Paracetamol)' : `${S.dipGts} gotas (${R(Math.min(1000,kg*20),0)} mg) até 6/6h`, S.dipBlock],
+    ['Paracetamol Gotas 200 mg/mL (15 gts/mL ≈ 13,3 mg/gt)', P.isNeo ? 'RN: 10 mg/kg/dose 6/6–8/8h (máx 40–60 mg/kg/d)' : '1 gota/kg/dose (~13,3 mg/kg) 6/6h (máx 5×/d; teto 75 mg/kg/d ou 750 mg/dose)', `${S.paraGts} gotas (~${S.paraDoseMg || R(Math.min(750, S.paraGts*13.333),0)} mg) até 6/6h`, false],
+    ['Dipirona Gotas 500 mg/mL (20 gts/mL = 25 mg/gt)', '20 mg/kg/dose (0,8 gt/kg) até 6/6h (evitar <3m ou <5 kg; máx 40 gts = 1 g)', S.dipBlock ? '🚫 Evitar (<3 meses ou <5 kg — usar Paracetamol)' : `${S.dipGts} gotas (${R(Math.min(1000,kg*20),0)} mg) até 6/6h`, S.dipBlock],
     ['Dipirona Solução Oral 50 mg/mL ($)', '20 mg/kg/dose (0,4 mL/kg) até 6/6h (10× mais diluída que gotas!)', S.dipBlock ? '🚫 Evitar (<3 meses ou <5 kg)' : `${F(Math.min(20, kg*0.4), 1)} mL (${R(Math.min(1000,kg*20),0)} mg) até 6/6h`, S.dipBlock],
-    [`Ibuprofeno (${P.ibuApres==='50'?'Gotas 50 mg/mL':(P.ibuApres==='susp30'?'Susp 30 mg/mL':'Gotas 100 mg/mL')})`, '10 mg/kg/dose 8/8h (evitar <6m, LRA e PROIBIDO na Dengue!)', ibuCalcStr, S.ibuBlock],
-    ['Amoxicilina 250 mg/5 mL — Dose Padrão (50 mg/kg/d)', 'Faringoamigdalite / PAC não complicada (25 mg/kg/dose 12/12h)', `${F(S.amox50, 1)} mL VO de 12/12h (ou ${F(Math.min(10,kg*50/3/50),1)} mL 8/8h)`, false],
-    ['Amoxicilina 250 mg/5 mL — Dose Alta (90 mg/kg/d)', 'OMA / Rinossinusite / PAC pneumococo resistente (45 mg/kg/dose 12/12h)', `${F(S.amox90, 1)} mL VO de 12/12h`, false],
-    ['Amoxicilina 400 mg/5 mL — Concentrada (90 mg/kg/d)', '80 mg/mL — reduz volume em crianças maiores (45 mg/kg/dose 12/12h)', `${F(Math.min(18.5, kg*45/80), 1)} mL VO de 12/12h`, false],
-    ['Amoxicilina + Clavulanato 400 + 57 mg/5 mL (7:1)', 'Dose alta 90 mg/kg/d de Amoxi sem excesso de clavulanato (12/12h)', `${F(S.clav, 1)} mL VO de 12/12h`, false],
+    [`Ibuprofeno (${ibuLblRow})`, '10 mg/kg/dose 8/8h (conferir gotejador do frasco! Evitar <6m, LRA e PROIBIDO na Dengue)', ibuCalcStr, S.ibuBlock],
+    ['Amoxicilina 250 mg/5 mL — Dose Padrão (50 mg/kg/d)', 'Faringoamigdalite (teto 500 mg 12/12h = 1 g/d) | PAC leve (teto 500 mg 8/8h)', `${F(S.amox50, 1)} mL (${S.amox50Mg || Math.min(500,R(kg*25,0))} mg) VO 12/12h (ou ${F(Math.min(10,kg*50/3/50),1)} mL 8/8h)`, false],
+    ['Amoxicilina 250 mg/5 mL — Dose Alta (90 mg/kg/d)', 'OMA / Rinossinusite / PAC resistente (45 mg/kg/dose 12/12h • teto 1.500 mg/dose)', `${F(S.amox90, 1)} mL (${S.amox90Mg || Math.min(1500,R(kg*45,0))} mg) VO 12/12h${S.amox90>18?' (vol. alto → preferir 400mg/5mL ou cp)':''}`, false],
+    ['Amoxicilina 400 mg/5 mL — Concentrada (90 mg/kg/d)', '80 mg/mL — mesmo teto de 1.500 mg/dose (18,8 mL) c/ menor volume (45 mg/kg 12/12h)', `${F(S.amox90_400 || Math.min(18.8, kg*45/80), 1)} mL (${S.amox90Mg || Math.min(1500,R(kg*45,0))} mg) VO 12/12h`, false],
+    ['Amoxicilina + Clavulanato 400 + 57 mg/5 mL (7:1)', 'Dose alta 90 mg/kg/d Amoxi (teto 11 mL 12/12h = 875/125 mg p/ não exceder clavulanato)', `${F(S.clav, 1)} mL VO de 12/12h`, false],
     ['Amoxicilina + Clavulanato 250 + 62,5 mg/5 mL (4:1)', 'Dose padrão 45–50 mg/kg/d (NÃO usar a 90 mg/kg/d pela diarreia!)', `${F(Math.min(10, kg*15/50), 1)} mL VO de 8/8h (ou ${F(Math.min(10,kg*22.5/50),1)} mL 12/12h)`, false],
     ['Azitromicina Susp. 200 mg/5 mL (40 mg/mL)', '10 mg/kg/dia 1x/dia por 3–5 dias (máx 500 mg/dia)', `${F(S.azit, 1)} mL VO 1x/dia`, false],
     ['Claritromicina Susp. 250 mg/5 mL (50 mg/mL)', '15 mg/kg/dia dividido de 12/12h (coqueluche/atípicos; máx 500 mg/dose)', `${F(Math.min(10, kg*7.5/50), 1)} mL VO de 12/12h`, false],
@@ -117,14 +140,14 @@ function renderPortaPed(ctx){
       <button class="pill ${tab==='prot'?'active':''}" data-subtab="u2_porta_amb:prot">📋 2. Protocolos de Porta &amp; UBS Pediátrica (${list.length})</button>
     </div>
 
-    ${tab === 'calc' ? `
+    ${tab === 'calc' ? (!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso da criança (kg ou gramas) e a Idade na barra acima</strong> para liberar a tabela de 19 medicações orais/inalatórias calculadas.</div>` : `
       <div class="card">
         <div class="card-head" style="flex-wrap:wrap;">
           <h3>💊 Doses Calculadas ao Vivo — Ambulatório &amp; Porta Pediátrica (${F(kg,kg<5?2:1)} kg)</h3>
           <button class="btn-outline btn-sm" data-action="u2-jump" data-mod="u2_rx_ped">📝 Ir p/ Receitas Prontas A4</button>
         </div>
         <div class="alert blue" style="margin-top:0;">
-          <strong>Apresentação ativa de Ibuprofeno:</strong> <strong>${P.ibuApres==='50'?'Gotas 50 mg/mL (2,5 mg/gota)':(P.ibuApres==='susp30'?'Suspensão 30 mg/mL':'Gotas 100 mg/mL (5 mg/gota)')}</strong> — altere no seletor da barra do paciente acima para recalcular gotas/mL instantaneamente em todas as tabelas e receitas!
+          <strong>Apresentação ativa de Ibuprofeno:</strong> <strong>${P.ibuApres==='50'?'Gotas 50 mg/mL — 10 gts/mL (5 mg/gota • 2 gts/kg)':(P.ibuApres==='50_20'?'Gotas 50 mg/mL — 20 gts/mL (2,5 mg/gota • 4 gts/kg)':(P.ibuApres==='susp30'?'Suspensão 30 mg/mL':'Gotas 100 mg/mL — 10 gts/mL (10 mg/gota • 1 gt/kg)'))}</strong> — confira sempre o gotejador na bula/rótulo do frasco e altere na barra do paciente acima para recalcular instantaneamente!
         </div>
         <div class="tbl-wrap"><table class="med-tbl">
           <thead><tr><th>Medicamento &amp; Apresentação</th><th>Faixa Posológica &amp; Travas</th><th>Dose Calculada (${F(kg,kg<5?2:1)} kg)</th></tr></thead>
@@ -136,8 +159,8 @@ function renderPortaPed(ctx){
             </tr>`).join('')}
           </tbody>
         </table></div>
-      </div>
-    ` : `
+      </div>`)
+     : `
       <div class="filter-bar">
         <input type="search" id="u2_g1_q" value="${esc(ctx.STATE.filterText)}" placeholder="Filtrar condição pediátrica (ex.: oma, sinusite, amigdalite, asma, geca, itu, impetigo, dengue)...">
       </div>
@@ -162,6 +185,7 @@ function renderPortaPed(ctx){
 
 // ===== 2. EMERGÊNCIAS NO PS PEDIÁTRICO (12 PROT + 27 MEDS + ESCORES PS) =====
 function getG2PedLiveDose(cond, P, ctx){
+  if (!P.hasKg) return '';
   const { F, R } = ctx;
   const kg = P.kg;
   if (cond.includes('Parada')) return `Choque 2→4 J/kg: ${R(Math.min(200,kg*2),0)} J → ${R(Math.min(200,kg*4),0)} J | Adrenalina 1:10.000 (0,1 mg/mL): ${F(Math.min(10,kg*0.1),2)} mL EV/IO | Amiodarona (50 mg/mL): ${F(Math.min(6,kg*5/50),2)} mL (${R(Math.min(300,kg*5),0)} mg)`;
@@ -252,7 +276,7 @@ function renderPsPed(ctx){
           <div class="kv-row kv-grid kv-exam"><span class="kv-lbl">Exames:</span><span class="kv-val">${esc(it.exames)}</span></div>
         </div>`;
       }).join('')}
-    ` : tab === 'calc' ? `
+    ` : tab === 'calc' ? (!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso da criança (kg ou gramas) e a Idade na barra acima</strong> para liberar as 27 doses parenterais e de nebulização.</div>` : `
       <div class="card">
         <h3>💉 Calculadora Parenteral &amp; Nebulização de Emergência Pediátrica (${F(kg,kg<5?2:1)} kg)</h3>
         <div class="tbl-wrap"><table class="med-tbl">
@@ -265,8 +289,8 @@ function renderPsPed(ctx){
             </tr>`).join('')}
           </tbody>
         </table></div>
-      </div>
-    ` : `
+      </div>`)
+     : `
       <div class="card">
         <h3>🗣️ Escore de Westley — Gravidade da Laringite Aguda / Crupe Viral (0 a 17 pts)</h3>
         <div class="form-grid">
@@ -352,7 +376,7 @@ function renderMordPeconPed(ctx){
       <button class="pill ${tab==='pecon'?'active':''}" data-subtab="u2_mord_pecon:pecon">🦂 2. Animais Peçonhentos na Criança (Escorpião, Aranha, Serpentes)</button>
     </div>
 
-    ${tab === 'mord' ? `
+    ${tab === 'mord' ? (!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso e a Idade na barra acima</strong> para calcular Amoxicilina+Clavulanato, SAR/IGHAR (UI/kg) e PEP HIV pediátrica.</div>` : `
       <div class="card">
         <h3>🐶 Mordeduras (Cão, Gato, Humana), Raiva, Tétano &amp; PEP HIV na Criança (${F(kg,1)} kg)</h3>
         <div class="tbl-wrap"><table class="med-tbl">
@@ -365,8 +389,8 @@ function renderMordPeconPed(ctx){
             <tr><td><b>5. PEP HIV Pediátrica (&le;72h)</b></td><td class="td-calc">${esc(pepPedStr)}</td></tr>
           </tbody>
         </table></div>
-      </div>
-    ` : `
+      </div>`)
+     : `
       <div class="card">
         <h3>🦂 Acidentes por Animais Peçonhentos na Criança — Regras que Salvam Vidas (CIATox: 0800-722-6001)</h3>
         <div class="alert red" style="margin-top:0;">
@@ -384,7 +408,7 @@ function renderMordPeconPed(ctx){
             <tr><td><b>Cascavel (Crotalus) &amp; Coral (Micrurus)</b></td><td>• <b>Cascavel:</b> discreto sinal local + <b>ptose palpebral (fácies miastênica)</b> + mialgia + urina cor de Coca-Cola (rabdomiólise/CPK alta/LRA).<br>• <b>Coral:</b> ptose + fraqueza muscular → paralisia respiratória!</td><td class="td-calc">• <b>Cascavel (SAC EV):</b> Leve <b>5 amp</b> | Mod <b>10 amp</b> | Grave <b>20 amp</b> + hidratação p/ diurese 1–2 mL/kg/h (${R(kg*1.5,0)} mL/h).<br>• <b>Coral (SAEla EV):</b> Todo caso sintomático é GRAVE = <b>10 ampolas EV</b> + prontidão p/ IOT/VM!</td></tr>
           </tbody>
         </table></div>
-      </div>
+      </div>`}
     `}`;
 }
 
@@ -460,7 +484,7 @@ function renderCorposProc(ctx){
         </div>
       </div>
 
-      <div class="card">
+      ${!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso na barra acima</strong> para calcular Lidocaína máxima e Sedoanalgesia Intranasal.</div>` : `<div class="card">
         <h3>💉 Sedoanalgesia Rápida p/ Procedimentos, Punção Lombar &amp; Sondagem (${F(kg,1)} kg)</h3>
         <div class="tbl-wrap"><table class="med-tbl">
           <thead><tr><th>Procedimento</th><th>Doses &amp; Calibres Calculados (${F(kg,1)} kg)</th></tr></thead>
@@ -513,6 +537,9 @@ function renderRxPed(ctx){
 
   const allRx = baseList.concat(extraRx).filter(x => !q || x.title.toLowerCase().includes(q) || x.text.toLowerCase().includes(q));
 
+  if (!P.hasKg) {
+    return `${ctx.renderPedBar(true)}<div class="alert amber"><strong>⚠️ Informe o Peso e a Idade da criança na barra acima</strong> para gerar as 16 receitas pediátricas calculadas ao vivo em gotas e mL.</div>`;
+  }
   return `
     ${ctx.renderPedBar(true)}
     <div class="filter-bar">
@@ -541,15 +568,15 @@ function recalcWestley(ctx){
   let pts = 0;
   document.querySelectorAll('.u2-west').forEach(s => { pts += parseInt(s.value,10)||0; });
   const P = ctx.getPed();
-  const dexMg = ctx.F(Math.min(10, P.kg * 0.3), 1);
-  const adrMl = ctx.F(Math.min(5, P.kg * 0.5), 1);
-  let cls = 'green', lvl = 'Crupe Leve (≤ 2 pts)', cond = `Dexametasona dose única (${dexMg} mg VO) + manter criança tranquila no colo + alta com sinais de alarme (sem necessidade de NBZ com adrenalina).`;
+  const dexMg = P.hasKg ? ctx.F(Math.min(10, P.kg * 0.3), 1) + ' mg' : '0,15–0,6 mg/kg (informe peso acima)';
+  const adrMl = P.hasKg ? ctx.F(Math.min(5, P.kg * 0.5), 1) + ' mL' : '0,5 mL/kg, máx 5 mL (informe peso acima)';
+  let cls = 'green', lvl = 'Crupe Leve (≤ 2 pts)', cond = `Dexametasona dose única (${dexMg} VO) + manter criança tranquila no colo + alta com sinais de alarme (sem necessidade de NBZ com adrenalina).`;
   if (pts >= 8) {
     cls = 'red'; lvl = pts >= 12 ? `Falência Respiratória Iminente (${pts} pts)` : `Crupe Grave (${pts} pts)`;
-    cond = `O₂ umidificado + NBZ IMEDIATA com Adrenalina PURA 1 mg/mL (${adrMl} mL puro) + Dexametasona ${dexMg} mg IM/EV + Sala Vermelha / UTI Pediátrica (prontidão p/ IOT com tubo 0,5 mm menor!).`;
+    cond = `O₂ umidificado + NBZ IMEDIATA com Adrenalina PURA 1 mg/mL (${adrMl} puro) + Dexametasona ${dexMg} IM/EV + Sala Vermelha / UTI Pediátrica (prontidão p/ IOT com tubo 0,5 mm menor!).`;
   } else if (pts >= 3) {
     cls = 'amber'; lvl = `Crupe Moderado (${pts} pts)`;
-    cond = `Dexametasona (${dexMg} mg VO ou IM) + NBZ com Adrenalina PURA 1 mg/mL (${adrMl} mL puro) + OBSERVAÇÃO OBRIGATÓRIA no PS por no mínimo 3 a 4 horas após a nebulização (risco de efeito rebote!).`;
+    cond = `Dexametasona (${dexMg} VO ou IM) + NBZ com Adrenalina PURA 1 mg/mL (${adrMl} puro) + OBSERVAÇÃO OBRIGATÓRIA no PS por no mínimo 3 a 4 horas após a nebulização (risco de efeito rebote!).`;
   }
   out.innerHTML = `<div class="alert ${cls}" style="margin-top:10px;"><strong>Westley: ${lvl}</strong><br>${cond}</div>`;
 }

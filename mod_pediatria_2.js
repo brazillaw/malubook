@@ -52,7 +52,7 @@ function renderFluidoPed(ctx){
   const kcl19Etapa = (volEtapa / 1000) * kAlvo / 2.56;
   const sg5Etapa = Math.max(0, volEtapa - nacl20Etapa - kcl19Etapa);
   // VIG resultante em SG 5%: (mL/h * 5) / (6 * kg)
-  const vigPedSg5 = (mlhPed * 5) / (6 * P.kg);
+  const vigPedSg5 = P.kg > 0 ? (mlhPed * 5) / (6 * P.kg) : 0;
 
   const copyPedIso = `HIDRATAÇÃO VENOSA ISOTÔNICA (${F(P.kg,1)} kg • ${hollPct}% Holliday = ${vol24Ped} mL/24h):\n• Correr em ${etapas} etapa(s) de ${hPorEtapa}/${hPorEtapa}h em Bomba de Infusão a ${F(mlhPed,1)} mL/h:\n  - Soro Glicosado 5%: ${R(sg5Etapa,0)} mL\n  - NaCl 20% (3,4 mEq/mL): ${F(nacl20Etapa,1)} mL (Na⁺ ~${naAlvo} mEq/L)\n  - KCl 19,1% (2,56 mEq/mL): ${F(kcl19Etapa,1)} mL (K⁺ ~${kAlvo} mEq/L — iniciar SOMENTE após diurese confirmada!)`;
 
@@ -103,7 +103,7 @@ function renderFluidoPed(ctx){
         </div>
         <button class="btn-primary btn-block" data-action="u2-apply-holl">💧 Atualizar Prescrição por Etapas</button>
 
-        <div class="res-box" style="margin-top:12px;">
+        ${!P.hasKg ? `<div class="alert amber" style="margin-top:12px;"><strong>⚠️ Informe o Peso (kg) e a Idade na barra acima</strong> para montar o soro isotônico de Holliday-Segar por etapas.</div>` : `<div class="res-box" style="margin-top:12px;">
           <div class="res-big">Volume Total 24h: ${vol24Ped} mL/dia ➜ Bomba de Infusão: ${F(mlhPed, 1)} mL/h</div>
           <div class="muted">Holliday 100% basal: ${P.holl100} mL/d (teto 2.400 mL/d) • VIG entregue pelo SG 5%: ~${F(vigPedSg5, 2)} mg/kg/min</div>
           <div class="tpl-pre" style="margin-top:8px;background:var(--card);padding:10px;border-radius:8px;border:1px solid var(--border);">${esc(copyPedIso)}</div>
@@ -112,7 +112,7 @@ function renderFluidoPed(ctx){
             <button class="btn-copy" onclick="doCopy(${ctx.regCopy(copyPedIso,'Soro isotônico copiado!')})">📋 Copiar Prescrição</button>
             <button class="btn-outline btn-sm" data-action="send-rx-json" data-src="Hidratação Isotônica" data-items="${esc(JSON.stringify([copyPedIso]))}">+ Prescrição</button>
           </div>
-        </div>
+        </div>`}
       </div>
     ` : `
       <div class="card">
@@ -121,7 +121,7 @@ function renderFluidoPed(ctx){
           <strong>Fisiologia Neonatal (SBP):</strong> No <strong>1º e 2º dias de vida (D1/D2 precoce antes de diurese franca e perda ponderal fisiológica)</strong>, prescrever <strong>APENAS Glicose + Cálcio (SEM Sódio e SEM Potássio!)</strong>. A partir de 24–48h (com diurese &gt;1 mL/kg/h e Na⁺ sérico em queda/&lt;140): acrescentar <strong>Na⁺ 2–3 mEq/kg/dia</strong> e <strong>K⁺ 1–2 mEq/kg/dia</strong>.
         </div>
         <div class="form-grid-3">
-          <div class="field"><label>Peso do RN (kg)</label><input type="number" step="0.02" id="rn_fl_kg" value="${F(P.kg,2).replace(',','.')}"></div>
+          <div class="field"><label>Peso do RN (kg)</label><input type="number" step="0.02" id="rn_fl_kg" value="${P.hasKg ? F(P.kg,2).replace(',','.') : ''}" placeholder="Ex: 2.4"></div>
           <div class="field"><label>Dia de Vida</label>
             <select id="rn_fl_dia">
               <option value="1" ${P.idadeDias<=1?'selected':''}>D1 (0–24h: 60–80 mL/kg • SEM Na⁺/K⁺!)</option>
@@ -131,7 +131,7 @@ function renderFluidoPed(ctx){
               <option value="5" ${P.idadeDias>=5?'selected':''}>D5+ (130–150 mL/kg + Na/K/Ca)</option>
             </select>
           </div>
-          <div class="field"><label>Oferta Hídrica Total Desejada (mL/kg/dia)</label><input type="number" step="5" id="rn_fl_qt" value="${P.rnFator || (P.kg<1.5?80:70)}"></div>
+          <div class="field"><label>Oferta Hídrica Total Desejada (mL/kg/dia)</label><input type="number" step="5" id="rn_fl_qt" value="${(P.hasKg && P.rnFator) ? P.rnFator : ''}" placeholder="Ex: 80"></div>
           <div class="field"><label>VIG / TIG Alvo (mg/kg/min — Basal: 4 a 6)</label><input type="number" step="0.5" id="rn_fl_vig" value="5.0"></div>
           <div class="field"><label>Sódio — NaCl 20% (mEq/kg/dia)</label><input type="number" step="0.5" id="rn_fl_na" value="${P.idadeDias<=1?0:3}"></div>
           <div class="field"><label>Potássio — KCl 19,1% (mEq/kg/dia)</label><input type="number" step="0.5" id="rn_fl_k" value="${P.idadeDias<=1?0:2}"></div>
@@ -147,6 +147,7 @@ function renderFluidoPed(ctx){
 
 // ===== 7. ENFERMARIA & UTI PEDIÁTRICA (12 PROTOCOLOS + 24 FÁRMACOS EV) =====
 function getG3PedLiveDose(cond, P, ctx){
+  if (!P.hasKg) return '';
   const { F, R } = ctx;
   const kg = P.kg;
   if (cond.includes('PAC Grave')) return `Ampicilina 200 mg/kg/d (6/6h): ${R(Math.min(2000,kg*50),0)} mg/dose | Pen. Cristalina 200.000 UI/kg/d (4/4–6/6h): ${R(Math.min(4000000,kg*50000),0)} UI 6/6h | Se derrame/necrosante: + Oxacilina ${R(Math.min(2000,kg*50),0)} mg 6/6h (ou Clindamicina ${R(Math.min(600,kg*10),0)} mg 8/8h)`;
@@ -227,7 +228,7 @@ function renderEnfProt(ctx){
           <div class="kv-row kv-grid kv-exam"><span class="kv-lbl">Exames:</span><span class="kv-val">${esc(it.exames)}</span></div>
         </div>`;
       }).join('')}
-    ` : `
+    ` : (!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso e a Idade na barra acima</strong> para liberar a calculadora de 24 fármacos hospitalares EV/VO.</div>` : `
       <div class="card">
         <h3>💉 Calculadora Hospitalar — Enfermaria &amp; UTI Pediátrica (${F(kg,kg<5?2:1)} kg • ${P.faixa})</h3>
         <div class="tbl-wrap"><table class="med-tbl">
@@ -240,8 +241,7 @@ function renderEnfProt(ctx){
             </tr>`).join('')}
           </tbody>
         </table></div>
-      </div>
-    `}`;
+      </div>`)};
 }
 
 // ===== 8. CAD PEDIÁTRICA 48H (ISPAD) & INSULINOTERAPIA HOSPITALAR PEDIÁTRICA =====
@@ -270,7 +270,7 @@ function renderCadInsulinaPed(ctx){
         </div>
 
         <div class="form-grid-3">
-          <div class="field"><label>Peso da Criança (kg)</label><input type="number" step="0.5" id="cad_kg" value="${kg}"></div>
+          <div class="field"><label>Peso da Criança (kg)</label><input type="number" step="0.5" id="cad_kg" value="${P.hasKg ? kg : ''}" placeholder="Ex: 24"></div>
           <div class="field"><label>Gravidade / Déficit Estimado</label>
             <select id="cad_grau">
               <option value="5">CAD Leve (pH 7,20–7,29 / BIC 10–14) → Déficit 5% (50 mL/kg)</option>
@@ -284,9 +284,9 @@ function renderCadInsulinaPed(ctx){
               <option value="0.05">0,05 UI/kg/h (&lt;5 anos, CAD leve ou queda rápida de HGT)</option>
             </select>
           </div>
-          <div class="field"><label>Glicemia Atual (mg/dL)</label><input type="number" step="1" id="cad_glic" value="420"></div>
-          <div class="field"><label>Sódio Medido (mEq/L)</label><input type="number" step="1" id="cad_na" value="132"></div>
-          <div class="field"><label>Potássio Atual (mEq/L)</label><input type="number" step="0.1" id="cad_k" value="4.2"></div>
+          <div class="field"><label>Glicemia Atual (mg/dL)</label><input type="number" step="1" id="cad_glic" value="" placeholder="Ex: 420"></div>
+          <div class="field"><label>Sódio Medido (mEq/L)</label><input type="number" step="1" id="cad_na" value="" placeholder="Ex: 132"></div>
+          <div class="field"><label>Potássio Atual (mEq/L)</label><input type="number" step="0.1" id="cad_k" value="" placeholder="Ex: 4.2"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u2-calc-cad">⚡ Gerar Prescrição Completa da CAD (1ªh, 2ª–48ªh, K⁺, BIC Insulina &amp; Resgate Edema Cerebral)</button>
         <div id="cad_out"></div>
@@ -295,7 +295,7 @@ function renderCadInsulinaPed(ctx){
       <div class="card">
         <h3>🩸 Insulinoterapia Hospitalar Pediátrica — Enfermaria, Transição Pós-CAD &amp; Jejum/Pré-Op</h3>
         <div class="form-grid-3">
-          <div class="field"><label>Peso da Criança (kg)</label><input type="number" step="0.5" id="ihp_kg" value="${kg}"></div>
+          <div class="field"><label>Peso da Criança (kg)</label><input type="number" step="0.5" id="ihp_kg" value="${P.hasKg ? kg : ''}" placeholder="Ex: 24"></div>
           <div class="field"><label>Perfil / Fase Puberal (ou DTD prévia)</label>
             <select id="ihp_fator">
               <option value="0.4" ${P.idadeAnos<4?'selected':''}>Lactente / Pré-escolar &lt;4a ou Lua de Mel (0,4 UI/kg/d)</option>
@@ -343,8 +343,8 @@ function renderHemoHipo(ctx){
       <div class="card">
         <h3>🩸 Calculadora de Transfusão de Hemocomponentes em Pediatria (${F(kg,kg<5?2:1)} kg)</h3>
         <div class="form-grid-3">
-          <div class="field"><label>Hemoglobina Atual (g/dL)</label><input type="number" step="0.1" id="hm_hba" value="5.8"></div>
-          <div class="field"><label>Hemoglobina Alvo Desejada (g/dL — Falciforme ≤10!)</label><input type="number" step="0.1" id="hm_hbd" value="9.0"></div>
+          <div class="field"><label>Hemoglobina Atual (g/dL)</label><input type="number" step="0.1" id="hm_hba" value="" placeholder="Ex: 5.8"></div>
+          <div class="field"><label>Hemoglobina Alvo Desejada (g/dL — Falciforme ≤10!)</label><input type="number" step="0.1" id="hm_hbd" value="" placeholder="Ex: 9.0"></div>
           <div class="field" style="justify-content:flex-end;"><button class="btn-primary" data-action="u2-calc-hemo">🩸 Calcular Volume Exato CH</button></div>
         </div>
         <div id="hm_out"></div>
@@ -443,7 +443,7 @@ function renderUtipSsvv(ctx){
         <label class="chk-item" style="margin-top:4px;"><input type="checkbox" id="u2_pews_extra"><span><strong>+2 pontos adicionais:</strong> Necessidade de nebulização contínua / resgate a cada 15–20 min OU vômitos pós-operatórios persistentes</span></label>
         <div id="u2_pews_out" style="margin-top:10px;"></div>
       </div>
-    ` : `
+    ` : (!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso na barra acima</strong> para calcular fluxo de CNAF, Volume Corrente de VM e reposições eletrolíticas da UTIP.</div>` : `
       <div class="card">
         <h3>🌬️ Cateter Nasal de Alto Fluxo (CNAF) &amp; Parâmetros Iniciais de VM Pediátrica (${F(kg,1)} kg)</h3>
         <div class="form-grid">
@@ -479,8 +479,7 @@ function renderUtipSsvv(ctx){
             <tr><td><b>Hiponatremia Convulsiva / Grave</b><br><span class="muted">NaCl 3% = 11 mL NaCl 20% + 89 mL SF</span></td><td class="td-calc">Bolus 3 a 5 mL/kg (máx 150 mL) = <b>${R(Math.min(150,kg*3),0)} a ${R(Math.min(150,kg*5),0)} mL de NaCl 3%</b> EV em 15–20 min (teto variação 24h: ≤ 6–8 mEq/L!).</td></tr>
           </tbody>
         </table></div>
-      </div>
-    `}`;
+      </div>`)};
 }
 
 function recalcPEWS(){
@@ -539,6 +538,7 @@ function handleAction(action, target, ctx){
 
   // --- 6B. SORO NEONATAL + VIG/TIG EXATO (SG 5% + GLICOSE 50% OU SG 10% + GLICOSE 50%) ---
   if (action === 'u2-calc-rn-vig') {
+    if (!valN('rn_fl_kg') || !valN('rn_fl_qt')) { ctx.toast('Informe o Peso do RN (kg) e a Oferta Hídrica (mL/kg/dia).'); return true; }
     const kg = Math.max(0.35, valN('rn_fl_kg'));
     const dia = Number(valS('rn_fl_dia')) || 1;
     const qt = Math.max(40, valN('rn_fl_qt'));
@@ -616,12 +616,13 @@ function handleAction(action, target, ctx){
 
   // --- 8A. CAD PEDIÁTRICA 48H (ISPAD) ---
   if (action === 'u2-calc-cad') {
+    if (!valN('cad_kg') || !valN('cad_glic') || !valN('cad_na') || !valN('cad_k')) { ctx.toast('Informe Peso, Glicemia, Sódio e Potássio atuais da criança.'); return true; }
     const kg = Math.max(2, valN('cad_kg'));
     const defPct = Number(valS('cad_grau')) || 7;
     const insTx = parseFloat(valS('cad_ins_tx')) || 0.1;
-    const glic = valN('cad_glic') || 420;
-    const naMed = valN('cad_na') || 132;
-    const k = valN('cad_k') || 4.2;
+    const glic = valN('cad_glic');
+    const naMed = valN('cad_na');
+    const k = valN('cad_k');
 
     const naCorr = naMed + 1.6 * ((glic - 100) / 100);
     const osmEf = 2 * naMed + (glic / 18);
@@ -659,6 +660,7 @@ function handleAction(action, target, ctx){
 
   // --- 8B. NOVO MÓDULO: INSULINOTERAPIA HOSPITALAR PEDIÁTRICA ---
   if (action === 'u2-calc-ins-hosp') {
+    if (!valN('ihp_kg')) { ctx.toast('Informe o Peso da criança (kg).'); return true; }
     const kg = Math.max(2, valN('ihp_kg'));
     const fat = parseFloat(valS('ihp_fator')) || 0.7;
     const cen = valS('ihp_cen');
@@ -708,7 +710,9 @@ function handleAction(action, target, ctx){
   // --- 9A. CÁLCULO FINO DE CONCENTRADO DE HEMÁCIAS ---
   if (action === 'u2-calc-hemo') {
     const P = ctx.getPed();
+    if (!P.hasKg) { ctx.toast('Informe o Peso da criança na barra acima.'); return true; }
     const hba = valN('hm_hba'), hbd = valN('hm_hbd');
+    if (!hba || !hbd) { ctx.toast('Informe a Hemoglobina Atual e a Hemoglobina Alvo.'); return true; }
     const delta = Math.max(0, hbd - hba);
     // Fórmula prática: Volume CH (mL) = Peso (kg) × ΔHb × 3 a 4 (Ht da bolsa ~60-70%)
     const volMin = R(P.kg * delta * 3, 0);

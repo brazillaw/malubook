@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <title>MaluBook — Clínica, Pediatria, Neo &amp; Plantão</title>
 <meta name="description" content="Plataforma clínica unificada offline e sincronizada: Neonatologia, Pediatria, Adulto, GO, Sala Vermelha, Puericultura, Consultório, Ferramentas e Folhas A4.">
-<meta name="theme-color" content="#521024">
+<meta name="theme-color" id="metaThemeColor" content="#521024">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MaluBook">
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" id="linkFavicon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" id="linkAppleIcon" href="./icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -57,15 +57,15 @@
   --gutter:16px;
 }
 body.dark{
-  --navy:#1F0810;
-  --navy-dark:#130409;
-  --primary:#E88D9E;
-  --primary-hover:#F4A7B6;
-  --primary-soft:#26171D;
-  --banner-bd:#E5D6C1;
-  --teal:#E88D9E;
-  --teal-light:#2F1B23;
-  --teal-bg:#1F1318;
+  --navy:#0F1E36;
+  --navy-dark:#091324;
+  --primary:#7DD3FC;
+  --primary-hover:#BAE6FD;
+  --primary-soft:#162638;
+  --banner-bd:#7DD3FC;
+  --teal:#7DD3FC;
+  --teal-light:#1A2E44;
+  --teal-bg:#122030;
   --bg:#0E0E10;
   --card:#18181B;
   --white:#18181B;
@@ -106,28 +106,28 @@ ul.tight li{margin-bottom:4px;font-size:13.6px;}
 /* TELA DE PIN */
 #pin-screen{
   position:fixed;inset:0;z-index:9999;
-  background:radial-gradient(circle at top, #6E1D34 0%, #380916 70%);
+  background:radial-gradient(circle at top, var(--primary) 0%, var(--navy-dark) 72%);
   display:flex;align-items:center;justify-content:center;padding:20px;
 }
 .pin-card{
   background:#FFFFFF;color:#1E293B;border-radius:14px;padding:28px 24px 24px;width:100%;max-width:345px;
-  text-align:center;box-shadow:0 16px 38px rgba(0,0,0,.36);border:1px solid #EADCD7;
+  text-align:center;box-shadow:0 16px 38px rgba(0,0,0,.36);border:1px solid #E2E8F0;
 }
-.pin-icon{display:block;width:58px;height:58px;border-radius:14px;margin:0 auto 12px;object-fit:contain;background:#fff;padding:2px;border:1px solid #E5D6C1;}
-.pin-card h1{font-size:20px;font-weight:800;color:#521024;margin-bottom:3px;}
+.pin-icon{display:block;width:58px;height:58px;border-radius:14px;margin:0 auto 12px;object-fit:contain;background:#fff;padding:2px;border:1px solid #CBD5E1;}
+.pin-card h1{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:3px;}
 .pin-card p{font-size:12.8px;color:#64748B;margin-bottom:16px;}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:10px;}
 .pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #CBD5E1;background:#FFFFFF;transition:background .15s,border-color .15s;}
-.pin-dot.filled{background:#6E1D34;border-color:#6E1D34;}
+.pin-dot.filled{background:var(--primary);border-color:var(--primary);}
 .pin-dot.error{background:#DC2626;border-color:#DC2626;}
 .pin-msg{min-height:18px;font-size:12.5px;color:#B91C1C;font-weight:700;margin-bottom:12px;}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
 .pin-btn{
   height:52px;border-radius:9px;border:1px solid #E2E8F0;background:#F8FAFC;
-  font-size:19px;font-weight:700;color:#521024;transition:background .12s;
+  font-size:19px;font-weight:700;color:var(--navy);transition:background .12s;
 }
-.pin-btn:hover{background:#F3DCE2;}
-.pin-btn:active{background:#6E1D34;color:#fff;}
+.pin-btn:hover{background:var(--primary-soft);}
+.pin-btn:active{background:var(--primary);color:#fff;}
 .pin-btn.action{font-size:13.5px;color:#475569;font-weight:600;}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .shake{animation:shake .32s ease;}
@@ -162,7 +162,7 @@ ul.tight li{margin-bottom:4px;font-size:13.6px;}
 .search-wrap input::placeholder{color:#EADCD7;opacity:1;}
 .search-wrap input:focus{background:#FFFFFF;color:#1E293B;border-color:#FFFFFF;}
 .search-wrap input:focus::placeholder{color:#64748B;}
-.search-wrap:focus-within .search-ico{color:#6E1D34;}
+.search-wrap:focus-within .search-ico{color:var(--primary);}
 .search-clear{
   position:absolute;right:2px;top:50%;transform:translateY(-50%);width:32px;height:32px;background:none;border:none;
   color:#64748B;font-size:19px;line-height:1;display:none;
@@ -189,7 +189,7 @@ body.dark .sr-item .sr-title{color:#F8FAFC;}
   font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;
 }
 .mode-pill.sus{background:#065F46;color:#fff;border-color:#34D399;}
-.mode-pill.part{background:#872441;color:#fff;border-color:#E5D6C1;}
+.mode-pill.part{background:var(--primary);color:#fff;border-color:var(--sand);}
 .sync-pill{
   height:36px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.1);
   border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:700;
@@ -273,7 +273,7 @@ body.dark .pillar-tab.active i{color:#141417;}
   align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:600;
 }
 .sw-banner.show{display:flex;}
-.sw-banner button{background:#fff;color:#521024;border:none;border-radius:6px;padding:4px 11px;font-weight:800;font-size:12px;}
+.sw-banner button{background:#fff;color:var(--navy);border:none;border-radius:6px;padding:4px 11px;font-weight:800;font-size:12px;}
 
 /* BARRA DE PACIENTE VINCULADO / MODO AVULSO */
 .pt-strip-wrap{max-width:1380px;width:100%;margin:12px auto 0;padding:0 var(--gutter);}
@@ -306,7 +306,7 @@ body.dark .pt-name{color:#F8FAFC;}
 .mod-topbar-title{font-size:17px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px;}
 body.dark .mod-topbar-title{color:#F8FAFC;}
 
-/* BOTÕES SÓBRIOS (ESTILO APP_PLANTAO COM CORES MALUBOOK) */
+/* BOTÕES SÓBRIOS E COMPONENTES CLÍNICOS */
 .btn-primary{background:var(--primary);color:#fff;border:1px solid var(--primary);border-radius:8px;padding:8px 14px;font-weight:700;font-size:13px;transition:background .12s;}
 .btn-primary:hover{background:var(--primary-hover);}
 body.dark .btn-primary{color:#141417;}
@@ -577,32 +577,32 @@ body.dark .bros-kpi .bk-v,body.dark .vm-kpi .vk-v{color:#F8FAFC;}
 .sheet-banner .sb-title{font-size:18px;font-weight:800;margin:2px 0;}
 .sheet-banner .sb-sub{font-size:12px;color:#F8FAFC;}
 .sheet-pid{font-size:12px;color:#475569;border-bottom:1px solid #E2E8F0;padding-bottom:7px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:14px;}
-.sheet-h{font-size:13.5px;font-weight:800;color:#6E1D34;margin:10px 0 4px;}
+.sheet-h{font-size:13.5px;font-weight:800;color:var(--primary);margin:10px 0 4px;}
 .sheet-p{font-size:13px;margin-bottom:4px;color:#1E293B;}
 .dd-combo{display:flex;flex-direction:column;gap:4px;}
-.dd-combo select{width:100%;padding:5px 7px;border:1.5px solid #B67B88;border-radius:6px;background:#FDF6F7;color:#521024;font-weight:700;font-size:12.2px;}
-.dd-combo input.dd-edit{width:100%;padding:5px 7px;border:1px dashed #B67B88;border-radius:6px;background:#fff;color:#1E293B;font-weight:600;font-size:12.4px;}
-.dd-print-text{display:none;font-weight:700;color:#521024;font-size:12px;}
+.dd-combo select{width:100%;padding:5px 7px;border:1.5px solid var(--rose);border-radius:6px;background:var(--teal-bg);color:var(--navy);font-weight:700;font-size:12.2px;}
+.dd-combo input.dd-edit{width:100%;padding:5px 7px;border:1px dashed var(--rose);border-radius:6px;background:#fff;color:#1E293B;font-weight:600;font-size:12.4px;}
+.dd-print-text{display:none;font-weight:700;color:var(--navy);font-size:12px;}
 
 .infog-card{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#fff;color:#1E293B;box-shadow:0 2px 8px rgba(15,23,42,.08);margin-top:8px;}
 .infog-hd{padding:14px 16px;color:#fff;}
 .infog-card.mode-sus .infog-hd{background:#1B365D;}
-.infog-card.mode-part .infog-hd{background:#6E1D34;}
+.infog-card.mode-part .infog-hd{background:var(--primary);}
 .infog-kicker{font-size:10.5px;letter-spacing:.7px;text-transform:uppercase;opacity:.88;font-weight:800;}
 .infog-title{font-size:18px;font-weight:800;margin:3px 0 2px;}
 .infog-sub{font-size:12.5px;opacity:.92;}
 .infog-body{padding:14px 16px;display:grid;gap:10px;}
 .infog-step{display:flex;gap:11px;align-items:flex-start;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:10px 12px;}
-.infog-card.mode-part .infog-step{background:#FDF8F6;border-color:#EADCD7;}
+.infog-card.mode-part .infog-step{background:var(--sand-soft);border-color:var(--border);}
 .infog-num{width:28px;height:28px;border-radius:50%;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .infog-card.mode-sus .infog-num{background:#0E627A;}
-.infog-card.mode-part .infog-num{background:#6E1D34;}
+.infog-card.mode-part .infog-num{background:var(--primary);}
 .infog-st-t{font-weight:800;font-size:13.8px;color:#0F172A;margin-bottom:2px;}
 .infog-st-d{font-size:12.8px;color:#334155;line-height:1.45;}
 .infog-note{padding:9px 12px;border-radius:8px;font-size:12.5px;font-weight:700;background:#EDF6FA;color:#0E627A;border:1px solid #B9D8E3;}
-.infog-card.mode-part .infog-note{background:#F9ECEF;color:#6E1D34;border:1px solid #E5C5CD;}
-.infog-ft{padding:10px 16px;border-top:2px solid #6E1D34;background:#FDF8F6;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11.5px;color:#475569;}
-.infog-ft strong{color:#6E1D34;}
+.infog-card.mode-part .infog-note{background:var(--primary-soft);color:var(--primary);border:1px solid var(--border);}
+.infog-ft{padding:10px 16px;border-top:2px solid var(--primary);background:var(--sand-soft);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:11.5px;color:#475569;}
+.infog-ft strong{color:var(--primary);}
 
 /* DIALOG DE MÓDULOS, MODAIS, BOTTOM NAV & TOAST */
 dialog.mod-menu{
@@ -632,7 +632,7 @@ body.dark .modal-hd h3{color:#F8FAFC;}
 
 #toast{
   position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,6px);
-  background:#380916;color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;
+  background:var(--navy-dark);color:#fff;padding:10px 18px;border-radius:9px;font-size:13px;font-weight:700;
   box-shadow:0 8px 24px rgba(15,23,42,.3);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9000;
 }
 #toast.show{opacity:1;transform:translate(-50%,0);}
@@ -708,7 +708,7 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   color:#1E293B;background:#fff;
 }
 #printSheet .ps-title{
-  font-size:11.6pt;font-weight:800;color:#6E1D34;margin:0 0 4px 0;
+  font-size:11.6pt;font-weight:800;color:var(--primary);margin:0 0 4px 0;
   border-bottom:1.5px solid #CBD5E1;padding-bottom:3px;text-transform:uppercase;letter-spacing:.3px;
 }
 #printSheet.clean-mode .ps-title{color:#1E293B;}
@@ -807,20 +807,63 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   body:not(.doc-printing) .dd-combo select,body:not(.doc-printing) .dd-combo input.dd-edit{display:none !important;}
   body:not(.doc-printing) .dd-print-text{display:block !important;}
 }
+
+/* MENU INTERNO DE PERSONALIZAÇÃO (LOGO, CABEÇALHO, RODAPÉ, TIMBRADO & CORES) */
+.theme-swatch-row{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;}
+.theme-swatch{
+  display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:9px;
+  border:2px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-size:12.8px;
+}
+.theme-swatch.active{border-color:var(--primary);background:var(--primary-soft);color:var(--navy);}
+body.dark .theme-swatch.active{color:#F8FAFC;}
+.theme-dot{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.18);flex-shrink:0;}
+.a4-mini-preview{
+  background:#FFFFFF;color:#1E293B;border:1px solid #CBD5E1;border-radius:8px;
+  width:100%;max-width:440px;margin:8px auto 4px;box-shadow:0 4px 14px rgba(15,23,42,.08);
+  display:flex;flex-direction:column;justify-content:space-between;min-height:290px;overflow:hidden;
+}
+.a4-mini-strip{width:100%;display:block;object-fit:contain;background:#fff;}
+.a4-mini-body{padding:12px 16px;font-size:11.5px;line-height:1.45;color:#334155;flex:1;}
+
+.research-bar{
+  display:none;background:var(--card);border-bottom:2px solid var(--primary);
+  box-shadow:0 6px 18px rgba(15,23,42,.12);padding:10px var(--gutter);
+}
+.research-bar.open{display:block;}
+.research-shell{max-width:1200px;margin:0 auto;display:grid;gap:8px;}
+.research-row{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.research-inp{
+  flex:1;min-width:210px;height:36px;padding:0 12px;border:1.5px solid var(--border);
+  border-radius:8px;background:var(--zebra);color:var(--text);font-weight:600;
+}
+.research-inp:focus{outline:none;border-color:var(--primary);background:var(--card);}
+.res-ia-box{
+  background:var(--primary-soft);border:1px solid var(--border);border-left:4px solid var(--primary);
+  border-radius:9px;padding:10px 12px;font-size:13.2px;line-height:1.5;white-space:pre-wrap;
+}
+#printSheet .ps-sign-img{
+  display:block;max-height:15mm;max-width:58mm;margin:0 auto 1.5mm auto;object-fit:contain;
+}
 </style>
+<style id="dynamicThemeStyle"></style>
 </head>
 <body>
 
-<!-- BLOQUEIO POR PIN (0400) -->
+<!-- BLOQUEIO POR PIN (CONFIGURÁVEL EM ⚙️ PERSONALIZAR) -->
 <div id="pin-screen">
   <div class="pin-card" id="pin-card">
-    <img class="pin-icon" src="./icon-192.png" alt="MaluBook" width="58" height="58">
-    <h1>MaluBook</h1>
-    <p>Plantão, Pediatria, Neo, Adulto, GO &amp; Consultório</p>
+    <img class="pin-icon" id="pinLogoImg" src="./icon-192.png" alt="Logo" width="58" height="58">
+    <h1 id="pinAppTitle">MaluBook</h1>
+    <p id="pinAppSub" style="margin-bottom:6px;">Plantão, Pediatria, Neo, Adulto, GO &amp; Consultório</p>
+    <div id="pinDefaultHint" style="font-size:11.5px;color:#64748B;background:#F1F5F9;border-radius:6px;padding:4px 8px;margin-bottom:12px;">PIN inicial padrão: <strong>1234</strong> <span style="opacity:.85;">(altere ou desative em ⚙️)</span></div>
     <div class="pin-dots" id="pin-dots">
       <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
     </div>
     <div class="pin-msg" id="pin-msg"></div>
+    <div id="pinVaultWrap" style="display:none;margin-bottom:10px;text-align:left;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:7px 9px;">
+      <label style="display:block;font-size:11px;font-weight:800;color:#334155;margin-bottom:3px;">🔐 Chave dos Prontuários (AES-256 • opcional p/ Modo Avulso)</label>
+      <input type="password" id="pinVaultPass" placeholder="Digite p/ destrancar fichas ou deixe vazio" autocomplete="off" style="width:100%;height:32px;padding:0 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+    </div>
     <div class="pin-pad">
       <button class="pin-btn" data-pin="1">1</button>
       <button class="pin-btn" data-pin="2">2</button>
@@ -841,11 +884,11 @@ body.dark .modal-hd h3{color:#F8FAFC;}
 <!-- SHELL UNIFICADO DO APLICATIVO -->
 <div id="app">
   <div class="sw-banner" id="swUpdateBanner">
-    <span>✨ Nova versão do MaluBook disponível em cache!</span>
+    <span>✨ Nova versão do <span id="swAppName">aplicativo</span> disponível em cache!</span>
     <button data-action="apply-sw-update">Atualizar Agora</button>
   </div>
   <div class="sw-banner" id="installBar">
-    <span>📲 Instalar <strong>MaluBook</strong> como aplicativo offline neste aparelho</span>
+    <span>📲 Instalar <strong id="instAppName">MaluBook</strong> como aplicativo offline neste aparelho</span>
     <button data-action="trigger-install">Instalar</button>
     <button style="background:rgba(255,255,255,.2);color:#fff;" data-action="dismiss-install">✕</button>
   </div>
@@ -853,9 +896,9 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   <header class="topbar">
     <div class="topbar-inner">
       <button class="brand" data-action="go-home" title="Início da Unidade">
-        <img src="./icon-192.png" alt="MaluBook" width="30" height="30">
-        <strong class="brand-txt">MaluBook</strong>
-        <span>Plantão &amp; Consultório</span>
+        <img id="topLogoImg" src="./icon-192.png" alt="Logo" width="30" height="30">
+        <strong class="brand-txt" id="topAppName">MaluBook</strong>
+        <span id="topAppSub">Plantão &amp; Consultório</span>
       </button>
 
       <div class="search-wrap" id="gsearchWrap">
@@ -865,12 +908,14 @@ body.dark .modal-hd h3{color:#F8FAFC;}
         <div class="search-results" id="search-results"></div>
       </div>
 
-      <button class="mode-pill sus" id="btnBrandMode" data-action="toggle-brand" title="Alternar impressão entre Modo SUS (100% limpo) e Consultório (com timbrado.jpg)">🏥 SUS</button>
-      <button class="sync-pill" id="btnSyncTop" data-action="go-sync" title="Sincronização Google Drive (Prontuários)">
+      <button class="mode-pill sus" id="btnBrandMode" data-action="toggle-brand" title="Alternar impressão entre Modo SUS (100% limpo) e Modo Consultório (com seu timbrado/dados)">🏥 SUS</button>
+      <button class="sync-pill" id="btnSyncTop" data-action="go-sync" title="Backup & Sincronização Google Drive (Prontuários)">
         <span class="sync-dot" id="syncDot"></span>
         <span class="sync-lbl" id="syncTopLbl">Drive</span>
       </button>
+      <button class="icon-btn" id="btnTopResearch" data-action="toggle-research" title="Pesquisa Clínica Discreta: IA Interna, UpToDate, Pedbook, MDCalc e Gemini">🔎</button>
       <button class="icon-btn" id="btnTopTimer" data-action="toggle-timer" title="Central de Cronômetros: Avulso (FC/FR), Reanimação Neonatal e RCP 110 bpm">⏱️<span id="topTimerMini" style="font-size:11.5px;font-variant-numeric:tabular-nums;display:none;"></span></button>
+      <button class="icon-btn" id="btnTopCustom" data-action="go-personalizar" title="Personalizar App: Nome, Dados Médicos, RQE, Logo, Timbrado, Integrações e Memed">⚙️</button>
       <button class="icon-btn" data-action="toggle-dark" title="Alternar Modo Escuro">🌙</button>
       <button class="icon-btn" data-action="lock-app" title="Bloquear tela por PIN">🔒<span class="lock-lbl">Bloquear</span></button>
     </div>
@@ -891,6 +936,31 @@ body.dark .modal-hd h3{color:#F8FAFC;}
       <button class="mod-all" data-action="open-unit-dialog" aria-haspopup="dialog">☰ Todos</button>
     </div>
   </nav>
+
+  <!-- GAVETA DISCRETA DE SUPORTE À DECISÃO & LITERATURA (IA INTERNA + UPTODATE / PEDBOOK / MDCALC / GEMINI) -->
+  <div class="research-bar" id="researchBar">
+    <div class="research-shell">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:12.5px;font-weight:800;color:var(--navy);">🔎 Suporte Clínico &amp; Literatura <span class="muted" style="font-weight:600;">(pesquisa discreta integrada à interface)</span></div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <label style="font-size:11.8px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="resPopupMode" checked> Janela compacta discreta (PC)
+          </label>
+          <button class="btn-outline btn-sm" data-action="toggle-research" style="min-height:26px;padding:2px 8px;">✕</button>
+        </div>
+      </div>
+      <div class="research-row">
+        <input type="text" class="research-inp" id="resQueryInp" placeholder="Digite conduta, interação, dose, síndrome ou escore e escolha a fonte..." autocomplete="off">
+        <button class="btn-primary btn-sm" data-action="res-ask-ia" title="Responde aqui dentro da própria tela sem abrir nenhuma aba externa!">✨ Consultar IA Interna</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="uptodate" title="Busca direta no UpToDate (usa seu login salvo no aparelho)">📘 UpToDate</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="pedbook" title="Abre o Pedbook (copia o termo p/ busca rápida)">🧸 Pedbook</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="mdcalc" title="Busca direta no MDCalc">🧮 MDCalc</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="gemini" title="Copia a pergunta e abre o Gemini">♊ Gemini</button>
+        <button class="btn-outline btn-sm" id="btnResExtra" data-action="res-ext" data-site="extra" style="display:none;">🔗 Favorito</button>
+      </div>
+      <div id="resIaOut" style="display:none;"></div>
+    </div>
+  </div>
 
   <!-- CENTRAL DE CRONÔMETROS: AVULSO (FC/FR) • REANIMAÇÃO NEONATAL • RCP (110 BPM + 2 MIN) -->
   <div class="timer-bar" id="timerBar">
@@ -985,16 +1055,23 @@ body.dark .modal-hd h3{color:#F8FAFC;}
 (function(){
 'use strict';
 
-const CFG = window.MALUBOOK_CONFIG || {
+const CFG = Object.assign({
+  APP_DEFAULT_NAME: 'MaluBook',
+  DEFAULT_THEME: 'bordo',
+  PIN_PRECONFIGURED: true,
+  UNLOCK_SESSION_KEY: 'malubook_unlocked',
+  HAS_BUILTIN_TIMBRADO: true,
+  MEMED_PRESCRIBER_DEFAULT: '295794SP',
   PIN_CODE: '0400',
   STORE_KEY: 'neo2026_pwa_state_v1',
+  BRAND_KEY: 'malubook_branding_v1',
   DEFAULT_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwcPRSwTfdKKFPgkPC5cq25KcwI9dqtroH9e9lCS10xc6OBJdlAR0_c2t2AdZUVNAQu/exec',
   DEFAULT_FOLDER_URL: 'https://drive.google.com/drive/folders/1pNKAeZfcWykPSp6nEssCkvCgWjHHE7Hn?usp=drive_link',
   DEFAULT_FOLDER_ID: '1pNKAeZfcWykPSp6nEssCkvCgWjHHE7Hn',
   AUTO_SYNC_INTERVAL_MS: 30 * 60 * 1000,
   AUTO_SYNC_DEBOUNCE_MS: 3500,
-  DOCTOR: { name:'Dra. Maria Luiza Gorga', role:'Médica', crm:'CRM/SP 295.794', contact:'(11) 99417-5324 • clinicamalugorga@gmail.com' }
-};
+  DOCTOR: { name:'Dra. Maria Luiza Gorga', role:'Médica', crm:'CRM/SP 295.794', rqe:'', address:'Av. Paulista, 91, cj. 905 - São Paulo/SP', contact:'(11) 99417-5324 • clinicamalugorga@gmail.com' }
+}, window.MALUBOOK_CONFIG || {});
 
 // ===== REGISTRO GLOBAL DAS 7 UNIDADES =====
 const UNIT_META = {
@@ -1030,12 +1107,15 @@ const safeStorage = {
 function defaultState(){
   return {
     patients: [],
+    encryptedPatients: [],
+    vaultMeta: { enabled: false, salt: '', verifierIv: '', verifierCt: '' },
     deletedIds: [],
     activePatientId: null,
     checklists: { sala:{}, aloj:{}, down:{}, gastro:{}, orelha:{}, go_cartao:{}, sv_chk:{}, sv_meta:{} },
     sync: {
       folderId: CFG.DEFAULT_FOLDER_URL,
       scriptUrl: CFG.DEFAULT_SCRIPT_URL,
+      syncToken: '',
       apiKey: '',
       autoWifi: true,
       lastSync: ''
@@ -1045,6 +1125,10 @@ function defaultState(){
   };
 }
 
+let _vaultKey = null;     // Chave AES-256-GCM mantida APENAS em memória RAM volátil desta aba
+let _vaultLocked = false; // True quando vaultMeta.enabled===true e a chave ainda não foi digitada na sessão
+const _encCache = {};     // Cache em memória id -> { updatedAt, env } p/ escrita rápida sem texto puro
+
 let state = defaultState();
 try {
   const saved = safeStorage.get(CFG.STORE_KEY);
@@ -1052,21 +1136,180 @@ try {
     const parsed = JSON.parse(saved);
     state = Object.assign(defaultState(), parsed);
     state.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
+    state.encryptedPatients = Array.isArray(parsed.encryptedPatients) ? parsed.encryptedPatients : [];
+    state.vaultMeta = Object.assign(defaultState().vaultMeta, parsed.vaultMeta || {});
     state.checklists = Object.assign(defaultState().checklists, parsed.checklists || {});
     state.sync = Object.assign(defaultState().sync, parsed.sync || {});
     if (!state.sync.folderId) state.sync.folderId = CFG.DEFAULT_FOLDER_URL;
     if (!state.sync.scriptUrl) state.sync.scriptUrl = CFG.DEFAULT_SCRIPT_URL;
+    if (state.vaultMeta && state.vaultMeta.enabled) {
+      // Se havia registros antigos não cifrados por migração, mantém trancado até informar a chave
+      state.patients = [];
+      _vaultLocked = true;
+    }
   }
 } catch(e){}
 if (state.dark) document.body.classList.add('dark');
 
+// ===== PERSONALIZAÇÃO INTERNA (NOME, CORES, PIN, DADOS MÉDICOS, LOGO, CABEÇALHO & RODAPÉ A4) =====
+const THEME_PALETTES = {
+  azul: {
+    label: 'Azul Clínico (Padrão)', dot: '#0E627A',
+    light: { navy:'#1B365D', navyDark:'#102440', primary:'#0E627A', hover:'#0B4F63', soft:'#EDF6FA', tealLight:'#D8EBF2', tealBg:'#F3F9FC', rose:'#6497B1', sand:'#D8E6F0', sandSoft:'#F3F8FB' },
+    dark:  { navy:'#0F1E36', navyDark:'#091324', primary:'#7DD3FC', hover:'#BAE6FD', soft:'#162638', tealLight:'#1A2E44', tealBg:'#122030', bannerBd:'#7DD3FC' }
+  },
+  esmeralda: {
+    label: 'Verde Esmeralda', dot: '#047857',
+    light: { navy:'#064E3B', navyDark:'#032E22', primary:'#047857', hover:'#065F46', soft:'#ECFDF5', tealLight:'#D1FAE5', tealBg:'#F2FBF7', rose:'#6EE7B7', sand:'#D1FAE5', sandSoft:'#F3FAF6' },
+    dark:  { navy:'#07291F', navyDark:'#031711', primary:'#34D399', hover:'#6EE7B7', soft:'#102920', tealLight:'#14382B', tealBg:'#0D211A', bannerBd:'#34D399' }
+  },
+  bordo: {
+    label: 'Bordô Clássico', dot: '#6E1D34',
+    light: { navy:'#521024', navyDark:'#380916', primary:'#6E1D34', hover:'#872441', soft:'#F9ECEF', tealLight:'#F3DCE2', tealBg:'#FDF6F7', rose:'#B67B88', sand:'#E5D6C1', sandSoft:'#FAF6F0' },
+    dark:  { navy:'#1F0810', navyDark:'#130409', primary:'#E88D9E', hover:'#F4A7B6', soft:'#26171D', tealLight:'#2F1B23', tealBg:'#1F1318', bannerBd:'#E5D6C1' }
+  },
+  grafite: {
+    label: 'Grafite & Ardósia', dot: '#334155',
+    light: { navy:'#0F172A', navyDark:'#090E1A', primary:'#334155', hover:'#1E293B', soft:'#F1F5F9', tealLight:'#E2E8F0', tealBg:'#F8FAFC', rose:'#94A3B8', sand:'#CBD5E1', sandSoft:'#F8FAFC' },
+    dark:  { navy:'#090D16', navyDark:'#05070C', primary:'#CBD5E1', hover:'#F1F5F9', soft:'#1E293B', tealLight:'#273449', tealBg:'#151C28', bannerBd:'#CBD5E1' }
+  },
+  violeta: {
+    label: 'Índigo & Violeta', dot: '#5B21B6',
+    light: { navy:'#2E1065', navyDark:'#1D0942', primary:'#5B21B6', hover:'#4C1D95', soft:'#F5F3FF', tealLight:'#EDE9FE', tealBg:'#FAF8FF', rose:'#A78BFA', sand:'#E9D5FF', sandSoft:'#FAF7FF' },
+    dark:  { navy:'#170936', navyDark:'#0D0421', primary:'#C4B5FD', hover:'#DDD6FE', soft:'#23183B', tealLight:'#2D1E4A', tealBg:'#1A112E', bannerBd:'#C4B5FD' }
+  }
+};
+
+function defaultBrand(){
+  const dCfg = CFG.DOCTOR || {};
+  return {
+    appName: CFG.APP_DEFAULT_NAME || 'MedBook',
+    appSub: 'Plantão & Consultório',
+    theme: CFG.DEFAULT_THEME || 'azul',
+    pinRequired: true,
+    pinCode: String(CFG.PIN_CODE || '1234'),
+    pinChangedOnce: Boolean(CFG.PIN_PRECONFIGURED),
+    doctor: {
+      name: dCfg.name || '',
+      role: dCfg.role || '',
+      crm: dCfg.crm || '',
+      rqe: dCfg.rqe || '',
+      address: dCfg.address || '',
+      contact: dCfg.contact || ''
+    },
+    logoData: '',
+    headerData: '',
+    footerData: '',
+    signatureData: '',
+    showSignImg: false,
+    useBuiltinTimbrado: Boolean(CFG.HAS_BUILTIN_TIMBRADO),
+    timbTopPct: 12,
+    timbBotPct: 9,
+    stripAlign: 'center',
+    compactPopup: true,
+    pdfSigner: 'iti', // 'iti' | 'vidaas' | 'birdid'
+    memedPrescriberId: CFG.MEMED_PRESCRIBER_DEFAULT || '',
+    links: {
+      pedbook: 'https://pedbook.com.br',
+      extraLabel: '',
+      extraUrl: ''
+    }
+  };
+}
+
+let customBrand = defaultBrand();
+try {
+  const savedBr = safeStorage.get(CFG.BRAND_KEY || 'medbook_branding_v1');
+  if (savedBr) {
+    const parsedBr = JSON.parse(savedBr);
+    customBrand = Object.assign(defaultBrand(), parsedBr);
+    customBrand.doctor = Object.assign(defaultBrand().doctor, (parsedBr && parsedBr.doctor) || {});
+    customBrand.links = Object.assign(defaultBrand().links, (parsedBr && parsedBr.links) || {});
+  }
+} catch(e){}
+
+let DEFAULT_APP_TITLE = 'MaluBook — Clínica, Pediatria, Neo & Plantão';
+
+function saveBrand(){
+  try {
+    safeStorage.set(CFG.BRAND_KEY || 'medbook_branding_v1', JSON.stringify(customBrand));
+  } catch(e) {
+    toast('⚠️ Imagem muito pesada para o armazenamento local. Tente uma imagem menor.');
+  }
+}
+
+function applyBrandingToRuntime(){
+  const pal = THEME_PALETTES[customBrand.theme] || THEME_PALETTES.azul;
+  const L = pal.light, D = pal.dark;
+  const stEl = document.getElementById('dynamicThemeStyle');
+  if (stEl) {
+    stEl.textContent = `:root{--navy:${L.navy};--navy-dark:${L.navyDark};--primary:${L.primary};--primary-hover:${L.hover};--primary-soft:${L.soft};--banner-bd:${L.primary};--teal:${L.primary};--teal-light:${L.tealLight};--teal-bg:${L.tealBg};--rose:${L.rose};--sand:${L.sand};--sand-soft:${L.sandSoft};}` +
+      `body.dark{--navy:${D.navy};--navy-dark:${D.navyDark};--primary:${D.primary};--primary-hover:${D.hover};--primary-soft:${D.soft};--banner-bd:${D.bannerBd};--teal:${D.primary};--teal-light:${D.tealLight};--teal-bg:${D.tealBg};}`;
+  }
+  const metaTc = document.getElementById('metaThemeColor');
+  if (metaTc) metaTc.setAttribute('content', L.navy);
+
+  const aName = String(customBrand.appName || 'MedBook').trim() || 'MedBook';
+  const aSub = String(customBrand.appSub || 'Plantão & Consultório').trim();
+  DEFAULT_APP_TITLE = aSub ? `${aName} — ${aSub}` : aName;
+  if (!document.body.classList.contains('doc-printing')) {
+    document.title = DEFAULT_APP_TITLE;
+  }
+
+  CFG.PIN_CODE = String(customBrand.pinCode || '1234').trim() || '1234';
+  CFG.DOCTOR = Object.assign({ name:'', role:'', crm:'', rqe:'', address:'', contact:'' }, customBrand.doctor || {});
+  if (window.MEDBOOK_CONFIG) {
+    window.MEDBOOK_CONFIG.PIN_CODE = CFG.PIN_CODE;
+    window.MEDBOOK_CONFIG.DOCTOR = CFG.DOCTOR;
+  }
+  if (window.MALUBOOK_CONFIG) {
+    window.MALUBOOK_CONFIG.PIN_CODE = CFG.PIN_CODE;
+    window.MALUBOOK_CONFIG.DOCTOR = CFG.DOCTOR;
+  }
+  const extraBtn = document.getElementById('btnResExtra');
+  if (extraBtn) {
+    const exL = customBrand.links && customBrand.links.extraLabel ? customBrand.links.extraLabel.trim() : '';
+    const exU = customBrand.links && customBrand.links.extraUrl ? customBrand.links.extraUrl.trim() : '';
+    extraBtn.style.display = (exL && exU) ? 'inline-flex' : 'none';
+    if (exL) extraBtn.textContent = '🔗 ' + exL;
+  }
+  const popChk = document.getElementById('resPopupMode');
+  if (popChk) popChk.checked = customBrand.compactPopup !== false;
+  const pvWrap = document.getElementById('pinVaultWrap');
+  if (pvWrap) pvWrap.style.display = (state.vaultMeta && state.vaultMeta.enabled) ? 'block' : 'none';
+
+  const logoSrc = customBrand.logoData || './icon-192.png';
+  ['pinLogoImg', 'topLogoImg'].forEach(id => {
+    const im = document.getElementById(id);
+    if (im) { im.src = logoSrc; im.alt = aName; }
+  });
+  ['linkFavicon', 'linkAppleIcon'].forEach(id => {
+    const lk = document.getElementById(id);
+    if (lk) lk.href = logoSrc;
+  });
+  const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTxt('pinAppTitle', aName);
+  setTxt('pinAppSub', aSub || 'Plantão, Pediatria, Neo, Adulto, GO & Consultório');
+  setTxt('topAppName', aName);
+  setTxt('topAppSub', aSub);
+  setTxt('swAppName', aName);
+  setTxt('instAppName', aName);
+
+  const hintEl = document.getElementById('pinDefaultHint');
+  if (hintEl) {
+    hintEl.style.display = (!customBrand.pinChangedOnce && CFG.PIN_CODE === '1234') ? 'block' : 'none';
+  }
+  _timbradoSlices = null;
+  _timbradoLoadPromise = null;
+}
+
 // Estado volátil das calculadoras rápidas (Modo Avulso ou Sincronizado ao Paciente)
 const STATE = {
-  ped: { kg: 15, g: '', anos: 4, meses: 0, dias: 0, igSem: 39, ibuApres: '100', hollPct: 100, etapas: 4, vigAlvo: 4, naAlvo: 140, kAlvo: 20, revVazao: 25, revConc: 5 },
-  ad:  { kg: 70, idade: 60, cr: 1.2, sexo: 'Homem', altCm: 170, pesoPred: 65, fatorIns: 0.4, dieta: 'Oral', actPerfil: 'Homem Adulto', naHipo: 118, metaHipo: 6, naHiper: 158, metaHiper: 8, solVol: 500, convVol: 1000, convH: 8 },
-  gest:{ idade: 28, pesoAtual: 68, pesoPre: 62, altCm: 163, dum: '', usgData: '', usgSem: 8, usgDias: 0, ccnMm: '', auCm: '' },
-  vm:  { idade: 60, sexo: 'Homem', altCm: 170, pesoReal: 70, pesoPed: 15, modo: 'protetora', cenario: 'sara' },
-  brosCm: 85,
+  ped: { kg: '', g: '', anos: '', meses: '', dias: '', igSem: '', ibuApres: '100', hollPct: 100, etapas: 4, vigAlvo: 4, naAlvo: 140, kAlvo: 20, revVazao: '', revConc: '' },
+  ad:  { kg: '', idade: '', cr: '', sexo: 'Homem', altCm: '', pesoPred: 0, fatorIns: 0.4, dieta: 'Oral', actPerfil: 'Homem Adulto', naHipo: '', metaHipo: 6, naHiper: '', metaHiper: 8, solVol: 500, convVol: '', convH: '' },
+  gest:{ idade: '', pesoAtual: '', pesoPre: '', altCm: '', dum: '', usgData: '', usgSem: '', usgDias: '', ccnMm: '', auCm: '' },
+  vm:  { idade: '', sexo: 'Homem', altCm: '', pesoReal: '', pesoPed: '', modo: 'protetora', cenario: 'sara' },
+  brosCm: '',
   doc4Idx: 0,
   doc4Patient: '',
   doc4Date: new Date().toLocaleDateString('pt-BR'),
@@ -1074,15 +1317,28 @@ const STATE = {
   doc4DengueKg: '',
   doc4Selections: {},
   ocrText: {
-    mrpa: '138x88\n142x90\n136x84\n140x86\n132x80',
-    hgt: '64 112 185 210 148 92 245',
-    lab: 'Hb 11,2\nPlaq 118000\nNa 126\nK 6,1\nCr 2,1\nCa 7,6\nAlb 3,0\npH 7,28\npCO2 28\nBic 13\nCl 100',
+    mrpa: '',
+    hgt: '',
+    lab: '',
     raw: ''
   },
   filterText: '',
   dilFilter: '',
   evoDraft: ''
 };
+
+function resetLiveStateToBlank(){
+  STATE.ped.kg = ''; STATE.ped.g = ''; STATE.ped.anos = ''; STATE.ped.meses = ''; STATE.ped.dias = ''; STATE.ped.igSem = '';
+  STATE.ad.kg = ''; STATE.ad.idade = ''; STATE.ad.cr = ''; STATE.ad.altCm = ''; STATE.ad.pesoPred = 0;
+  STATE.gest.idade = ''; STATE.gest.pesoAtual = ''; STATE.gest.pesoPre = ''; STATE.gest.altCm = ''; STATE.gest.dum = ''; STATE.gest.usgData = ''; STATE.gest.usgSem = ''; STATE.gest.usgDias = '';
+  STATE.vm.idade = ''; STATE.vm.altCm = ''; STATE.vm.pesoReal = ''; STATE.vm.pesoPed = '';
+  STATE.brosCm = '';
+  STATE.doc4Patient = '';
+  STATE.doc4DengueKg = '';
+  if (typeof window._mbResetSubCalcStates === 'function') {
+    try { window._mbResetSubCalcStates(); } catch(e){}
+  }
+}
 window.MB_LIVE_STATE = STATE;
 
 let activeUnit = 'u1';
@@ -1179,8 +1435,8 @@ function pinKey(k){
   document.getElementById('pin-msg').textContent = '';
   renderPinDots(false);
   if (pinBuf.length === 4) {
-    if (pinBuf === String(CFG.PIN_CODE || '0400')) {
-      sessionStorage.setItem('malubook_unlocked', '1');
+    if (pinBuf === String(CFG.PIN_CODE || '1234')) {
+      sessionStorage.setItem(CFG.UNLOCK_SESSION_KEY || 'medbook_unlocked', '1');
       unlockApp();
     } else {
       renderPinDots(true);
@@ -1191,16 +1447,32 @@ function pinKey(k){
     }
   }
 }
-function unlockApp(){
+async function unlockApp(){
+  const vInp = document.getElementById('pinVaultPass');
+  const typedVaultPass = vInp ? vInp.value : '';
+  if (vInp) vInp.value = '';
+  if (state.vaultMeta && state.vaultMeta.enabled && typedVaultPass) {
+    const ok = await unlockEncryptedVault(typedVaultPass, true);
+    if (!ok) toast('⚠️ PIN aceito, mas Chave do Cofre incorreta (prontuários seguem trancados).');
+  }
   document.getElementById('pin-screen').style.display = 'none';
   document.getElementById('app').style.display = 'flex';
   render();
   updateNavOverflow();
-  // Se online na abertura, puxa/sincroniza silenciosamente com a pasta fixa do Drive
   if (navigator.onLine) setTimeout(() => startupDrivePullOrSync(), 1200);
 }
 function lockApp(){
-  sessionStorage.removeItem('malubook_unlocked');
+  sessionStorage.removeItem(CFG.UNLOCK_SESSION_KEY || 'medbook_unlocked');
+  // Limpa chave criptográfica da memória RAM imediatamente ao bloquear a tela!
+  if (state.vaultMeta && state.vaultMeta.enabled) {
+    _vaultKey = null;
+    _vaultLocked = true;
+    state.patients = [];
+    state.activePatientId = null;
+    resetLiveStateToBlank();
+  }
+  const pvWrap = document.getElementById('pinVaultWrap');
+  if (pvWrap) pvWrap.style.display = (state.vaultMeta && state.vaultMeta.enabled) ? 'block' : 'none';
   pinBuf = '';
   renderPinDots(false);
   document.getElementById('app').style.display = 'none';
@@ -1209,6 +1481,7 @@ function lockApp(){
 
 document.addEventListener('keydown', (e) => {
   if (document.getElementById('pin-screen').style.display !== 'none') {
+    if (document.activeElement && document.activeElement.id === 'pinVaultPass') return;
     if (e.key >= '0' && e.key <= '9') pinKey(e.key);
     else if (e.key === 'Backspace') { pinBuf = pinBuf.slice(0,-1); renderPinDots(false); }
     else if (e.key === 'Escape') { pinBuf = ''; renderPinDots(false); }
@@ -1222,6 +1495,14 @@ document.addEventListener('keydown', (e) => {
       saveState(); closeModal(); render();
       toast(`✅ Ficha aberta: ${filtered[0].name}`);
     }
+    return;
+  }
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'resQueryInp') {
+    e.preventDefault(); runInternalClinicalResearchIA(); return;
+  }
+  if (e.key === 'Enter' && document.activeElement && (document.activeElement.id === 'prontVaultUnlockInp' || document.activeElement.id === 'vlt_unlock_pass')) {
+    e.preventDefault();
+    unlockEncryptedVault(document.activeElement.value, false).then(ok => { if (ok) { render(); toast('🔓 Cofre destrancado!'); } });
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -1244,24 +1525,41 @@ function ptWeightG(){
   const p = activePt();
   if (!p) {
     const gIn = parseFloat(STATE.ped.g);
-    return (!isNaN(gIn) && gIn > 0) ? gIn : Math.round((parseFloat(STATE.ped.kg) || 3) * 1000);
+    if (!isNaN(gIn) && gIn > 0) return Math.round(gIn);
+    const kgIn = parseFloat(STATE.ped.kg);
+    if (!isNaN(kgIn) && kgIn > 0) return Math.round(kgIn * 1000);
+    return 0;
   }
-  if (p.weights && p.weights.length) return Number(p.weights[p.weights.length-1].g) || Number(p.birthWeight) || 3000;
+  if (p.weights && p.weights.length) return Number(p.weights[p.weights.length-1].g) || Number(p.birthWeight) || 0;
   if (p.weightKg) return Math.round(Number(p.weightKg) * 1000);
-  return Number(p.birthWeight) || 3000;
+  return Number(p.birthWeight) || 0;
 }
 function ptWeightKg(){ return ptWeightG() / 1000; }
-function ptIgW(){ const p = activePt(); return (p && p.igW) ? Number(p.igW) : (Number(STATE.ped.igSem) || 39); }
+function ptIgW(){
+  const p = activePt();
+  if (p && p.igW) return Number(p.igW);
+  const igIn = parseFloat(STATE.ped.igSem);
+  return (!isNaN(igIn) && igIn > 0) ? igIn : 0;
+}
 function ptAgeHours(){
   const p = activePt();
-  if (!p || !p.dob) return Math.max(1, (Number(STATE.ped.dias) || 1) * 24);
+  if (!p || !p.dob) {
+    const hasAny = String(STATE.ped.anos).trim()!=='' || String(STATE.ped.meses).trim()!=='' || String(STATE.ped.dias).trim()!=='';
+    if (!hasAny) return 0;
+    const totD = (Number(STATE.ped.anos)||0)*365 + (Number(STATE.ped.meses)||0)*30.4375 + (Number(STATE.ped.dias)||0);
+    return Math.max(0, Math.round(totD * 24));
+  }
   const diff = (Date.now() - new Date(p.dob).getTime()) / 3600000;
   return diff > 0 ? Math.round(diff) : 1;
 }
 function ptAgeDays(){ return ptAgeHours() / 24; }
 function ptAgeMonths(){
   const p = activePt();
-  if (!p || !p.dob) return (Number(STATE.ped.anos)||0)*12 + (Number(STATE.ped.meses)||0) + ((Number(STATE.ped.dias)||0)/30.4375);
+  if (!p || !p.dob) {
+    const hasAny = String(STATE.ped.anos).trim()!=='' || String(STATE.ped.meses).trim()!=='' || String(STATE.ped.dias).trim()!=='';
+    if (!hasAny) return 0;
+    return (Number(STATE.ped.anos)||0)*12 + (Number(STATE.ped.meses)||0) + ((Number(STATE.ped.dias)||0)/30.4375);
+  }
   const diff = (Date.now() - new Date(p.dob).getTime()) / (86400000 * 30.4375);
   return diff > 0 ? diff : 0;
 }
@@ -1826,7 +2124,7 @@ Retorne APENAS JSON válido neste formato exato:
 
   if (!cleanKey) {
     const payload = {
-      pin: CFG.PIN_CODE || '0400',
+      pin: CFG.PIN_CODE || '1234',
       tipo: 'muc_json',
       wantJson: true,
       prompt
@@ -1930,37 +2228,48 @@ function syncLinkedToLiveBars(){
   const prof = ptProfile(p);
   if (prof === 'rn' || prof === 'ped') {
     const wG = ptWeightG();
-    const ageD = Math.floor(ptAgeDays());
-    if (ageD <= 28 || prof === 'rn') {
-      STATE.ped.g = String(wG);
-      STATE.ped.kg = R(wG / 1000, 2);
-      STATE.ped.anos = 0; STATE.ped.meses = 0; STATE.ped.dias = Math.min(28, Math.max(0, ageD));
-      STATE.ped.igSem = p.igW || 39;
+    const hasDob = Boolean(p.dob);
+    const ageD = hasDob ? Math.floor(ptAgeDays()) : -1;
+    if (prof === 'rn' || (hasDob && ageD <= 28)) {
+      STATE.ped.g = wG > 0 ? String(wG) : '';
+      STATE.ped.kg = wG > 0 ? R(wG / 1000, 2) : '';
+      STATE.ped.anos = hasDob ? 0 : '';
+      STATE.ped.meses = hasDob ? 0 : '';
+      STATE.ped.dias = hasDob ? Math.min(28, Math.max(0, ageD)) : '';
+      STATE.ped.igSem = p.igW || '';
     } else {
-      const totM = ptAgeMonths();
+      const totM = hasDob ? ptAgeMonths() : 0;
       STATE.ped.g = '';
-      STATE.ped.kg = R(wG / 1000, 1);
-      STATE.ped.anos = Math.floor(totM / 12);
-      STATE.ped.meses = Math.floor(totM % 12);
-      STATE.ped.dias = 0;
+      STATE.ped.kg = wG > 0 ? R(wG / 1000, 1) : '';
+      STATE.ped.anos = hasDob ? Math.floor(totM / 12) : (p.ageYears !== undefined && p.ageYears !== '' ? Number(p.ageYears) : '');
+      STATE.ped.meses = hasDob ? Math.floor(totM % 12) : '';
+      STATE.ped.dias = hasDob ? 0 : '';
+      STATE.ped.igSem = p.igW || '';
     }
+    if (p.lengthCm) STATE.brosCm = Number(p.lengthCm);
   } else if (prof === 'adulto') {
     const effAge = ptEffectiveAgeYears(p);
-    if (p.weightKg) STATE.ad.kg = Number(p.weightKg);
-    if (effAge) STATE.ad.idade = Number(effAge);
-    if (p.creatinine) STATE.ad.cr = Number(p.creatinine);
+    STATE.ad.kg = p.weightKg ? Number(p.weightKg) : '';
+    STATE.ad.idade = effAge ? Number(effAge) : '';
+    STATE.ad.cr = p.creatinine ? Number(p.creatinine) : '';
     if (p.sex) STATE.ad.sexo = p.sex === 'F' ? 'Mulher' : 'Homem';
     if (p.lengthCm) {
       STATE.ad.altCm = Number(p.lengthCm);
       STATE.ad.pesoPred = R((STATE.ad.sexo === 'Mulher' ? 45.5 : 50) + 0.91 * (STATE.ad.altCm - 152.4), 1);
+    } else {
+      STATE.ad.altCm = '';
+      STATE.ad.pesoPred = 0;
     }
   } else if (prof === 'gestante') {
     const effAge = ptEffectiveAgeYears(p);
-    if (p.weightKg) { STATE.gest.pesoAtual = Number(p.weightKg); STATE.ad.kg = Number(p.weightKg); }
-    if (p.preWeightKg) STATE.gest.pesoPre = Number(p.preWeightKg);
-    if (effAge) { STATE.gest.idade = Number(effAge); STATE.ad.idade = Number(effAge); }
-    if (p.lengthCm) STATE.gest.altCm = Number(p.lengthCm);
-    if (p.dum) STATE.gest.dum = p.dum;
+    STATE.gest.pesoAtual = p.weightKg ? Number(p.weightKg) : '';
+    STATE.ad.kg = p.weightKg ? Number(p.weightKg) : '';
+    STATE.gest.pesoPre = p.preWeightKg ? Number(p.preWeightKg) : '';
+    STATE.gest.idade = effAge ? Number(effAge) : '';
+    STATE.ad.idade = effAge ? Number(effAge) : '';
+    STATE.gest.altCm = p.lengthCm ? Number(p.lengthCm) : '';
+    STATE.ad.altCm = p.lengthCm ? Number(p.lengthCm) : '';
+    STATE.gest.dum = p.dum || '';
     STATE.ad.sexo = 'Mulher';
   }
   STATE.doc4Patient = p.name || '';
@@ -1969,48 +2278,88 @@ function syncLinkedToLiveBars(){
 function getPed(){
   const p = STATE.ped;
   const gVal = parseFloat(p.g);
-  const kg = (!isNaN(gVal) && gVal > 0) ? gVal / 1000 : Math.max(0.35, parseFloat(p.kg) || 15);
-  const anos = Math.max(0, parseFloat(p.anos) || 0);
-  const meses = Math.max(0, parseFloat(p.meses) || 0);
-  const dias = Math.max(0, parseFloat(p.dias) || 0);
-  const idadeDias = Math.round(anos * 365 + meses * 30.4375 + dias);
-  const idadeAnos = idadeDias / 365;
-  const isNeo = idadeDias <= 28;
-  const isLact = !isNeo && idadeAnos < 1;
-  const igSem = Math.max(22, Math.min(42, parseFloat(p.igSem) || 39));
-  const faixa = isNeo ? `NEONATAL (≤28d • D${Math.max(1,idadeDias)})` : (isLact ? 'LACTENTE (<1 ano)' : 'PEDIÁTRICO (≥1 ano)');
-  const pasMin = isNeo ? `RN: ≥60 mmHg (PAM ≥ ${igSem})` : (idadeAnos < 1 ? '70 mmHg' : (idadeAnos <= 10 ? F(70 + 2*idadeAnos, 0)+' mmHg' : '90 mmHg'));
-  const totCuff = isNeo ? (kg<1?'2,5 mm (s/ cuff)':(kg<2?'3,0 mm (s/ cuff)':'3,0–3,5 mm')) : (idadeAnos<1 ? '3,0–3,5 mm' : F((idadeAnos/4)+3.5, 1)+' mm');
-  const totSem = isNeo ? (kg<1?'2,5 mm':(kg<2?'3,0 mm':(kg<=3?'3,5 mm':'3,5–4,0 mm'))) : (idadeAnos<1 ? '3,5–4,0 mm' : F((idadeAnos/4)+4, 1)+' mm');
-  const totFix = isNeo ? F(kg + 6, 1)+' cm (6+kg)' : F(3*(idadeAnos<1 ? 3.5 : (idadeAnos/4)+3.5), 1)+' cm lábio';
-  const exp20 = Math.min(1000, R(kg * 20, 0));
-  const exp10 = Math.min(500, R(kg * 10, 0));
-  const holl100 = Math.min(2400, R(kg<=10 ? kg*100 : (kg<=20 ? 1000+(kg-10)*50 : 1500+(kg-20)*20), 0));
-  // Trava neonatal D1/D2+ (auditoria clínica): RN NÃO usa Holliday isotônico Na 140!
-  const rnFator = !isNeo ? 0 : (idadeDias <= 1 ? (kg < 1.5 ? 80 : 70) : (idadeDias === 2 ? 90 : (idadeDias === 3 ? 110 : (idadeDias === 4 ? 130 : 140))));
-  const rnVol = R(kg * (rnFator || 80), 0);
-  const ibuApres = p.ibuApres || '100'; // '50' (2,5 mg/gt) | '100' (5 mg/gt) | 'susp30' | 'susp50'
-  return { kg, anos, meses, dias, idadeAnos, idadeDias, isNeo, isLact, igSem, faixa, pasMin, totCuff, totSem, totFix, exp20, exp10, holl100, rnFator, rnVol, ibuApres };
+  const kgVal = parseFloat(p.kg);
+  const hasG = !isNaN(gVal) && gVal > 0;
+  const hasKgIn = !isNaN(kgVal) && kgVal > 0;
+  const hasKg = hasG || hasKgIn;
+  const kg = hasG ? (gVal / 1000) : (hasKgIn ? kgVal : 0);
+
+  const hasAnos = String(p.anos).trim() !== '' && !isNaN(parseFloat(p.anos));
+  const hasMeses = String(p.meses).trim() !== '' && !isNaN(parseFloat(p.meses));
+  const hasDias = String(p.dias).trim() !== '' && !isNaN(parseFloat(p.dias));
+  const hasAge = hasAnos || hasMeses || hasDias;
+
+  const anos = hasAnos ? Math.max(0, parseFloat(p.anos)) : 0;
+  const meses = hasMeses ? Math.max(0, parseFloat(p.meses)) : 0;
+  const dias = hasDias ? Math.max(0, parseFloat(p.dias)) : 0;
+  const idadeDias = hasAge ? Math.round(anos * 365 + meses * 30.4375 + dias) : null;
+  const inferredNeoByGrams = !hasAge && hasG && gVal <= 5500;
+  const idadeAnos = hasAge ? (idadeDias / 365) : (inferredNeoByGrams ? 0.01 : 5);
+  const isNeo = hasAge ? (idadeDias <= 28) : inferredNeoByGrams;
+  const isLact = hasAge ? (!isNeo && idadeAnos < 1) : false;
+
+  const igRaw = parseFloat(p.igSem);
+  const hasIg = !isNaN(igRaw) && igRaw >= 20;
+  const igSem = hasIg ? Math.max(22, Math.min(42, igRaw)) : 0;
+
+  const faixa = !hasKg && !hasAge
+    ? 'AGUARDANDO PESO / IDADE'
+    : (!hasAge && !inferredNeoByGrams
+        ? 'IDADE NÃO INFORMADA'
+        : (isNeo ? `NEONATAL (≤28d${idadeDias!=null?' • D'+Math.max(0,idadeDias):''})` : (isLact ? 'LACTENTE (<1 ano)' : 'PEDIÁTRICO (≥1 ano)')));
+
+  const pasMin = !hasAge && !isNeo
+    ? 'Informe idade'
+    : (isNeo ? `RN: ≥60 mmHg${hasIg?' (PAM ≥ '+igSem+')':''}` : (idadeAnos < 1 ? '70 mmHg' : (idadeAnos <= 10 ? F(70 + 2*idadeAnos, 0)+' mmHg' : '90 mmHg')));
+  const totCuff = (!hasAge && !isNeo)
+    ? 'Informe idade'
+    : (isNeo ? (!hasKg ? 'Informe peso' : (kg<1?'2,5 mm (s/ cuff)':(kg<2?'3,0 mm (s/ cuff)':'3,0–3,5 mm'))) : (idadeAnos<1 ? '3,0–3,5 mm' : F((idadeAnos/4)+3.5, 1)+' mm'));
+  const totSem = (!hasAge && !isNeo)
+    ? 'Informe idade'
+    : (isNeo ? (!hasKg ? 'Informe peso' : (kg<1?'2,5 mm':(kg<2?'3,0 mm':(kg<=3?'3,5 mm':'3,5–4,0 mm')))) : (idadeAnos<1 ? '3,5–4,0 mm' : F((idadeAnos/4)+4, 1)+' mm'));
+  const totFix = (!hasAge && !isNeo)
+    ? '-'
+    : (isNeo ? (hasKg ? F(kg + 6, 1)+' cm (6+kg)' : '-') : F(3*(idadeAnos<1 ? 3.5 : (idadeAnos/4)+3.5), 1)+' cm lábio');
+
+  const exp20 = hasKg ? Math.min(1000, R(kg * 20, 0)) : 0;
+  const exp10 = hasKg ? Math.min(500, R(kg * 10, 0)) : 0;
+  const holl100 = hasKg ? Math.min(2400, R(kg<=10 ? kg*100 : (kg<=20 ? 1000+(kg-10)*50 : 1500+(kg-20)*20), 0)) : 0;
+  const effNeoDays = idadeDias != null ? idadeDias : 1;
+  const rnFator = !isNeo ? 0 : (effNeoDays <= 1 ? (kg < 1.5 ? 80 : 70) : (effNeoDays === 2 ? 90 : (effNeoDays === 3 ? 110 : (effNeoDays === 4 ? 130 : 140))));
+  const rnVol = hasKg ? R(kg * (rnFator || 80), 0) : 0;
+  const ibuApres = p.ibuApres || '100';
+  return { kg, hasKg, hasG, hasAge, hasIg, anos, meses, dias, idadeAnos, idadeDias: idadeDias != null ? idadeDias : 365, isNeo, isLact, igSem, faixa, pasMin, totCuff, totSem, totFix, exp20, exp10, holl100, rnFator, rnVol, ibuApres };
 }
 
 function getAd(){
   const a = STATE.ad;
-  const kg = Math.max(25, parseFloat(a.kg) || 70);
-  const idade = Math.max(12, parseFloat(a.idade) || 60);
-  const cr = Math.max(0.2, parseFloat(a.cr) || 1.2);
-  const clcr = R(((140 - idade) * kg) / (72 * cr) * (a.sexo === 'Mulher' ? 0.85 : 1), 1);
-  const altCm = Math.max(130, parseFloat(a.altCm) || 170);
-  const pesoPred = R((a.sexo === 'Mulher' ? 45.5 : 50) + 0.91 * (altCm - 152.4), 1);
+  const kgVal = parseFloat(a.kg);
+  const ageVal = parseFloat(a.idade);
+  const crVal = parseFloat(a.cr);
+  const altVal = parseFloat(a.altCm);
+
+  const hasKg = !isNaN(kgVal) && kgVal > 0;
+  const hasAge = !isNaN(ageVal) && ageVal > 0;
+  const hasCr = !isNaN(crVal) && crVal > 0;
+  const hasAlt = !isNaN(altVal) && altVal >= 100;
+
+  const kg = hasKg ? kgVal : 0;
+  const idade = hasAge ? ageVal : 0;
+  const cr = hasCr ? crVal : 0;
+  const hasClcr = hasKg && hasAge && hasCr;
+  const clcr = hasClcr ? R(Math.max(1, ((140 - idade) * kg) / (72 * cr) * (a.sexo === 'Mulher' ? 0.85 : 1)), 1) : null;
+  const altCm = hasAlt ? altVal : 0;
+  const pesoPred = hasAlt ? R((a.sexo === 'Mulher' ? 45.5 : 50) + 0.91 * (altCm - 152.4), 1) : 0;
   const fatorIns = parseFloat(a.fatorIns) || 0.4;
-  const dtd = Math.max(4, R(kg * fatorIns, 0));
-  const basal = R(dtd * 0.5, 0);
-  const nphM = R(basal * 2 / 3, 0);
-  const nphN = basal - nphM;
-  const prand = R((dtd - basal) / 3, 0);
-  const fs = R(1500 / Math.max(1, dtd), 0);
+  const dtd = hasKg ? Math.max(4, R(kg * fatorIns, 0)) : 0;
+  const basal = hasKg ? R(dtd * 0.5, 0) : 0;
+  const nphM = hasKg ? R(basal * 2 / 3, 0) : 0;
+  const nphN = hasKg ? (basal - nphM) : 0;
+  const prand = hasKg ? R((dtd - basal) / 3, 0) : 0;
+  const fs = hasKg ? R(1500 / Math.max(1, dtd), 0) : 0;
   const actF = a.actPerfil === 'Homem Adulto' ? 0.6 : (a.actPerfil === 'Mulher Idosa' ? 0.45 : 0.5);
-  const act = R(kg * actF, 1);
-  return Object.assign({}, a, { kg, idade, cr, clcr, altCm, pesoPred, fatorIns, dtd, basal, nphM, nphN, prand, fs, actF, act });
+  const act = hasKg ? R(kg * actF, 1) : 0;
+  return Object.assign({}, a, { kg, idade, cr, clcr, altCm, pesoPred, hasKg, hasAge, hasCr, hasAlt, hasClcr, fatorIns, dtd, basal, nphM, nphN, prand, fs, actF, act });
 }
 
 function getGest(){
@@ -2021,56 +2370,67 @@ function renderPedBar(compact=false){
   const P = getPed();
   const st = STATE.ped;
   const linked = activePt();
+  const badgeTxt = P.hasKg
+    ? `${P.faixa} • ${F(P.kg, P.kg<5?2:1)} kg`
+    : '⚠️ Informe Peso / Idade p/ calcular doses';
   return `
   <div class="patient-bar ped" id="pb-ped">
     <div class="pb-head">
-      <div class="pb-title">👶 Paciente Pediátrico / Neonatal <small>${linked ? 'Vinculado a '+esc(linked.name) : 'Sincronizado nas calculadoras'}</small></div>
+      <div class="pb-title">👶 Paciente Pediátrico / Neonatal <small>${linked ? 'Vinculado a '+esc(linked.name) : 'Modo Avulso — preencha para calcular'}</small></div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <span class="pb-badge ${P.isNeo?'neo':''}">${P.faixa} • ${F(P.kg, P.kg<5?2:1)} kg</span>
+        <span class="pb-badge ${P.isNeo?'neo':''}">${badgeTxt}</span>
         <button class="pb-toggle" data-action="toggle-pb" data-target="pb-ped">▾ Recolher</button>
       </div>
     </div>
     <div class="pb-grid">
-      <div class="field-box"><label>Peso (kg)</label><input type="number" step="0.1" min="0.4" data-live="ped.kg" value="${esc(st.kg)}"></div>
-      <div class="field-box"><label>OU Gramas (RN)</label><input type="number" step="20" min="0" placeholder="vazio = usar kg" data-live="ped.g" value="${esc(st.g)}"></div>
-      <div class="field-box"><label>Idade — Anos</label><input type="number" step="1" min="0" data-live="ped.anos" value="${esc(st.anos)}"></div>
-      <div class="field-box"><label>Meses</label><input type="number" step="1" min="0" max="11" data-live="ped.meses" value="${esc(st.meses)}"></div>
-      <div class="field-box"><label>Dias (RN ≤28d)</label><input type="number" step="1" min="0" max="28" data-live="ped.dias" value="${esc(st.dias)}"></div>
+      <div class="field-box"><label>Peso (kg)</label><input type="number" step="0.1" min="0.4" placeholder="Ex: 12" data-live="ped.kg" value="${esc(st.kg)}"></div>
+      <div class="field-box"><label>OU Gramas (RN)</label><input type="number" step="20" min="0" placeholder="Ex: 3100" data-live="ped.g" value="${esc(st.g)}"></div>
+      <div class="field-box"><label>Idade — Anos</label><input type="number" step="1" min="0" placeholder="Anos" data-live="ped.anos" value="${esc(st.anos)}"></div>
+      <div class="field-box"><label>Meses</label><input type="number" step="1" min="0" max="11" placeholder="0–11" data-live="ped.meses" value="${esc(st.meses)}"></div>
+      <div class="field-box"><label>Dias (RN ≤28d)</label><input type="number" step="1" min="0" max="28" placeholder="0–28" data-live="ped.dias" value="${esc(st.dias)}"></div>
       <div class="field-box"><label>Ibuprofeno Apres.</label>
         <select data-live="ped.ibuApres">
-          <option value="100" ${st.ibuApres==='100'?'selected':''}>Gotas 100 mg/mL (5 mg/gt)</option>
-          <option value="50" ${st.ibuApres==='50'?'selected':''}>Gotas 50 mg/mL (2,5 mg/gt)</option>
+          <option value="100" ${st.ibuApres==='100'?'selected':''}>Gotas 100 mg/mL (10 mg/gt • 1 gt/kg)</option>
+          <option value="50" ${st.ibuApres==='50'?'selected':''}>Gotas 50 mg/mL — 10 gts/mL (5 mg/gt • 2 gts/kg)</option>
+          <option value="50_20" ${st.ibuApres==='50_20'?'selected':''}>Gotas 50 mg/mL — 20 gts/mL (2,5 mg/gt • 4 gts/kg)</option>
           <option value="susp30" ${st.ibuApres==='susp30'?'selected':''}>Susp. 30 mg/mL ($)</option>
         </select>
       </div>
     </div>
-    ${compact ? '' : `<div class="pb-summary">
+    ${compact ? '' : (P.hasKg ? `<div class="pb-summary">
       <div class="stat-chip"><b>PAS Mínima (P5):</b> ${P.pasMin}</div>
-      <div class="stat-chip"><b>TOT c/ cuff:</b> ${P.totCuff} (${P.totFix})</div>
+      <div class="stat-chip"><b>TOT c/ cuff:</b> ${P.totCuff}${P.totFix!=='-'?' ('+P.totFix+')':''}</div>
       <div class="stat-chip"><b>Expansão:</b> ${P.isNeo ? `10 mL/kg = ${P.exp10} mL` : `20 mL/kg = ${P.exp20} mL (caut. ${P.exp10} mL)`}</div>
       <div class="stat-chip ${P.isNeo?'warn':''}"><b>${P.isNeo ? 'Oferta Neonatal SG10% (S/ Holliday!)' : 'Holliday 100% Isotônico'}:</b> ${P.isNeo ? `${P.rnVol} mL/d (${F(P.rnVol/24,1)} mL/h)` : `${P.holl100} mL/d (${F(P.holl100/24,1)} mL/h)`}</div>
       <div class="stat-chip"><b>Desfibrilação:</b> ${R(P.kg*2,0)} J / ${R(P.kg*4,0)} J</div>
-    </div>`}
+    </div>` : `<div class="pb-summary"><div class="stat-chip warn"><b>🛡️ Segurança Clínica (Modo Avulso):</b> Digite o <b>Peso</b> (em kg ou gramas) e a <b>Idade</b> acima para liberar as doses calculadas.</div></div>`)}
   </div>`;
 }
 
 function renderAdBar(mode='full'){
   const A = getAd();
+  const linked = activePt();
+  const badgeParts = [];
+  if (A.hasKg) badgeParts.push(`${F(A.kg,1)} kg`);
+  if (A.hasAge) badgeParts.push(`${A.idade}a`);
+  if (A.hasClcr) badgeParts.push(`ClCr ${F(A.clcr,1)} mL/min`);
+  const badgeTxt = badgeParts.length ? badgeParts.join(' • ') : '⚠️ Informe Peso / Idade p/ calcular doses';
+
   return `
   <div class="patient-bar" id="pb-ad">
     <div class="pb-head">
-      <div class="pb-title">🩺 Paciente Adulto <small>Sincronizado: Sala Vermelha, Fluidos, Insulina, ClCr e ATB</small></div>
+      <div class="pb-title">🩺 Paciente Adulto <small>${linked ? 'Vinculado a '+esc(linked.name) : 'Modo Avulso — preencha para calcular'}</small></div>
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-        <span class="pb-badge">${F(A.kg,1)} kg • ${A.idade}a • ClCr ${F(A.clcr,1)} mL/min</span>
+        <span class="pb-badge">${badgeTxt}</span>
         <button class="pb-toggle" data-action="toggle-pb" data-target="pb-ad">▾ Recolher</button>
       </div>
     </div>
     <div class="pb-grid">
-      <div class="field-box"><label>Peso Real (kg)</label><input type="number" step="1" min="25" data-live="ad.kg" value="${esc(STATE.ad.kg)}"></div>
-      <div class="field-box"><label>Idade (anos)</label><input type="number" step="1" min="12" data-live="ad.idade" value="${esc(STATE.ad.idade)}"></div>
-      <div class="field-box"><label>Creatinina (mg/dL)</label><input type="number" step="0.1" min="0.2" data-live="ad.cr" value="${esc(STATE.ad.cr)}"></div>
+      <div class="field-box"><label>Peso Real (kg)</label><input type="number" step="0.5" min="20" placeholder="Ex: 70" data-live="ad.kg" value="${esc(STATE.ad.kg)}"></div>
+      <div class="field-box"><label>Idade (anos)</label><input type="number" step="1" min="12" placeholder="Ex: 60" data-live="ad.idade" value="${esc(STATE.ad.idade)}"></div>
+      <div class="field-box"><label>Creatinina (mg/dL)</label><input type="number" step="0.1" min="0.2" placeholder="Ex: 1.0" data-live="ad.cr" value="${esc(STATE.ad.cr)}"></div>
       <div class="field-box"><label>Sexo (ClCr/PBW)</label><select data-live="ad.sexo"><option ${A.sexo==='Homem'?'selected':''}>Homem</option><option ${A.sexo==='Mulher'?'selected':''}>Mulher</option></select></div>
-      <div class="field-box"><label>Altura (cm — VM)</label><input type="number" step="1" min="130" max="220" data-live="ad.altCm" value="${esc(STATE.ad.altCm)}"></div>
+      <div class="field-box"><label>Altura (cm — VM)</label><input type="number" step="1" min="130" max="220" placeholder="Ex: 170" data-live="ad.altCm" value="${esc(STATE.ad.altCm)}"></div>
       ${mode==='enf' ? `
       <div class="field-box"><label>Fator Insulina</label><select data-live="ad.fatorIns">
         <option value="0.3" ${Number(A.fatorIns)===0.3?'selected':''}>0,3 (Idoso/DRC)</option>
@@ -2082,12 +2442,12 @@ function renderAdBar(mode='full'){
         <option ${A.dieta==='Jejum / Enteral'?'selected':''}>Jejum / Enteral</option>
       </select></div>` : ''}
     </div>
-    <div class="pb-summary">
-      <div class="stat-chip ${A.clcr<30?'warn':''}"><b>ClCr Cockcroft-Gault:</b> ${F(A.clcr,1)} mL/min ${A.clcr<30?'⚠️ Evitar Enoxaparina/Metformina! Ajustar ATB!':''}</div>
-      <div class="stat-chip"><b>Peso Predito / VC 6mL/kg:</b> ${F(A.pesoPred,1)} kg → ${R(A.pesoPred*6,0)} mL</div>
-      <div class="stat-chip"><b>Insulina DTD:</b> ${A.dtd} UI (NPH ${A.nphM}/${A.nphN} + Reg ${A.prand} UI)</div>
-      <div class="stat-chip"><b>Basal 30 mL/kg:</b> ${R(A.kg*30,0)} mL/d (${F(A.kg*30/24,1)} mL/h)</div>
-    </div>
+    ${(A.hasKg || A.hasAlt || A.hasClcr) ? `<div class="pb-summary">
+      <div class="stat-chip ${(A.hasClcr && A.clcr<30)?'warn':''}"><b>ClCr Cockcroft-Gault:</b> ${A.hasClcr ? `${F(A.clcr,1)} mL/min${A.clcr<30?' ⚠️ Evitar Enoxaparina/Metformina! Ajustar ATB!':''}` : 'Informe Peso + Idade + Cr'}</div>
+      <div class="stat-chip"><b>Peso Predito / VC 6mL/kg:</b> ${A.hasAlt ? `${F(A.pesoPred,1)} kg → ${R(A.pesoPred*6,0)} mL` : 'Informe Altura (cm)'}</div>
+      ${A.hasKg ? `<div class="stat-chip"><b>Insulina DTD:</b> ${A.dtd} UI (NPH ${A.nphM}/${A.nphN} + Reg ${A.prand} UI)</div>
+      <div class="stat-chip"><b>Basal 30 mL/kg:</b> ${R(A.kg*30,0)} mL/d (${F(A.kg*30/24,1)} mL/h)</div>` : ''}
+    </div>` : `<div class="pb-summary"><div class="stat-chip warn"><b>🛡️ Segurança Clínica (Modo Avulso):</b> Preencha <b>Peso</b> e <b>Idade</b> (+ Creatinina p/ ajuste renal; Altura p/ VM) para exibir doses calculadas.</div></div>`}
   </div>`;
 }
 
@@ -2112,10 +2472,20 @@ function splitTextIntoMeasurableLines(text, maxChars=104){
   return out.length ? out : [''];
 }
 
-// Pré-carrega e fatia timbrado.jpg em Cabeçalho (1ª folha) e Rodapé (última folha), centralizados e a 50%
+// Obtém Cabeçalho (1ª folha) e Rodapé (última folha) enviados pelo usuário no menu ⚙️ Personalizar
 let _timbradoSlices = null;
 let _timbradoLoadPromise = null;
 function preloadTimbradoAsset(){
+  if (customBrand && (customBrand.headerData || customBrand.footerData)) {
+    _timbradoSlices = {
+      header: customBrand.headerData || null,
+      footer: customBrand.footerData || null
+    };
+    return Promise.resolve(_timbradoSlices);
+  }
+  if (!CFG.HAS_BUILTIN_TIMBRADO || (customBrand && customBrand.useBuiltinTimbrado === false)) {
+    return Promise.resolve(null);
+  }
   if (_timbradoSlices) return Promise.resolve(_timbradoSlices);
   if (_timbradoLoadPromise) return _timbradoLoadPromise;
   _timbradoLoadPromise = new Promise((resolve) => {
@@ -2124,41 +2494,21 @@ function preloadTimbradoAsset(){
     img.onload = () => {
       try {
         const W = img.naturalWidth, H = img.naturalHeight;
-        let hdrCanvas = document.createElement('canvas');
-        let ftrCanvas = document.createElement('canvas');
-        if (W >= 2000) {
-          // Novo timbrado.jpg 300-DPI (2480x3508) já reduzido em 50% e centralizado
-          const hH = Math.round(H * 0.12);
-          const fH = Math.round(H * 0.09);
-          hdrCanvas.width = W; hdrCanvas.height = hH;
-          const hCtx = hdrCanvas.getContext('2d');
-          hCtx.fillStyle = '#FFFFFF'; hCtx.fillRect(0, 0, W, hH);
-          hCtx.drawImage(img, 0, 0, W, hH, 0, 0, W, hH);
-
-          ftrCanvas.width = W; ftrCanvas.height = fH;
-          const fCtx = ftrCanvas.getContext('2d');
-          fCtx.fillStyle = '#FFFFFF'; fCtx.fillRect(0, 0, W, fH);
-          fCtx.drawImage(img, 0, H - fH, W, fH, 0, 0, W, fH);
-        } else {
-          // Fallback automático caso o navegador ainda tenha o timbrado antigo (1240x1754) em cache: reduz 50% e centraliza!
-          const W300 = 2480, hH = 421, fH = 316;
-          hdrCanvas.width = W300; hdrCanvas.height = hH;
-          const hCtx = hdrCanvas.getContext('2d');
-          hCtx.fillStyle = '#FFFFFF'; hCtx.fillRect(0, 0, W300, hH);
-          const sxH = Math.round(54 * W / 1240), syH = Math.round(59 * H / 1754);
-          const swH = Math.round(798 * W / 1240), shH = Math.round(265 * H / 1754);
-          hCtx.drawImage(img, sxH, syH, swH, shH, Math.round((W300 - 798) / 2), 77, 798, 265);
-
-          ftrCanvas.width = W300; ftrCanvas.height = fH;
-          const fCtx = ftrCanvas.getContext('2d');
-          fCtx.fillStyle = '#FFFFFF'; fCtx.fillRect(0, 0, W300, fH);
-          const sxF = Math.round(55 * W / 1240), syF = Math.round(1547 * H / 1754);
-          const swF = Math.round(1131 * W / 1240), shF = Math.round(144 * H / 1754);
-          fCtx.drawImage(img, sxF, syF, swF, shF, Math.round((W300 - 1131) / 2), fH - 77 - 144, 1131, 144);
-        }
+        const hdrCanvas = document.createElement('canvas');
+        const ftrCanvas = document.createElement('canvas');
+        const hH = Math.round(H * 0.12);
+        const fH = Math.round(H * 0.09);
+        hdrCanvas.width = W; hdrCanvas.height = hH;
+        const hCtx = hdrCanvas.getContext('2d');
+        hCtx.fillStyle = '#FFFFFF'; hCtx.fillRect(0, 0, W, hH);
+        hCtx.drawImage(img, 0, 0, W, hH, 0, 0, W, hH);
+        ftrCanvas.width = W; ftrCanvas.height = fH;
+        const fCtx = ftrCanvas.getContext('2d');
+        fCtx.fillStyle = '#FFFFFF'; fCtx.fillRect(0, 0, W, fH);
+        fCtx.drawImage(img, 0, H - fH, W, fH, 0, 0, W, fH);
         _timbradoSlices = {
-          header: hdrCanvas.toDataURL('image/jpeg', 0.93),
-          footer: ftrCanvas.toDataURL('image/jpeg', 0.93)
+          header: hdrCanvas.toDataURL('image/jpeg', 0.92),
+          footer: ftrCanvas.toDataURL('image/jpeg', 0.92)
         };
         resolve(_timbradoSlices);
       } catch (err) {
@@ -2171,10 +2521,9 @@ function preloadTimbradoAsset(){
   });
   return _timbradoLoadPromise;
 }
-setTimeout(preloadTimbradoAsset, 250);
 
 // Empacotador elástico baseado na altura real em mm de cada bloco/linha:
-// - 1 folha: Cabeçalho + Conteúdo + Assinatura + Rodapé
+// - 1 folha: Cabeçalho (se houver) + Conteúdo + Assinatura + Rodapé (se houver)
 // - 2+ folhas: 1ª só Cabeçalho | Meio só nº página (271,5mm úteis!) | Última Assinatura + Rodapé
 function packHeightsIntoPages(items, heightsMm, caps, minLastCount=1){
   const N = items.length;
@@ -2213,7 +2562,7 @@ function packHeightsIntoPages(items, heightsMm, caps, minLastCount=1){
 }
 
 // Mede alturas reais em mm dentro de #printSheet (largura útil de 188mm = 210mm - 2x11mm)
-function measureAndPackForA4(sheet, title, meta, signTxt, htmlItems, isPlainLines, allowTimbrado){
+function measureAndPackForA4(sheet, title, meta, signTxt, htmlItems, isPlainLines, allowTimbrado, slices=null){
   document.body.classList.add('doc-printing');
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
   sheet.innerHTML = `<div id="_mbProbe" style="width:188mm;margin:0;padding:0;box-sizing:border-box;">
@@ -2244,9 +2593,11 @@ function measureAndPackForA4(sheet, title, meta, signTxt, htmlItems, isPlainLine
     return (h > 0.5 ? h : (isPlainLines ? 5.1 : 12.5)) * 1.03;
   });
 
-  const topFirst = allowTimbrado ? 32.5 : 11.5;
+  const hasHdrImg = Boolean(allowTimbrado && slices && slices.header);
+  const hasFtrImg = Boolean(allowTimbrado && slices && slices.footer);
+  const topFirst = hasHdrImg ? 32.5 : 11.5;
   const topOther = 11.5;
-  const botLast = allowTimbrado ? 21.5 : 13.5;
+  const botLast = hasFtrImg ? 21.5 : 13.5;
   const botOther = 13.5;
   const safety = 4.5;
 
@@ -2268,8 +2619,8 @@ function buildA4PagesHtml(chunks, title, meta, signTxt, slices, allowTimbrado, i
     const showHdr = Boolean(allowTimbrado && isFirst && slices && slices.header);
     const showFtr = Boolean(allowTimbrado && isLast && slices && slices.footer);
     const cls = ['timb-page'];
-    if (allowTimbrado && isFirst) cls.push('has-hdr');
-    if (allowTimbrado && isLast) cls.push('has-ftr');
+    if (showHdr) cls.push('has-hdr');
+    if (showFtr) cls.push('has-ftr');
 
     const bodyHtml = isPlainText
       ? `<div class="ps-body">${esc(ch.join('\n'))}</div>`
@@ -2281,18 +2632,16 @@ function buildA4PagesHtml(chunks, title, meta, signTxt, slices, allowTimbrado, i
       <div class="timb-inner">
         ${isFirst ? `<div class="ps-title">${esc(title)}</div><div class="ps-meta">${esc(meta)}</div>` : ''}
         ${bodyHtml}
-        ${isLast ? `<div class="ps-sign">${esc(signTxt)}</div>` : ''}
+        ${isLast ? `<div class="ps-sign">${(allowTimbrado && customBrand.showSignImg && customBrand.signatureData) ? `<img class="ps-sign-img" src="${customBrand.signatureData}" alt="">` : ''}${esc(signTxt)}</div>` : ''}
       </div>
       ${total > 1 ? `<div class="timb-pgnum">${idx + 1} / ${total}</div>` : ''}
     </div>`;
   }).join('');
 }
 
-const DEFAULT_APP_TITLE = 'MaluBook — Clínica, Pediatria, Neo & Plantão';
-
 // Monta nome padronizado de arquivo p/ PDF e exportação:
 // Modelo: ANO.MES.DIA. NOME DO PACIENTE_NUMERO DO PRONTUÁRIO_TIPO DE DOCUMENTO
-// Ex.: 2027.01.01. CLAUDIA LANA ADORNO_000001_DEVOLUTIVA DE EXAMES
+// Ex.: 2027.01.01. NOME DO PACIENTE_000001_DEVOLUTIVA DE EXAMES
 function buildStandardDocFilename(docTitle, opts={}){
   const pad2 = n => String(n).padStart(2, '0');
   const now = new Date();
@@ -2343,9 +2692,6 @@ function buildStandardDocFilename(docTitle, opts={}){
 
 function formatPdfDocumentTitle(rawName){
   const clean = String(rawName || 'DOCUMENTO').trim();
-  // Crítico p/ Android & Chrome: como a data usa pontos (ex: "2027.01.01. NOME_REG_TIPO"),
-  // o PrintSpooler corta tudo após o ÚLTIMO ponto (lastIndexOf('.')) achando que é extensão.
-  // Terminar explicitamente em ".pdf" faz o último ponto ser o ".pdf", preservando o nome inteiro!
   return /\.pdf$/i.test(clean) ? clean : (clean + '.pdf');
 }
 
@@ -2362,13 +2708,24 @@ function printNativeA4(docTitle, opts={}){
   };
   setTimeout(() => {
     window.print();
-    // No Android window.print() dispara afterprint antes de o usuário clicar em Salvar/Compartilhar PDF;
-    // por isso mantemos document.title até o usuário tocar de volta no aplicativo!
     setTimeout(() => {
       window.addEventListener('pointerdown', restoreTitle, true);
       window.addEventListener('keydown', restoreTitle, true);
     }, 900);
   }, 40);
+}
+
+function formatDoctorRqe(rqeRaw){
+  const r = String(rqeRaw || '').trim();
+  if (!r) return '';
+  return /^rqe/i.test(r) ? r : ('RQE ' + r);
+}
+
+function buildDoctorSignatureLine(allowTimbrado){
+  if (!allowTimbrado) return 'Assinatura e Carimbo (CRM)';
+  const d = CFG.DOCTOR || {};
+  const parts = [d.name, d.crm, formatDoctorRqe(d.rqe)].map(x => String(x || '').trim()).filter(Boolean);
+  return parts.length ? parts.join(' • ') : 'Assinatura e Carimbo (CRM)';
 }
 
 async function printDocument(title, bodyText, useTimbrado=true, opts={}){
@@ -2385,15 +2742,15 @@ async function printDocument(title, bodyText, useTimbrado=true, opts={}){
   const dateLbl = isFull ? new Date().toLocaleDateString('pt-BR') : ((opts && opts.dateStr) ? opts.dateStr : new Date().toLocaleDateString('pt-BR'));
   const regMeta = (!(opts && opts.lgpd) && p && p.reg) ? ' • Reg: ' + p.reg : '';
   const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${dateLbl}${regMeta}`;
-  const signTxt = allowTimbrado ? `${CFG.DOCTOR.name} • ${CFG.DOCTOR.crm}` : 'Assinatura e Carimbo (CRM)';
+  const signTxt = buildDoctorSignatureLine(allowTimbrado);
   const displayTitle = isFull ? 'PRONTUÁRIO COMPLETO' : title;
 
   const lines = splitTextIntoMeasurableLines(bodyText, 104);
-  const pageChunks = measureAndPackForA4(sheet, displayTitle, meta, signTxt, lines, true, allowTimbrado);
+  const pageChunks = measureAndPackForA4(sheet, displayTitle, meta, signTxt, lines, true, allowTimbrado, slices);
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
   sheet.innerHTML = buildA4PagesHtml(pageChunks, displayTitle, meta, signTxt, slices, allowTimbrado, true);
   const pdfTitle = buildStandardDocFilename(displayTitle, Object.assign({}, opts, { isFullChart: isFull, dateStr: dateLbl }));
-  await triggerSheetPrint(sheet, allowTimbrado, pdfTitle);
+  await triggerSheetPrint(sheet, Boolean(slices && (slices.header || slices.footer)), pdfTitle);
 }
 
 // Impressão rica com paginação elástica medida por altura real (aproveita toda a área útil da folha A4!)
@@ -2417,14 +2774,14 @@ async function printRichPages(title, itemBlocksHtmlArray, _itemsPerPageIgnored=0
   const pacName = p ? p.name : (STATE.doc4Patient || '');
   const dateLbl = (opts && opts.dateStr) ? opts.dateStr : new Date().toLocaleDateString('pt-BR');
   const meta = `${pacName ? 'Paciente: '+pacName+' • ' : ''}Data: ${dateLbl}`;
-  const signTxt = allowTimbrado ? `${CFG.DOCTOR.name} • ${CFG.DOCTOR.crm}` : 'Assinatura e Carimbo (CRM)';
+  const signTxt = buildDoctorSignatureLine(allowTimbrado);
 
   const validBlocks = (itemBlocksHtmlArray && itemBlocksHtmlArray.length) ? itemBlocksHtmlArray : [''];
-  const pageChunks = measureAndPackForA4(sheet, title, meta, signTxt, validBlocks, false, allowTimbrado);
+  const pageChunks = measureAndPackForA4(sheet, title, meta, signTxt, validBlocks, false, allowTimbrado, slices);
   sheet.className = allowTimbrado ? 'with-timbrado' : 'clean-mode';
   sheet.innerHTML = buildA4PagesHtml(pageChunks, title, meta, signTxt, slices, allowTimbrado, false);
   const pdfTitle = buildStandardDocFilename(title, Object.assign({}, opts, { dateStr: dateLbl }));
-  await triggerSheetPrint(sheet, allowTimbrado, pdfTitle);
+  await triggerSheetPrint(sheet, Boolean(slices && (slices.header || slices.footer)), pdfTitle);
 }
 
 async function triggerSheetPrint(sheet, checkImages=false, customPdfTitle=''){
@@ -2432,19 +2789,18 @@ async function triggerSheetPrint(sheet, checkImages=false, customPdfTitle=''){
   if (customPdfTitle) document.title = formatPdfDocumentTitle(customPdfTitle);
   if (checkImages && sheet) {
     const imgs = Array.from(sheet.querySelectorAll('img.timb-hdr, img.timb-ftr'));
-    await Promise.race([
-      Promise.all(imgs.map(img => new Promise(resolve => {
-        const done = () => {
-          if (typeof img.decode === 'function') img.decode().catch(()=>{}).finally(resolve);
-          else resolve();
-        };
-        if (img.complete && img.naturalWidth > 0) done();
-        else { img.onload = done; img.onerror = resolve; }
-      }))),
-      new Promise(r => setTimeout(r, 1500))
-    ]);
-    if (allowTimbradoWarn(checkImages, imgs)) {
-      toast('⚠️ Não foi possível carregar ./timbrado.jpg — verifique se timbrado.jpg está na raiz do GitHub.');
+    if (imgs.length) {
+      await Promise.race([
+        Promise.all(imgs.map(img => new Promise(resolve => {
+          const done = () => {
+            if (typeof img.decode === 'function') img.decode().catch(()=>{}).finally(resolve);
+            else resolve();
+          };
+          if (img.complete && img.naturalWidth > 0) done();
+          else { img.onload = done; img.onerror = resolve; }
+        }))),
+        new Promise(r => setTimeout(r, 1500))
+      ]);
     }
   }
   let layoutCleaned = false;
@@ -2467,15 +2823,11 @@ async function triggerSheetPrint(sheet, checkImages=false, customPdfTitle=''){
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   setTimeout(() => {
     window.print();
-    // Mantém document.title com ".pdf" ativo até o usuário interagir de volta com o app (evita perda do nome no Android!)
     setTimeout(() => {
       window.addEventListener('pointerdown', cleanupAll, true);
       window.addEventListener('keydown', cleanupAll, true);
     }, 900);
   }, 60);
-}
-function allowTimbradoWarn(checkImages, imgs){
-  return checkImages && (!imgs.length || imgs[0].naturalWidth === 0);
 }
 
 let PRINT_BANK = [];
@@ -2492,10 +2844,594 @@ function doPrintRx(id){
 window.doPrintRx = doPrintRx;
 
 // ===== PRONTUÁRIO, LINHA DO TEMPO & ALERTAS CLÍNICOS =====
+// ===== CRIPTOGRAFIA PONTA A PONTA (AES-256-GCM • WEB CRYPTO API) =====
+function bytesToB64(bytes){
+  let bin = '';
+  const arr = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin);
+}
+function b64ToBytes(b64){
+  const bin = atob(String(b64 || ''));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function deriveVaultAesKey(passphrase, saltB64){
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error('Web Crypto API indisponível neste navegador (use HTTPS ou localhost).');
+  }
+  const enc = new TextEncoder();
+  const keyMat = await crypto.subtle.importKey('raw', enc.encode(String(passphrase)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64ToBytes(saltB64), iterations: 150000, hash: 'SHA-256' },
+    keyMat,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+async function aesEncryptJson(key, obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(obj));
+  const ctBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, data);
+  return { iv: bytesToB64(iv), ct: bytesToB64(ctBuf) };
+}
+
+async function aesDecryptJson(key, ivB64, ctB64){
+  const ptBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(ivB64) }, key, b64ToBytes(ctB64));
+  return JSON.parse(new TextDecoder().decode(ptBuf));
+}
+
+function generateStrongVaultPassphrase(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+  const rnd = crypto.getRandomValues(new Uint8Array(24));
+  let out = '';
+  for (let i = 0; i < 24; i++) {
+    if (i > 0 && i % 6 === 0) out += '-';
+    out += chars[rnd[i] % chars.length];
+  }
+  return out;
+}
+
+let _vaultFlushPromise = Promise.resolve();
+async function encryptAllPatientsToVault(){
+  if (!state.vaultMeta || !state.vaultMeta.enabled || _vaultLocked || !_vaultKey) return;
+  const pts = Array.isArray(state.patients) ? state.patients : [];
+  const nextEnc = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    if (!p || !p.id) continue;
+    if (p._enc && p.iv && p.ct) {
+      nextEnc.push(p);
+      continue;
+    }
+    const stamp = String(p.updatedAt || '');
+    const cached = _encCache[p.id];
+    if (cached && cached.updatedAt === stamp && cached.env) {
+      const envCopy = Object.assign({}, cached.env, { synced: Boolean(p.synced) });
+      nextEnc.push(envCopy);
+    } else {
+      const encPair = await aesEncryptJson(_vaultKey, p);
+      const env = { id: p.id, updatedAt: p.updatedAt || new Date().toISOString(), synced: Boolean(p.synced), _enc: true, iv: encPair.iv, ct: encPair.ct };
+      _encCache[p.id] = { updatedAt: stamp, env };
+      nextEnc.push(env);
+    }
+  }
+  state.encryptedPatients = nextEnc;
+  const diskSnap = Object.assign({}, state, { patients: [], encryptedPatients: state.encryptedPatients });
+  safeStorage.set(CFG.STORE_KEY, JSON.stringify(diskSnap));
+}
+
 function saveState(){
-  safeStorage.set(CFG.STORE_KEY, JSON.stringify(state));
+  if (state.vaultMeta && state.vaultMeta.enabled) {
+    // Nunca grava pacientes em texto aberto no localStorage quando a criptografia está ativa!
+    const diskSnap = Object.assign({}, state, { patients: [], encryptedPatients: state.encryptedPatients || [] });
+    safeStorage.set(CFG.STORE_KEY, JSON.stringify(diskSnap));
+    if (!_vaultLocked && _vaultKey) {
+      _vaultFlushPromise = _vaultFlushPromise.then(() => encryptAllPatientsToVault()).catch(() => {});
+    }
+  } else {
+    safeStorage.set(CFG.STORE_KEY, JSON.stringify(state));
+  }
   updateBadges();
   updateSyncUI();
+}
+
+async function enableVaultWithPassphrase(pass){
+  const clean = String(pass || '').trim();
+  if (clean.length < 8) { toast('⚠️ Escolha uma chave com pelo menos 8 caracteres (ideal 12 a 24).'); return false; }
+  const saltBytes = crypto.getRandomValues(new Uint8Array(16));
+  const saltB64 = bytesToB64(saltBytes);
+  const key = await deriveVaultAesKey(clean, saltB64);
+  const ver = await aesEncryptJson(key, { magic: 'MB_VAULT_OK_V9' });
+  _vaultKey = key;
+  _vaultLocked = false;
+  state.vaultMeta = { enabled: true, salt: saltB64, verifierIv: ver.iv, verifierCt: ver.ct };
+  Object.keys(_encCache).forEach(k => delete _encCache[k]);
+  await encryptAllPatientsToVault();
+  updateBadges();
+  updateSyncUI();
+  return true;
+}
+
+async function unlockEncryptedVault(pass, silent=false){
+  if (!state.vaultMeta || !state.vaultMeta.enabled) return true;
+  const clean = String(pass || '').trim();
+  if (!clean) { if (!silent) toast('Digite sua Chave de Criptografia.'); return false; }
+  try {
+    const key = await deriveVaultAesKey(clean, state.vaultMeta.salt);
+    if (state.vaultMeta.verifierIv && state.vaultMeta.verifierCt) {
+      const check = await aesDecryptJson(key, state.vaultMeta.verifierIv, state.vaultMeta.verifierCt);
+      if (!check || check.magic !== 'MB_VAULT_OK_V9') throw new Error('Verificador inválido');
+    }
+    const encList = Array.isArray(state.encryptedPatients) ? state.encryptedPatients : [];
+    const decPts = [];
+    for (let i = 0; i < encList.length; i++) {
+      const item = encList[i];
+      if (!item) continue;
+      if (item._enc && item.iv && item.ct) {
+        const plain = await aesDecryptJson(key, item.iv, item.ct);
+        plain.synced = Boolean(item.synced);
+        decPts.push(plain);
+      } else if (item.name) {
+        decPts.push(item);
+      }
+    }
+    _vaultKey = key;
+    _vaultLocked = false;
+    state.patients = decPts;
+    await encryptAllPatientsToVault();
+    updateBadges();
+    updateSyncUI();
+    return true;
+  } catch (err) {
+    if (!silent) toast('❌ Chave de criptografia incorreta.');
+    return false;
+  }
+}
+
+async function disableEncryptedVault(currentPass){
+  const ok = await unlockEncryptedVault(currentPass, false);
+  if (!ok) return false;
+  state.vaultMeta = { enabled: false, salt: '', verifierIv: '', verifierCt: '' };
+  state.encryptedPatients = [];
+  _vaultKey = null;
+  _vaultLocked = false;
+  Object.keys(_encCache).forEach(k => delete _encCache[k]);
+  saveState();
+  return true;
+}
+
+function mergeEnvelopeListsByTimestamp(listA, listB, deletedIds){
+  const delSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
+  const map = {};
+  (listA || []).forEach(p => { if (p && p.id && !delSet.has(p.id)) map[p.id] = p; });
+  (listB || []).forEach(p => {
+    if (!p || !p.id || delSet.has(p.id)) return;
+    const cur = map[p.id];
+    if (!cur) map[p.id] = p;
+    else {
+      const tNew = new Date(p.updatedAt || 0).getTime() || 0;
+      const tCur = new Date(cur.updatedAt || 0).getTime() || 0;
+      map[p.id] = (tNew >= tCur) ? p : cur;
+    }
+  });
+  return Object.values(map).sort((a, b) => (new Date(b.updatedAt || 0).getTime() || 0) - (new Date(a.updatedAt || 0).getTime() || 0));
+}
+
+// ===== PESQUISA CLÍNICA DISCRETA & PONTES EXTERNAS (MEMED, CFM, ASSINADOR PDF) =====
+function openDiscreetWindow(url, windowName='mb_clinical_aux'){
+  const useCompact = customBrand.compactPopup !== false && window.innerWidth >= 820;
+  if (useCompact) {
+    const w = Math.min(1060, Math.round(window.screen.availWidth * 0.76));
+    const h = Math.min(820, Math.round(window.screen.availHeight * 0.86));
+    const left = Math.max(10, Math.round((window.screen.availWidth - w) / 2));
+    const top = Math.max(10, Math.round((window.screen.availHeight - h) / 2));
+    const win = window.open(url, windowName, `width=${w},height=${h},left=${left},top=${top},menubar=no,toolbar=no,location=yes,status=no,resizable=yes,scrollbars=yes`);
+    if (win) { win.focus(); return; }
+  }
+  window.open(url, '_blank', 'noopener');
+}
+
+function openExternalResearchSite(site){
+  const q = (document.getElementById('resQueryInp')?.value || '').trim();
+  const popChk = document.getElementById('resPopupMode');
+  if (popChk) { customBrand.compactPopup = !!popChk.checked; saveBrand(); }
+
+  let url = '';
+  if (site === 'uptodate') {
+    url = q ? ('https://www.uptodate.com/contents/search?search=' + encodeURIComponent(q)) : 'https://www.uptodate.com/contents/search';
+  } else if (site === 'mdcalc') {
+    url = q ? ('https://www.mdcalc.com/#search=' + encodeURIComponent(q)) : 'https://www.mdcalc.com/';
+  } else if (site === 'pedbook') {
+    const base = (customBrand.links && customBrand.links.pedbook) ? customBrand.links.pedbook.trim() : 'https://pedbook.com.br';
+    if (q && base.includes('{q}')) {
+      url = base.replace(/\{q\}/g, encodeURIComponent(q));
+    } else {
+      url = base || 'https://pedbook.com.br';
+      if (q) copyText(q, '📋 Termo copiado p/ colar na busca do Pedbook!');
+    }
+  } else if (site === 'gemini') {
+    if (q) copyText(q, '📋 Pergunta copiada! Cole (Ctrl+V) no Gemini.');
+    url = 'https://gemini.google.com/app';
+  } else if (site === 'extra') {
+    const base = (customBrand.links && customBrand.links.extraUrl) ? customBrand.links.extraUrl.trim() : '';
+    if (!base) { toast('Configure o link favorito em ⚙️ Personalizar.'); return; }
+    url = (q && base.includes('{q}')) ? base.replace(/\{q\}/g, encodeURIComponent(q)) : base;
+    if (q && !base.includes('{q}')) copyText(q, '📋 Termo copiado!');
+  }
+  if (url) openDiscreetWindow(url, 'mb_res_' + site);
+}
+
+async function runInternalClinicalResearchIA(){
+  const q = (document.getElementById('resQueryInp')?.value || '').trim();
+  const out = document.getElementById('resIaOut');
+  if (!q) { toast('Digite sua dúvida clínica no campo de pesquisa primeiro.'); return; }
+  if (!out) return;
+  out.style.display = 'block';
+  out.innerHTML = '<div class="res-ia-box">⏳ Consultando IA clínica integrada...</div>';
+
+  try {
+    let ans = '';
+    const localKey = (state.sync && state.sync.apiKey) ? state.sync.apiKey.trim() : '';
+    if (localKey) {
+      const promptTxt = 'Você é um preceptor médico sênior no Brasil (SUS/SBP/SBC/FEBRASGO/MS). Responda de forma objetiva, prática e estruturada em tópicos curtos (conduta, doses habituais com travas de segurança e sinais de alarme), em português (BR):\n\n' + q;
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(localKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: promptTxt }] }], generationConfig: { temperature: 0.2 } })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error((j.error && j.error.message) || ('HTTP ' + r.status));
+      ans = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('\n').trim();
+    } else {
+      const r = await fetch('/.netlify/functions/analisar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin: CFG.PIN_CODE, tipo: 'pesquisa_clinica', texto: q })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.erro || ('HTTP ' + r.status));
+      ans = j.resultado || '';
+    }
+    window._lastResIaText = `PESQUISA CLÍNICA: ${q}\n\n${ans}`;
+    out.innerHTML = `<div class="res-ia-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px;">
+        <strong style="color:var(--navy);">✨ Resposta da IA Clínica Integrada</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn-outline btn-sm" data-action="res-copy-ia" style="min-height:25px;padding:2px 8px;">📋 Copiar</button>
+          <button class="btn-outline btn-sm" data-action="res-close-ia" style="min-height:25px;padding:2px 8px;">✕</button>
+        </div>
+      </div>${esc(ans)}</div>`;
+  } catch (err) {
+    out.innerHTML = `<div class="alert amber" style="margin:0;">⚠️ Não foi possível consultar a IA interna (${esc(err.message)}). Verifique se a GEMINI_API_KEY está ativa no Netlify ou use o botão <b>♊ Gemini</b> ao lado.</div>`;
+  }
+}
+
+function buildCleanExportRxText(docTitle, bodyLinesText){
+  const p = activePt();
+  const hdr = p ? [
+    `Paciente: ${p.name}`,
+    p.cpf ? `CPF: ${p.cpf}` : '',
+    p.dob ? `DN: ${fmtDateTime(p.dob).slice(0, 10)}` : '',
+    p.phone ? `Tel: ${p.phone}` : ''
+  ].filter(Boolean).join(' • ') : '';
+  return [docTitle || 'PRESCRIÇÃO MÉDICA', hdr, '', String(bodyLinesText || '').trim()].filter((x, i) => i === 2 || Boolean(x)).join('\n');
+}
+
+function openPortalCfmWithText(docTitle, rawText){
+  const full = buildCleanExportRxText(docTitle, rawText);
+  copyText(full, '📋 Texto copiado! Cole (Ctrl+V) no Portal do CFM e assine com VIDaaS/Bird ID/A1.');
+  openDiscreetWindow('https://prescricaoeletronica.cfm.org.br/', 'mb_cfm_portal');
+}
+
+function openMemedWebBridge(rawText){
+  const p = activePt();
+  const clip = p
+    ? `${p.name}${p.cpf ? ' | CPF: '+p.cpf : ''}${p.phone ? ' | Tel: '+p.phone : ''}\n\n${String(rawText || '').trim()}`
+    : String(rawText || '').trim();
+  if (clip) copyText(clip, '📋 Paciente + itens copiados! Abrindo Memed Web...');
+  openDiscreetWindow('https://prescricao.memed.com.br/', 'mb_memed_web');
+}
+
+function openChosenPdfDigitalSigner(){
+  const mode = customBrand.pdfSigner || 'iti';
+  const map = {
+    iti: 'https://assinador.iti.br/',
+    vidaas: 'https://app.vidaas.com.br/',
+    birdid: 'https://portal.birdid.com.br/'
+  };
+  toast('✒️ Selecione o PDF salvo do seu timbrado para assinar digitalmente!');
+  openDiscreetWindow(map[mode] || map.iti, 'mb_pdf_signer');
+}
+
+// ===== INTEGRAÇÃO OFICIAL MEMED SINAPSE PRESCRIÇÃO (TELA INTEIRA + SETPACIENTE + ADDITEM + CALLBACKS) =====
+const MEMED_RUNTIME = {
+  loadingPromise: null,
+  loadedScriptUrl: '',
+  loadedToken: '',
+  moduleReady: false,
+  eventsBound: false
+};
+
+function stripHtmlTagsClean(htmlStr){
+  return String(htmlStr || '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/p>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+\n/g, '\n')
+    .trim();
+}
+
+function bindMemedHubEventsOnce(){
+  if (MEMED_RUNTIME.eventsBound || !window.MdHub || !MdHub.event) return;
+  MEMED_RUNTIME.eventsBound = true;
+
+  // Captura prescrição emitida e grava automaticamente na Linha do Tempo do paciente ativo
+  MdHub.event.add('prescricaoImpressa', function(prescriptionData){
+    try {
+      const root = (prescriptionData && prescriptionData.prescricao) ? prescriptionData.prescricao : (prescriptionData || {});
+      const uuid = root.prescriptionUuid || root.id || ('memed_' + Date.now());
+      const meds = Array.isArray(root.medicamentos) ? root.medicamentos : [];
+      const lines = meds.map((m, idx) => {
+        const nome = m.nome || m.titulo || m.descricao || 'Item prescrito';
+        const poso = m.sanitized_posology || stripHtmlTagsClean(m.posologia || '');
+        const qtd = (m.quantidade && Number(m.quantidade) > 0) ? ` [${m.quantidade}${m.unit ? ' '+m.unit : ''}]` : '';
+        const rec = m.receituario ? ` (${m.receituario})` : '';
+        const tuss = m.exames_tuss_codigo ? ` • TUSS ${m.exames_tuss_codigo}` : '';
+        const susCod = m.exames_sus_codigo ? ` • SUS ${m.exames_sus_codigo}` : '';
+        return `${idx + 1}) ${nome}${qtd}${rec}${tuss}${susCod}${poso ? '\n   ' + poso : ''}`;
+      });
+
+      const p = activePt();
+      if (p) {
+        // Evita duplicar se for apenas reimpressão do mesmo UUID
+        const tl = ensureTimelineIds(p);
+        const existing = tl.find(x => x && x.meta && String(x.meta.memedId) === String(uuid));
+        const detailTxt = `PRESCRIÇÃO DIGITAL MEMED (${root.data || new Date().toLocaleDateString('pt-BR')}${root.signed ? ' • Assinada ICP-Brasil' : ''})\nID Memed: ${uuid}\n\n` + (lines.length ? lines.join('\n\n') : 'Prescrição emitida via Memed Sinapse.');
+        if (existing) {
+          existing.detail = detailTxt;
+          existing.at = new Date().toISOString();
+        } else {
+          p.timeline = p.timeline || [];
+          p.timeline.unshift({
+            id: 't' + Date.now() + Math.random().toString(36).slice(2, 6),
+            at: new Date().toISOString(),
+            category: 'Prescrição',
+            bucket: 'prescricoes',
+            title: 'Receita Digital Emitida (Memed)',
+            detail: detailTxt,
+            meta: { kind: 'memed_rx', memedId: String(uuid), prescriptionId: root.id || '' }
+          });
+        }
+        p.updatedAt = new Date().toISOString();
+        p.synced = false;
+        saveState();
+        scheduleAutoSync();
+        if (currentView === 'prontuario') render();
+        toast('✅ Receita Memed salva automaticamente na Linha do Tempo!');
+      } else {
+        toast('✅ Receita emitida na Memed!');
+      }
+    } catch (e) {}
+  });
+
+  // Marca prescrição como excluída caso o médico apague no histórico da Memed
+  MdHub.event.add('prescricaoExcluida', function(delData){
+    try {
+      const delId = (delData && (delData.prescriptionUuid || delData.id || (delData.prescricao && delData.prescricao.id))) || delData;
+      if (!delId) return;
+      let changed = false;
+      (state.patients || []).forEach(pt => {
+        (pt.timeline || []).forEach(t => {
+          if (t && t.meta && (String(t.meta.memedId) === String(delId) || String(t.meta.prescriptionId) === String(delId))) {
+            if (!String(t.title || '').includes('[EXCLUÍDA NA MEMED]')) {
+              t.title = '[EXCLUÍDA NA MEMED] ' + (t.title || 'Prescrição');
+              pt.updatedAt = new Date().toISOString();
+              pt.synced = false;
+              changed = true;
+            }
+          }
+        });
+      });
+      if (changed) {
+        saveState();
+        scheduleAutoSync();
+        if (currentView === 'prontuario') render();
+        toast('🗑️ Receita marcada como excluída na Linha do Tempo.');
+      }
+    } catch (e) {}
+  });
+}
+
+function ensureMemedScriptLoadedOnce(token, scriptUrl){
+  if (MEMED_RUNTIME.moduleReady && window.MdHub) {
+    return Promise.resolve();
+  }
+  if (MEMED_RUNTIME.loadingPromise) return MEMED_RUNTIME.loadingPromise;
+
+  const pal = THEME_PALETTES[customBrand.theme] || THEME_PALETTES.azul;
+  const primaryHex = (pal && pal.light && pal.light.primary) ? pal.light.primary : '#6E1D34';
+
+  MEMED_RUNTIME.loadingPromise = new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        MEMED_RUNTIME.loadingPromise = null;
+        reject(new Error('Tempo limite ao iniciar o módulo da Memed (verifique conexão ou horário do servidor de homologação).'));
+      }
+    }, 22000);
+
+    const onInitHook = () => {
+      if (!window.MdSinapsePrescricao || !MdSinapsePrescricao.event) {
+        clearTimeout(timer);
+        if (!settled) { settled = true; MEMED_RUNTIME.loadingPromise = null; reject(new Error('Objeto MdSinapsePrescricao não inicializou.')); }
+        return;
+      }
+      MdSinapsePrescricao.event.add('core:moduleInit', function(moduleData){
+        if (moduleData && moduleData.name === 'plataforma.prescricao') {
+          clearTimeout(timer);
+          MEMED_RUNTIME.moduleReady = true;
+          bindMemedHubEventsOnce();
+          if (!settled) { settled = true; resolve(); }
+        }
+      });
+    };
+
+    const existing = document.getElementById('mbMemedSinapseScript');
+    if (existing) {
+      if (window.MdHub && MEMED_RUNTIME.moduleReady) {
+        clearTimeout(timer);
+        settled = true;
+        resolve();
+      } else {
+        onInitHook();
+      }
+      return;
+    }
+
+    const sc = document.createElement('script');
+    sc.id = 'mbMemedSinapseScript';
+    sc.type = 'text/javascript';
+    sc.src = scriptUrl;
+    sc.dataset.token = token;
+    sc.dataset.color = primaryHex;
+    sc.addEventListener('load', onInitHook);
+    sc.addEventListener('error', () => {
+      clearTimeout(timer);
+      sc.remove();
+      if (!settled) {
+        settled = true;
+        MEMED_RUNTIME.loadingPromise = null;
+        reject(new Error('Falha de rede ao baixar o script da Memed Sinapse.'));
+      }
+    });
+    document.body.appendChild(sc);
+  });
+
+  return MEMED_RUNTIME.loadingPromise;
+}
+
+function formatDobForMemed(dobStr){
+  if (!dobStr) return '';
+  const d = new Date(dobStr);
+  if (isNaN(d.getTime())) return '';
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+async function openMemedSinapseFlow(itemsToPush=[]){
+  const p = activePt();
+  if (!p) {
+    toast('⚠️ Vincule ou abra a ficha do paciente primeiro para enviar à Memed Integrada.');
+    return;
+  }
+  const prescId = (customBrand.memedPrescriberId || '').trim();
+  toast('⏳ Conectando ao Memed Sinapse...');
+
+  try {
+    const res = await fetch('/.netlify/functions/memed', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: CFG.PIN_CODE, action: 'get_token', prescriberId: prescId })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok || !j.token) {
+      if (j && j.needsRegistration) {
+        openMemedPrescriberModal(j.erro || 'Cadastre seu usuário prescritor na Memed para obter seu token.');
+        return;
+      }
+      throw new Error(j.erro || ('HTTP ' + res.status));
+    }
+
+    await ensureMemedScriptLoadedOnce(j.token, j.scriptUrl);
+
+    // Monta payload oficial do comando setPaciente (MdHub)
+    const cleanCpf = String(p.cpf || '').replace(/\D+/g, '');
+    const cleanTel = String(p.phone || '').replace(/\D+/g, '');
+    const dobMemed = formatDobForMemed(p.dob);
+    const wKg = ptWeightKg();
+    const hCm = parseFloat(p.lengthCm || '0');
+    const pacPayload = {
+      idExterno: String(p.id),
+      nome: String(p.name || 'Paciente').trim(),
+      sexo: p.sex === 'F' ? 'Feminino' : 'Masculino'
+    };
+    if (cleanCpf.length === 11) pacPayload.cpf = cleanCpf;
+    if (dobMemed) pacPayload.data_nascimento = dobMemed;
+    if (cleanTel.length >= 10) pacPayload.telefone = cleanTel;
+    if (wKg > 0) pacPayload.peso = R(wKg, 2);
+    if (hCm >= 30) pacPayload.altura = R(hCm / 100, 2);
+    if (p.mother) pacPayload.nome_mae = String(p.mother).trim();
+    if (p.city) pacPayload.cidade = String(p.city).trim();
+
+    await MdHub.command.send('plataforma.prescricao', 'setPaciente', pacPayload);
+
+    // Abre o módulo em Tela Inteira (recomendado pela documentação Memed)
+    await MdHub.module.show('plataforma.prescricao');
+
+    // Envia itens pré-montados do prontuário/MUC via addItem (Texto Livre estruturado)
+    if (Array.isArray(itemsToPush) && itemsToPush.length) {
+      for (let i = 0; i < itemsToPush.length; i++) {
+        const it = itemsToPush[i];
+        if (!it || !it.nome) continue;
+        try {
+          await MdHub.command.send('plataforma.prescricao', 'addItem', {
+            nome: String(it.nome).slice(0, 240),
+            posologia: `<p>${esc(String(it.posologia || 'Uso conforme orientação médica.')).replace(/\n/g, '<br>')}</p>`,
+            quantidade: it.quantidade || 1
+          });
+        } catch (e) {}
+      }
+    }
+  } catch (err) {
+    toast('⚠️ Memed Sinapse: ' + err.message);
+  }
+}
+
+function openMemedPrescriberModal(introAlert=''){
+  const d = customBrand.doctor || {};
+  const crmMatch = String(d.crm || '').match(/(\d[\d.]*)/);
+  const ufMatch = String(d.crm || '').toUpperCase().match(/\b(AC|AL|AP|AM|BA|CE|DF|ES|GO|MA|MT|MS|MG|PA|PB|PR|PE|PI|RJ|RN|RS|RO|RR|SC|SP|SE|TO)\b/);
+  const crmDigits = crmMatch ? crmMatch[1].replace(/\D+/g, '') : '';
+  const ufGuess = ufMatch ? ufMatch[1] : 'SP';
+  const cleanName = String(d.name || '').replace(/^Dra?\.?\s+/i, '').trim();
+  const parts = cleanName.split(/\s+/).filter(Boolean);
+  const firstName = parts[0] || '';
+  const lastName = parts.slice(1).join(' ') || '';
+
+  openModal(`
+    <div class="modal-hd">
+      <h3>⚡ Configurar / Cadastrar Prescritor na API Memed Sinapse</h3>
+      <button class="btn-outline btn-sm" data-action="close-modal">✕</button>
+    </div>
+    ${introAlert ? `<div class="alert amber" style="margin-top:0;">${esc(introAlert)}</div>` : ''}
+    <p class="muted" style="margin-bottom:10px;">Estes dados são enviados diretamente para a API oficial da Memed via Function segura do Netlify (conforme exigência da RDC nº 1000/25: CPF + Data de Nascimento obrigatórios) e <strong>não ficam gravados no código do GitHub</strong>.</p>
+    <div class="form-grid">
+      <div class="field"><label>Nome *</label><input id="mm_nome" value="${esc(firstName)}" placeholder="Ex.: Maria"></div>
+      <div class="field"><label>Sobrenome *</label><input id="mm_sobrenome" value="${esc(lastName)}" placeholder="Ex.: Silva"></div>
+      <div class="field"><label>CPF do Médico (11 dígitos) *</label><input id="mm_cpf" inputmode="numeric" placeholder="Somente números"></div>
+      <div class="field"><label>Data de Nascimento (DD/MM/AAAA) *</label><input id="mm_dob" placeholder="DD/MM/AAAA"></div>
+      <div class="field"><label>Conselho</label>
+        <select id="mm_board"><option value="CRM" selected>CRM</option><option value="CRO">CRO</option><option value="COREN">COREN</option></select>
+      </div>
+      <div class="field"><label>Número do Registro *</label><input id="mm_crm" inputmode="numeric" value="${esc(crmDigits)}" placeholder="Ex.: 123456"></div>
+      <div class="field"><label>UF do Registro *</label><input id="mm_uf" maxlength="2" value="${esc(ufGuess)}" placeholder="SP"></div>
+      <div class="field"><label>Sexo</label><select id="mm_sexo"><option value="F" selected>Feminino (F)</option><option value="M">Masculino (M)</option></select></div>
+      <div class="field"><label>E-mail (opcional)</label><input id="mm_email" placeholder="email@clinica.com"></div>
+      <div class="field"><label>Celular c/ DDD (opcional)</label><input id="mm_tel" placeholder="11999999999"></div>
+    </div>
+    <div id="mm_reg_log" style="margin:8px 0;"></div>
+    <div class="btn-row">
+      <button class="btn-primary" data-action="memed-submit-prescriber" data-mode="register">🚀 Cadastrar Novo Prescritor &amp; Salvar ID</button>
+      <button class="btn-outline" data-action="memed-submit-prescriber" data-mode="update">🔄 Atualizar Cadastro Existente (PATCH)</button>
+    </div>
+  `);
 }
 
 // Classifica automaticamente cada registro nas 4 subabas clínicas da Linha do Tempo
@@ -2585,15 +3521,15 @@ function buildDevolutivaPrintBlocks(rows, note){
     const bg = st.includes('Abaixo') ? '#FFFBEB' : (st.includes('Acima') ? '#FEF2F2' : '#ECFDF5');
     return `<div class="devol-print-row">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px;">
-        <strong style="font-size:10.1pt;color:#0F172A;">${esc(r.nome)} — <span style="color:#521024;">${esc(r.valor)}</span></strong>
+        <strong style="font-size:10.1pt;color:#0F172A;">${esc(r.nome)} — <span style="color:#1B365D;">${esc(r.valor)}</span></strong>
         <span style="font-size:8.6pt;font-weight:800;padding:2px 8px;border-radius:999px;background:${bg};color:${color};border:1px solid ${color};white-space:nowrap;">${esc(st)}</span>
       </div>
       ${r.obs ? `<div style="font-size:9.1pt;color:#334155;">${esc(r.obs)}</div>` : ''}
     </div>`;
   });
   if (note) {
-    blocks.push(`<div class="devol-print-row" style="background:#FDF6F7;border-color:#B67B88;margin-top:6px;">
-      <strong style="color:#6E1D34;">Conclusão &amp; Orientações Gerais:</strong><br>
+    blocks.push(`<div class="devol-print-row" style="background:#F8FAFC;border-color:#94A3B8;margin-top:6px;">
+      <strong style="color:#1B365D;">Conclusão &amp; Orientações Gerais:</strong><br>
       <span style="white-space:pre-wrap;">${esc(note)}</span>
     </div>`);
   }
@@ -2805,7 +3741,7 @@ function buildPatientReport(p, lgpd=false){
   const al = computeAlerts(p);
   const lines = [
     '==================================================',
-    'PRONTUÁRIO CLÍNICO — MALUBOOK UNIFICADO',
+    `PRONTUÁRIO CLÍNICO — ${(customBrand.appName || 'MEDBOOK').toUpperCase()}`,
     '==================================================',
     `Gerado em: ${fmtDateTime()}`,
     `Paciente: ${lgpd ? '[ANONIMIZADO LGPD]' : p.name} (${(p.profile||'rn').toUpperCase()})`,
@@ -2828,25 +3764,44 @@ function buildPatientReport(p, lgpd=false){
   return lines.filter(x => x !== null).join('\n');
 }
 
+function hasDriveConfigured(){
+  return Boolean(state.sync && state.sync.scriptUrl && state.sync.scriptUrl.startsWith('https://script.google.com/'));
+}
+
+function countPendingPatients(){
+  if (state.vaultMeta && state.vaultMeta.enabled && _vaultLocked) {
+    return (state.encryptedPatients || []).filter(p => !p.synced).length;
+  }
+  return (state.patients || []).filter(p => !p.synced).length;
+}
+
 function updateSyncUI(){
   const dot = document.getElementById('syncDot');
   const lbl = document.getElementById('syncTopLbl');
-  const pending = (state.patients || []).filter(p => !p.synced).length;
+  const lockIco = (state.vaultMeta && state.vaultMeta.enabled) ? (_vaultLocked ? '🔒 ' : '🔐 ') : '';
+  if (!hasDriveConfigured()) {
+    if (dot) dot.className = 'sync-dot' + (!navigator.onLine ? ' offline' : '');
+    if (lbl) lbl.textContent = lockIco + (!navigator.onLine ? 'Offline' : 'Local');
+    return;
+  }
+  const pending = countPendingPatients();
   if (dot) {
     dot.className = 'sync-dot' + (isSyncing ? ' syncing' : (!navigator.onLine ? ' offline' : (pending > 0 ? ' pending' : '')));
   }
   if (lbl) {
-    lbl.textContent = isSyncing ? 'Sync...' : (!navigator.onLine ? `Offline${pending?` (${pending})`:''}` : (pending > 0 ? `${pending} pend.` : 'Drive OK'));
+    lbl.textContent = lockIco + (isSyncing ? 'Sync...' : (!navigator.onLine ? `Offline${pending?` (${pending})`:''}` : (pending > 0 ? `${pending} pend.` : 'Drive OK')));
   }
 }
 
 function readSyncInputs(){
   const f = document.getElementById('sy_folder');
   const u = document.getElementById('sy_url');
+  const tk = document.getElementById('sy_token');
   const k = document.getElementById('sy_key');
   const w = document.getElementById('sy_wifi');
   if (f) state.sync.folderId = f.value.trim() || CFG.DEFAULT_FOLDER_URL;
   if (u) state.sync.scriptUrl = u.value.trim() || CFG.DEFAULT_SCRIPT_URL;
+  if (tk) state.sync.syncToken = tk.value.trim();
   if (k) state.sync.apiKey = k.value.trim();
   if (w) state.sync.autoWifi = !!w.checked;
   saveState();
@@ -2861,25 +3816,40 @@ async function runDriveSync(mode='sync', silent=false){
     if (!silent) toast(msg);
     return false;
   }
+  const isE2ee = Boolean(state.vaultMeta && state.vaultMeta.enabled);
+  if (isE2ee && _vaultLocked && mode === 'sync') {
+    const msg = '🔒 Cofre AES-256 trancado: destranque seus prontuários com sua Chave de Criptografia antes de enviar alterações.';
+    if (logEl && !silent) logEl.innerHTML = `<div class="alert amber">${esc(msg)}</div>`;
+    if (!silent) toast(msg);
+    return false;
+  }
   if (!navigator.onLine) {
-    if (logEl) logEl.innerHTML = `<div class="alert amber">Aparelho offline: alterações salvas na fila local e sincronizarão assim que conectar.</div>`;
+    if (logEl) logEl.innerHTML = `<div class="alert amber">Aparelho offline: alterações salvas localmente e sincronizarão assim que conectar.</div>`;
     if (!silent) toast('Offline: salvo na fila local.');
     updateSyncUI();
     return false;
   }
   isSyncing = true;
   updateSyncUI();
-  if (logEl && !silent) logEl.innerHTML = `<div class="alert blue">⏳ Sincronizando com a pasta fixa do Google Drive...</div>`;
+  if (logEl && !silent) logEl.innerHTML = `<div class="alert blue">⏳ Sincronizando ${isE2ee ? 'envelopes criptografados (AES-256-GCM)' : 'prontuários'} com o Google Drive...</div>`;
 
   try {
+    if (isE2ee && !_vaultLocked && _vaultKey) {
+      await encryptAllPatientsToVault();
+    }
+    const outgoingPatients = isE2ee ? (state.encryptedPatients || []) : (state.patients || []);
+    const syncToken = state.sync.syncToken || '';
+
     const payload = (mode === 'ping' || mode === 'pull')
-      ? { action: mode, folderId: state.sync.folderId }
+      ? { action: mode, folderId: state.sync.folderId, syncToken, e2ee: isE2ee }
       : {
           action: 'sync',
           folderId: state.sync.folderId,
+          syncToken,
+          e2ee: isE2ee,
           deletedIds: state.deletedIds || [],
-          patients: state.patients || [],
-          patientReports: (state.patients || []).filter(pt => !pt.synced).map(pt => ({
+          patients: outgoingPatients,
+          patientReports: isE2ee ? [] : (state.patients || []).filter(pt => !pt.synced).map(pt => ({
             fileName: `Prontuario_${(pt.name||'Paciente').replace(/[^a-zA-Z0-9_-]/g,'_')}_${pt.reg||pt.id.slice(-5)}.txt`,
             content: buildPatientReport(pt, false)
           }))
@@ -2897,10 +3867,37 @@ async function runDriveSync(mode='sync', silent=false){
     if (!data.ok) throw new Error(data.erro || 'Erro retornado pelo Apps Script.');
 
     if (Array.isArray(data.patients)) {
-      mergePatientsLocal(data.patients);
+      const hasEncInCloud = data.patients.some(x => x && x._enc && x.iv && x.ct);
+      if (isE2ee) {
+        state.encryptedPatients = mergeEnvelopeListsByTimestamp(state.encryptedPatients || [], data.patients, state.deletedIds);
+        if (!_vaultLocked && _vaultKey) {
+          const decList = [];
+          for (let i = 0; i < state.encryptedPatients.length; i++) {
+            const it = state.encryptedPatients[i];
+            if (it._enc && it.iv && it.ct) {
+              try {
+                const pl = await aesDecryptJson(_vaultKey, it.iv, it.ct);
+                pl.synced = (mode === 'sync') ? true : Boolean(it.synced);
+                decList.push(pl);
+              } catch (e) {}
+            } else if (it && it.name) {
+              it.synced = (mode === 'sync') ? true : Boolean(it.synced);
+              decList.push(it);
+            }
+          }
+          state.patients = decList;
+          await encryptAllPatientsToVault();
+        }
+      } else if (hasEncInCloud) {
+        state.encryptedPatients = mergeEnvelopeListsByTimestamp(state.encryptedPatients || [], data.patients, state.deletedIds);
+        toast('🔒 A pasta do Drive contém fichas criptografadas! Ative/digite a mesma Chave AES-256 na aba Exportar & Drive para abri-las.');
+      } else {
+        mergePatientsLocal(data.patients);
+      }
     }
     if (mode === 'sync') {
-      state.patients.forEach(pt => pt.synced = true);
+      (state.patients || []).forEach(pt => pt.synced = true);
+      (state.encryptedPatients || []).forEach(pt => pt.synced = true);
       state.sync.lastSync = fmtDateTime();
     } else if (mode === 'pull') {
       state.sync.lastSync = fmtDateTime();
@@ -2909,8 +3906,9 @@ async function runDriveSync(mode='sync', silent=false){
     saveState();
     renderPtStrip();
 
+    const totalShown = isE2ee && _vaultLocked ? (state.encryptedPatients || []).length : state.patients.length;
     if (logEl) {
-      logEl.innerHTML = `<div class="alert green">✅ ${mode==='ping' ? esc(data.mensagem||'Conexão confirmada!') : `Sincronizado com <strong>${esc(data.pasta||'Drive')}</strong> (${state.patients.length} ficha(s) mesclada(s)).`}</div>`;
+      logEl.innerHTML = `<div class="alert green">✅ ${mode==='ping' ? esc(data.mensagem||'Conexão confirmada!') : `Sincronizado com <strong>${esc(data.pasta||'Drive')}</strong> (${totalShown} ficha(s)${isE2ee?' criptografadas AES-256':''}).`}</div>`;
     }
     if (!silent) toast(mode === 'ping' ? 'Conexão com o Drive confirmada!' : 'Prontuários sincronizados com o Drive!');
     if (currentView === 'prontuario') render();
@@ -2925,7 +3923,7 @@ async function runDriveSync(mode='sync', silent=false){
 }
 
 async function startupDrivePullOrSync(){
-  if (!state.sync.autoWifi || !navigator.onLine) return;
+  if (!hasDriveConfigured() || !state.sync.autoWifi || !navigator.onLine) return;
   const hasUnsynced = (state.patients || []).some(p => !p.synced);
   if (state.patients.length === 0 && (state.deletedIds || []).length === 0) {
     await runDriveSync('pull', true);
@@ -2937,7 +3935,7 @@ async function startupDrivePullOrSync(){
 }
 
 function scheduleAutoSync(){
-  if (!state.sync.autoWifi || !navigator.onLine) return;
+  if (!hasDriveConfigured() || !state.sync.autoWifi || !navigator.onLine) return;
   clearTimeout(scheduleAutoSync._t);
   scheduleAutoSync._t = setTimeout(() => runDriveSync('sync', true), CFG.AUTO_SYNC_DEBOUNCE_MS || 3500);
 }
@@ -2945,7 +3943,7 @@ function scheduleAutoSync(){
 // Timer automático a cada 30 minutos
 setInterval(() => {
   if (document.getElementById('pin-screen').style.display !== 'none') return;
-  if (state.sync.autoWifi && navigator.onLine) runDriveSync('sync', true);
+  if (hasDriveConfigured() && state.sync.autoWifi && navigator.onLine) runDriveSync('sync', true);
 }, CFG.AUTO_SYNC_INTERVAL_MS || 1800000);
 
 window.addEventListener('online', () => { updateSyncUI(); scheduleAutoSync(); });
@@ -3417,6 +4415,7 @@ function makeCtx(){
     R, F, fmtNum, fmtDateTime, esc, badgeText, doseList, renderRichRuns, normCDF, valN, valS,
     toast, copyText, regCopy, doCopy, regPrint, doPrintRx,
     isSusMode, printDocument, printRichPages, printNativeA4, buildStandardDocFilename, stripLeadEmoji, renderChecklist,
+    openPortalCfmWithText, openMemedWebBridge, openChosenPdfDigitalSigner, openMemedSinapseFlow,
     addTimeline, addRxItems, computeAlerts, saveState, scheduleAutoSync,
     timer: window.MB_TIMER, openModule, rerender: render, refreshDynamic, enhanceMobileTables
   };
@@ -3524,7 +4523,9 @@ function render(){
   const root = document.getElementById('appRoot');
   if (!root) return;
 
-  if (currentView === 'prontuario') {
+  if (currentView === 'personalizar') {
+    root.innerHTML = renderPersonalizarView();
+  } else if (currentView === 'prontuario') {
     root.innerHTML = renderProntuario();
   } else if (currentView.startsWith('mod:')) {
     const modId = currentView.slice(4);
@@ -3718,8 +4719,10 @@ function renderMucTab(p){
           <div class="muted">Salvas na ficha de <strong>${esc(p.name)}</strong> e sincronizadas automaticamente com o Google Drive</div>
         </div>
         ${mucs.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-primary btn-sm" data-action="muc-to-evo">📝 Inserir na Evolução</button>
-          <button class="btn-outline btn-sm" data-action="muc-renew-all-rx">💊 Renovar Todas na Prescrição</button>
+          <button class="btn-primary btn-sm" data-action="memed-sinapse-muc" title="Abre a Memed Integrada já com paciente e todas as medicações MUC">⚡ Renovar na Memed (Sinapse)</button>
+          <button class="btn-outline btn-sm" data-action="ext-cfm-muc" title="Copia receita de uso contínuo e abre o Portal do CFM (QR Code)">🔏 Portal CFM</button>
+          <button class="btn-outline btn-sm" data-action="muc-to-evo">📝 Inserir na Evolução</button>
+          <button class="btn-outline btn-sm" data-action="muc-renew-all-rx">💊 Enviar p/ Aba Prescrição</button>
           <button class="btn-outline btn-sm" data-action="muc-print" data-mode="timbrado">🖨️ Receita A4 (Timbrado)</button>
           <button class="btn-outline btn-sm" data-action="muc-print" data-mode="limpo">📄 Receita A4 (SUS)</button>
           <button class="btn-outline btn-sm" data-action="muc-copy-all">📋 Copiar MUC</button>
@@ -3792,7 +4795,7 @@ function renderMucTab(p){
 
     <div class="card">
       <h3>🔄 3. Sincronização Automática via Evolução (Seção <code>MUC</code>)</h3>
-      <p class="muted">Sempre que você digitar uma seção <strong><code>MUC:</code></strong> na evolução clínica (ex.: <code>MUC: Losartana 50mg 12/12h; Levotiroxina 75mcg jejum</code> ou em linhas abaixo de <code>MUC:</code>) e clicar em <strong>💾 Salvar Evolução</strong>, o MaluBook puxa e atualiza esta aba automaticamente.</p>
+      <p class="muted">Sempre que você digitar uma seção <strong><code>MUC:</code></strong> na evolução clínica (ex.: <code>MUC: Losartana 50mg 12/12h; Levotiroxina 75mcg jejum</code> ou em linhas abaixo de <code>MUC:</code>) e clicar em <strong>💾 Salvar Evolução</strong>, o MedBook puxa e atualiza esta aba automaticamente.</p>
     </div>`;
 }
 
@@ -3812,6 +4815,16 @@ function renderProntuario(){
   if (ptTab === 'sync') return html + renderSyncTab(p);
   if (ptTab === 'exames') return html + renderExamesTab(p);
 
+  if (state.vaultMeta && state.vaultMeta.enabled && _vaultLocked) {
+    return html + `<div class="card" style="border-left:4px solid var(--amber-bd);">
+      <h3>🔒 Cofre de Prontuários Trancado (Criptografia AES-256-GCM Ativa)</h3>
+      <p class="muted" style="margin-bottom:10px;">Há <strong>${(state.encryptedPatients||[]).length} prontuário(s) criptografado(s)</strong> armazenados com segurança neste aparelho. Digite sua Chave de Criptografia abaixo para destrancá-los nesta sessão (as calculadoras do Modo Avulso continuam livres!).</p>
+      <div class="research-row">
+        <input type="password" class="research-inp" id="prontVaultUnlockInp" placeholder="Digite sua Chave de Criptografia AES-256..." autocomplete="off">
+        <button class="btn-primary" data-action="vault-unlock-now">🔓 Destrancar Prontuários</button>
+      </div>
+    </div>`;
+  }
   if (!p) {
     return html + `<div class="card"><h3>📋 Nenhum paciente vinculado</h3>
       <p class="muted">Você está no <strong>Modo Avulso</strong>. Crie ou selecione uma ficha (RN, Criança, Adulto ou Gestante) para registrar evoluções, peso/IMC, medicações de uso contínuo (MUC), exames, alertas e prescrições sincronizadas com o Google Drive.</p>
@@ -3959,8 +4972,12 @@ function renderProntuario(){
       <div class="field" style="margin-top:12px;"><label>Adicionar item livre à prescrição</label><input type="text" id="rx_new" placeholder="Ex.: Dipirona gotas / Dieta / Cuidados..."></div>
       <div class="btn-row">
         <button class="btn-primary btn-sm" data-action="add-rx-manual">+ Adicionar Item</button>
-        ${rxs.length ? `<button class="btn-outline btn-sm" data-action="archive-rx-timeline">💾 Salvar Receita no Histórico</button>` : ''}
-        <button class="btn-primary btn-sm" data-action="print-rx-timb">🖨️ Imprimir Receita (Timbrado)</button>
+        <button class="btn-primary btn-sm" data-action="memed-sinapse-rx" title="Abre a prescrição digital Memed em tela inteira já com dados do paciente e itens montados">⚡ Emitir na Memed (Integrada)</button>
+        <button class="btn-outline btn-sm" data-action="ext-memed-web" title="Copia paciente + itens e abre prescricao.memed.com.br em janela discreta">↗️ Memed Web</button>
+        <button class="btn-outline btn-sm" data-action="ext-cfm-rx" title="Copia a receita e abre o Portal de Prescrição do CFM (QR Code / VIDaaS / Bird ID)">🔏 Portal CFM</button>
+        ${rxs.length ? `<button class="btn-outline btn-sm" data-action="archive-rx-timeline">💾 Salvar no Histórico</button>` : ''}
+        <button class="btn-primary btn-sm" data-action="print-rx-timb">🖨️ Imprimir / PDF (Timbrado)</button>
+        <button class="btn-outline btn-sm" data-action="ext-sign-pdf" title="Abre Gov.br/ITI, VIDaaS ou Bird ID para assinar o PDF salvo do seu timbrado">✒️ Assinar PDF</button>
         <button class="btn-outline btn-sm" data-action="print-rx-clean">📄 Imprimir Limpa (SUS)</button>
         <button class="btn-outline btn-sm" data-action="copy-rx">📋 Copiar</button>
         <button class="btn-outline btn-sm" data-action="wa-rx">💬 WhatsApp</button>
@@ -4111,6 +5128,8 @@ function openTimelineItemModal(tlId){
     <div class="btn-row" style="margin-top:6px;">
       <button class="btn-primary btn-sm" data-action="tlm-print" data-tlid="${esc(t.id)}" data-mode="timbrado">🖨️ ${isDevol ? 'Reimprimir Cartões Visuais (Timbrado A4)' : 'Imprimir no Timbrado A4'}</button>
       <button class="btn-outline btn-sm" data-action="tlm-print" data-tlid="${esc(t.id)}" data-mode="limpo">📄 ${isDevol ? 'Reimprimir Cartões Limpo (SUS)' : 'Imprimir Limpo (SUS)'}</button>
+      <button class="btn-outline btn-sm" data-action="tlm-cfm" title="Copia o conteúdo e abre o Portal do CFM p/ assinar com QR Code">🔏 Portal CFM</button>
+      <button class="btn-outline btn-sm" data-action="ext-sign-pdf" title="Assinar PDF salvo no Gov.br/ITI, VIDaaS ou Bird ID">✒️ Assinar PDF</button>
       <button class="btn-outline btn-sm" data-action="tlm-copy">📋 Copiar Texto</button>
       <button class="btn-outline btn-sm" data-action="tlm-wa">💬 WhatsApp</button>
       ${isDevol ? `<button class="btn-outline btn-sm" data-action="tlm-open-devol" data-tlid="${esc(t.id)}">📊 Abrir no Editor Visual de Devolutiva</button>` : ''}
@@ -4191,8 +5210,508 @@ function renderExamesTab(p){
     </div>`;
 }
 
+// ===== TELA INTERNA: ⚙️ PERSONALIZAR APP, PERFIL MÉDICO & UPLOAD DE IMAGENS =====
+function loadImageFromFile(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Não foi possível abrir a imagem selecionada.')); };
+    img.src = url;
+  });
+}
+
+async function processLogoUpload(file){
+  const img = await loadImageFromFile(file);
+  const maxS = 256;
+  const w = img.naturalWidth || 256, h = img.naturalHeight || 256;
+  const sc = Math.min(1, maxS / Math.max(w, h));
+  const cw = Math.max(64, Math.round(w * sc)), ch = Math.max(64, Math.round(h * sc));
+  const c = document.createElement('canvas');
+  c.width = cw; c.height = ch;
+  const ctx2d = c.getContext('2d');
+  ctx2d.clearRect(0, 0, cw, ch);
+  ctx2d.drawImage(img, 0, 0, cw, ch);
+  let dataUrl = c.toDataURL('image/png');
+  if (dataUrl.length > 140000) {
+    const cJpg = document.createElement('canvas');
+    cJpg.width = cw; cJpg.height = ch;
+    const jCtx = cJpg.getContext('2d');
+    jCtx.fillStyle = '#FFFFFF';
+    jCtx.fillRect(0, 0, cw, ch);
+    jCtx.drawImage(img, 0, 0, cw, ch);
+    dataUrl = cJpg.toDataURL('image/jpeg', 0.88);
+  }
+  customBrand.logoData = dataUrl;
+  saveBrand();
+  applyBrandingToRuntime();
+  render();
+  toast('✅ Logo atualizado com sucesso!');
+}
+
+async function processFullTimbradoA4Upload(file){
+  const topPct = Math.max(6, Math.min(24, Number(valN('br_top_pct')) || customBrand.timbTopPct || 12));
+  const botPct = Math.max(5, Math.min(20, Number(valN('br_bot_pct')) || customBrand.timbBotPct || 9));
+  customBrand.timbTopPct = topPct;
+  customBrand.timbBotPct = botPct;
+
+  const img = await loadImageFromFile(file);
+  const W = img.naturalWidth || 1240, H = img.naturalHeight || 1754;
+  const outW = 1654; // 200 DPI A4 width — alta nitidez na impressão e leve no armazenamento local
+  const outFullH = Math.round(outW * (H / Math.max(1, W)));
+
+  const srcTopH = Math.round(H * (topPct / 100));
+  const dstTopH = Math.max(100, Math.round(outFullH * (topPct / 100)));
+  const hCanvas = document.createElement('canvas');
+  hCanvas.width = outW; hCanvas.height = dstTopH;
+  const hCtx = hCanvas.getContext('2d');
+  hCtx.fillStyle = '#FFFFFF'; hCtx.fillRect(0, 0, outW, dstTopH);
+  hCtx.drawImage(img, 0, 0, W, srcTopH, 0, 0, outW, dstTopH);
+
+  const srcBotH = Math.round(H * (botPct / 100));
+  const dstBotH = Math.max(80, Math.round(outFullH * (botPct / 100)));
+  const fCanvas = document.createElement('canvas');
+  fCanvas.width = outW; fCanvas.height = dstBotH;
+  const fCtx = fCanvas.getContext('2d');
+  fCtx.fillStyle = '#FFFFFF'; fCtx.fillRect(0, 0, outW, dstBotH);
+  fCtx.drawImage(img, 0, Math.max(0, H - srcBotH), W, srcBotH, 0, 0, outW, dstBotH);
+
+  customBrand.headerData = hCanvas.toDataURL('image/jpeg', 0.89);
+  customBrand.footerData = fCanvas.toDataURL('image/jpeg', 0.89);
+  saveBrand();
+  applyBrandingToRuntime();
+  render();
+  toast('✅ Papel Timbrado A4 importado (Cabeçalho + Rodapé prontos)!');
+}
+
+async function processSingleStripUpload(file, kind){
+  const align = valS('br_strip_align') || customBrand.stripAlign || 'center';
+  customBrand.stripAlign = align;
+  const img = await loadImageFromFile(file);
+  const W = img.naturalWidth || 800, H = img.naturalHeight || 200;
+  const outW = 1654;
+  const outH = kind === 'header' ? 280 : 210;
+
+  const c = document.createElement('canvas');
+  c.width = outW; c.height = outH;
+  const ctx2d = c.getContext('2d');
+  ctx2d.fillStyle = '#FFFFFF';
+  ctx2d.fillRect(0, 0, outW, outH);
+
+  if (align === 'stretch') {
+    ctx2d.drawImage(img, 0, 0, outW, outH);
+  } else {
+    const padX = 86, padY = 22;
+    const availW = outW - padX * 2, availH = outH - padY * 2;
+    const sc = Math.min(availW / Math.max(1, W), availH / Math.max(1, H));
+    const dw = Math.round(W * sc), dh = Math.round(H * sc);
+    const dx = align === 'left' ? padX : Math.round((outW - dw) / 2);
+    const dy = Math.round((outH - dh) / 2);
+    ctx2d.drawImage(img, 0, 0, W, H, dx, dy, dw, dh);
+  }
+
+  const dataUrl = c.toDataURL('image/jpeg', 0.90);
+  if (kind === 'header') customBrand.headerData = dataUrl;
+  else customBrand.footerData = dataUrl;
+  saveBrand();
+  applyBrandingToRuntime();
+  render();
+  toast(kind === 'header' ? '✅ Imagem de Cabeçalho A4 salva!' : '✅ Imagem de Rodapé A4 salva!');
+}
+
+async function generateAutoTimbradoFromProfile(){
+  readPersonalizarTextInputs(false);
+  const d = customBrand.doctor || {};
+  if (!d.name && !d.crm && !customBrand.logoData) {
+    toast('Preencha ao menos seu Nome/CRM ou envie um Logo acima para gerar o timbrado.');
+    return;
+  }
+  const pal = THEME_PALETTES[customBrand.theme] || THEME_PALETTES.azul;
+  const pri = pal.light.primary, nav = pal.light.navy;
+  const outW = 1654, hH = 280, fH = 200;
+
+  // 1) Cabeçalho A4
+  const hC = document.createElement('canvas');
+  hC.width = outW; hC.height = hH;
+  const hCtx = hC.getContext('2d');
+  hCtx.fillStyle = '#FFFFFF'; hCtx.fillRect(0, 0, outW, hH);
+
+  let logoImg = null;
+  if (customBrand.logoData) {
+    try {
+      logoImg = await new Promise((res, rej) => {
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = rej;
+        im.src = customBrand.logoData;
+      });
+    } catch(e){}
+  }
+
+  const subLine = [d.role, d.crm, formatDoctorRqe(d.rqe)].filter(Boolean).join('  •  ');
+  if (logoImg) {
+    const lSize = 148;
+    const sc = Math.min(lSize / Math.max(1, logoImg.naturalWidth), lSize / Math.max(1, logoImg.naturalHeight));
+    const lw = Math.round(logoImg.naturalWidth * sc), lh = Math.round(logoImg.naturalHeight * sc);
+    const hasText = Boolean(d.name || subLine);
+    const startX = hasText ? 115 : Math.round((outW - lw) / 2);
+    const ly = Math.round((hH - 34 - lh) / 2) + 8;
+    hCtx.drawImage(logoImg, startX, ly, lw, lh);
+    if (hasText) {
+      const tx = startX + lw + 34;
+      hCtx.strokeStyle = pri; hCtx.lineWidth = 3;
+      hCtx.beginPath(); hCtx.moveTo(startX + lw + 16, ly + 8); hCtx.lineTo(startX + lw + 16, ly + lh - 8); hCtx.stroke();
+      hCtx.textAlign = 'left';
+      hCtx.fillStyle = nav;
+      hCtx.font = 'bold 40px Nunito, Arial, sans-serif';
+      if (d.name) hCtx.fillText(d.name, tx, ly + Math.round(lh * 0.48));
+      hCtx.fillStyle = '#475569';
+      hCtx.font = '600 25px Nunito, Arial, sans-serif';
+      if (subLine) hCtx.fillText(subLine, tx, ly + Math.round(lh * 0.82));
+    }
+  } else {
+    hCtx.textAlign = 'center';
+    hCtx.fillStyle = nav;
+    hCtx.font = 'bold 42px Nunito, Arial, sans-serif';
+    if (d.name) hCtx.fillText(d.name, outW / 2, 128);
+    hCtx.fillStyle = '#475569';
+    hCtx.font = '600 26px Nunito, Arial, sans-serif';
+    if (subLine) hCtx.fillText(subLine, outW / 2, 174);
+  }
+  hCtx.strokeStyle = pri; hCtx.lineWidth = 4;
+  hCtx.beginPath(); hCtx.moveTo(86, hH - 22); hCtx.lineTo(outW - 86, hH - 22); hCtx.stroke();
+  customBrand.headerData = hC.toDataURL('image/jpeg', 0.90);
+
+  // 2) Rodapé A4 (se houver endereço ou contato)
+  if (d.address || d.contact) {
+    const fC = document.createElement('canvas');
+    fC.width = outW; fC.height = fH;
+    const fCtx = fC.getContext('2d');
+    fCtx.fillStyle = '#FFFFFF'; fCtx.fillRect(0, 0, outW, fH);
+    fCtx.strokeStyle = '#CBD5E1'; fCtx.lineWidth = 2.5;
+    fCtx.beginPath(); fCtx.moveTo(86, 28); fCtx.lineTo(outW - 86, 28); fCtx.stroke();
+    fCtx.textAlign = 'center';
+    fCtx.fillStyle = '#334155';
+    fCtx.font = '600 23px Nunito, Arial, sans-serif';
+    if (d.address && d.contact) {
+      fCtx.fillText(d.address, outW / 2, 78);
+      fCtx.fillStyle = pri;
+      fCtx.fillText(d.contact, outW / 2, 118);
+    } else {
+      fCtx.fillText(d.address || d.contact, outW / 2, 95);
+    }
+    customBrand.footerData = fC.toDataURL('image/jpeg', 0.90);
+  } else {
+    customBrand.footerData = '';
+  }
+
+  saveBrand();
+  applyBrandingToRuntime();
+  render();
+  toast('✨ Cabeçalho e Rodapé A4 gerados automaticamente!');
+}
+
+function readPersonalizarTextInputs(showToastMsg=true){
+  const nm = document.getElementById('br_app_name');
+  if (nm) customBrand.appName = nm.value.trim() || 'MedBook';
+  const sb = document.getElementById('br_app_sub');
+  if (sb) customBrand.appSub = sb.value.trim();
+  const pr = document.getElementById('br_pin_req');
+  if (pr) customBrand.pinRequired = !!pr.checked;
+  const pc = document.getElementById('br_pin_code');
+  if (pc) {
+    const cleanPin = pc.value.replace(/\D/g, '').slice(0, 4);
+    if (cleanPin.length === 4) {
+      if (cleanPin !== customBrand.pinCode) customBrand.pinChangedOnce = true;
+      customBrand.pinCode = cleanPin;
+    } else if (pc.value.trim() !== '') {
+      toast('⚠️ O PIN deve ter exatamente 4 números (mantido o anterior).');
+    }
+  }
+  const dn = document.getElementById('br_doc_name');
+  const dr = document.getElementById('br_doc_role');
+  const dc = document.getElementById('br_doc_crm');
+  const dq = document.getElementById('br_doc_rqe');
+  const da = document.getElementById('br_doc_addr');
+  const dt = document.getElementById('br_doc_contact');
+  if (dn) customBrand.doctor.name = dn.value.trim();
+  if (dr) customBrand.doctor.role = dr.value.trim();
+  if (dc) customBrand.doctor.crm = dc.value.trim();
+  if (dq) customBrand.doctor.rqe = dq.value.trim();
+  if (da) customBrand.doctor.address = da.value.trim();
+  if (dt) customBrand.doctor.contact = dt.value.trim();
+
+  const tp = document.getElementById('br_top_pct');
+  const bp = document.getElementById('br_bot_pct');
+  const sa = document.getElementById('br_strip_align');
+  if (tp) customBrand.timbTopPct = Math.max(6, Math.min(24, Number(tp.value) || 12));
+  if (bp) customBrand.timbBotPct = Math.max(5, Math.min(20, Number(bp.value) || 9));
+  if (sa) customBrand.stripAlign = sa.value || 'center';
+
+  const sChk = document.getElementById('br_show_sign_img');
+  if (sChk) customBrand.showSignImg = !!sChk.checked;
+  const mmId = document.getElementById('br_memed_id');
+  if (mmId) customBrand.memedPrescriberId = mmId.value.trim();
+  const psg = document.getElementById('br_pdf_signer');
+  if (psg) customBrand.pdfSigner = psg.value || 'iti';
+  const lPed = document.getElementById('br_lnk_pedbook');
+  const lExL = document.getElementById('br_lnk_ext_lbl');
+  const lExU = document.getElementById('br_lnk_ext_url');
+  customBrand.links = customBrand.links || { pedbook: 'https://pedbook.com.br', extraLabel: '', extraUrl: '' };
+  if (lPed) customBrand.links.pedbook = lPed.value.trim() || 'https://pedbook.com.br';
+  if (lExL) customBrand.links.extraLabel = lExL.value.trim();
+  if (lExU) customBrand.links.extraUrl = lExU.value.trim();
+
+  saveBrand();
+  applyBrandingToRuntime();
+  if (showToastMsg) toast('💾 Personalização salva!');
+}
+
+function renderPersonalizarView(){
+  const d = customBrand.doctor || {};
+  const hasLogo = Boolean(customBrand.logoData);
+  const hasHdr = Boolean(customBrand.headerData);
+  const hasFtr = Boolean(customBrand.footerData);
+  const signPreview = buildDoctorSignatureLine(true);
+
+  return `
+    <div class="mod-topbar">
+      <div class="mod-topbar-title">⚙️ Personalizar Aplicativo, Perfil Médico &amp; Imagens</div>
+      <button class="btn-outline btn-sm" data-action="go-home">← Voltar às Unidades</button>
+    </div>
+
+    <div class="alert blue" style="margin-top:0;">
+      <strong>🎁 Pronto para Usar "As Is" ou Personalizar do Seu Jeito:</strong> Tudo abaixo é <strong>opcional</strong> e fica salvo diretamente neste aparelho (sem precisar editar código). Lembre-se: quando o botão do topo estiver em <strong>🏥 SUS</strong>, todas as receitas e folhas saem 100% limpas; quando estiver em <strong>💼 Consultório</strong>, o app usa seu timbrado, cabeçalho, rodapé e dados cadastrados aqui!
+    </div>
+
+    <!-- 1. IDENTIDADE DO APP, CORES E PIN -->
+    <div class="card">
+      <h3>🎨 1. Nome do Aplicativo, Paleta de Cores &amp; PIN de Acesso</h3>
+      <div class="form-grid-3">
+        <div class="field">
+          <label>Nome do Aplicativo (Topo &amp; Tela Inicial)</label>
+          <input type="text" id="br_app_name" value="${esc(customBrand.appName)}" placeholder="Ex.: MedBook / PedBook / Dr. João">
+        </div>
+        <div class="field">
+          <label>Subtítulo (Ao lado do nome)</label>
+          <input type="text" id="br_app_sub" value="${esc(customBrand.appSub)}" placeholder="Ex.: Plantão &amp; Consultório">
+        </div>
+        <div class="field">
+          <label>PIN de Desbloqueio (4 números)</label>
+          <input type="text" inputmode="numeric" maxlength="4" id="br_pin_code" value="${esc(customBrand.pinCode)}" placeholder="1234">
+        </div>
+      </div>
+
+      <label class="chk-item" style="padding:4px 0 10px;border:none;">
+        <input type="checkbox" id="br_pin_req" ${customBrand.pinRequired ? 'checked' : ''}>
+        <span><strong>Solicitar PIN ao abrir o aplicativo</strong> (recomendado se usar prontuários ou computador compartilhado)</span>
+      </label>
+
+      <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">Paleta de Cores Principal (1 toque):</div>
+      <div class="theme-swatch-row">
+        ${Object.keys(THEME_PALETTES).map(k => {
+          const p = THEME_PALETTES[k];
+          return `<button class="theme-swatch ${customBrand.theme===k?'active':''}" data-action="br-pick-theme" data-theme="${k}">
+            <span class="theme-dot" style="background:${p.dot};"></span>
+            <span>${esc(p.label)}</span>
+          </button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- 2. DADOS DO(A) MÉDICO(A) / CLÍNICA -->
+    <div class="card">
+      <h3>🩺 2. Dados Profissionais &amp; Consultório (Opcionais — p/ Assinatura e Rodapés)</h3>
+      <p class="muted" style="margin-bottom:10px;">Se deixados em branco, os documentos impressos exibem apenas <em>"Assinatura e Carimbo (CRM)"</em>, sem rodapés particulares.</p>
+      <div class="form-grid-3">
+        <div class="field">
+          <label>Nome Profissional</label>
+          <input type="text" id="br_doc_name" value="${esc(d.name)}" placeholder="Ex.: Dra. Ana Beatriz Silva">
+        </div>
+        <div class="field">
+          <label>Especialidade / Cargo</label>
+          <input type="text" id="br_doc_role" value="${esc(d.role)}" placeholder="Ex.: Médica • Pediatria">
+        </div>
+        <div class="field">
+          <label>Registro Profissional (CRM)</label>
+          <input type="text" id="br_doc_crm" value="${esc(d.crm)}" placeholder="Ex.: CRM/SP 000.000">
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="field">
+          <label>RQE (Opcional — Especialidade)</label>
+          <input type="text" id="br_doc_rqe" value="${esc(d.rqe||'')}" placeholder="Ex.: RQE 00000 (deixe vazio se não usar)">
+        </div>
+        <div class="field">
+          <label>Endereço do Consultório / Clínica</label>
+          <input type="text" id="br_doc_addr" value="${esc(d.address)}" placeholder="Ex.: Av. Exemplo, 500, cj. 12 - Cidade/UF">
+        </div>
+        <div class="field">
+          <label>Contato (Telefone / WhatsApp / E-mail)</label>
+          <input type="text" id="br_doc_contact" value="${esc(d.contact)}" placeholder="Ex.: (11) 90000-0000 • contato@clinica.com">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" data-action="br-save-all">💾 Salvar Nome, Cores, PIN &amp; Dados Médicos</button>
+      </div>
+    </div>
+
+    <!-- 3. UPLOAD DE LOGO, CABEÇALHO, RODAPÉ OU PAPEL TIMBRADO A4 -->
+    <div class="card">
+      <h3>🖼️ 3. Upload de Imagens (Logo do App, Papel Timbrado A4, Cabeçalho &amp; Rodapé)</h3>
+
+      <!-- 3A. LOGO -->
+      <div style="padding:10px 12px;background:var(--zebra);border:1px solid var(--line);border-radius:9px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:center;gap:12px;min-width:220px;flex:1;">
+          <img src="${esc(customBrand.logoData || './icon-192.png')}" alt="Logo atual" style="width:54px;height:54px;border-radius:12px;object-fit:contain;background:#fff;padding:3px;border:1px solid var(--border);">
+          <div>
+            <strong style="font-size:14px;color:var(--navy);">A) Logo / Ícone do Aplicativo</strong>
+            <div class="muted">${hasLogo ? '✅ Logo personalizado ativo no topo e na tela de PIN.' : 'Usando ícone médico neutro padrão. Envie um PNG/JPG quadrado se desejar.'}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <label class="btn-primary btn-sm" style="cursor:pointer;">📤 Enviar Logo<input type="file" id="br_logo_file" accept="image/*" style="display:none;"></label>
+          ${hasLogo ? `<button class="btn-outline btn-sm" data-action="br-clear-logo">🗑️ Remover Logo</button>` : ''}
+        </div>
+      </div>
+
+      <!-- 3B. PAPEL TIMBRADO A4 OU CABEÇALHO/RODAPÉ SEPARADOS -->
+      <div class="form-grid">
+        <div style="padding:12px;background:var(--zebra);border:1px solid var(--line);border-radius:9px;">
+          <strong style="font-size:14px;color:var(--navy);display:block;margin-bottom:4px;">B1) Enviar Papel Timbrado A4 Inteiro (Ex.: arte A4 do Canva)</strong>
+          <p class="muted" style="margin-bottom:8px;">O app recorta automaticamente a faixa do topo para o cabeçalho (1ª folha) e a base para o rodapé (última folha), deixando o miolo livre para receitas de várias páginas.</p>
+          <div class="form-grid" style="margin-bottom:8px;">
+            <div class="field" style="margin:0;"><label>Corte Topo (% altura A4)</label><input type="number" min="6" max="24" step="1" id="br_top_pct" value="${customBrand.timbTopPct || 12}"></div>
+            <div class="field" style="margin:0;"><label>Corte Base (% altura A4)</label><input type="number" min="5" max="20" step="1" id="br_bot_pct" value="${customBrand.timbBotPct || 9}"></div>
+          </div>
+          <label class="btn-primary btn-sm" style="cursor:pointer;display:inline-flex;align-items:center;">📄 Escolher Imagem A4 Completa (JPG/PNG)<input type="file" id="br_timb_full_file" accept="image/*" style="display:none;"></label>
+        </div>
+
+        <div style="padding:12px;background:var(--zebra);border:1px solid var(--line);border-radius:9px;">
+          <strong style="font-size:14px;color:var(--navy);display:block;margin-bottom:4px;">B2) Ou Enviar Cabeçalho e/ou Rodapé Separados</strong>
+          <p class="muted" style="margin-bottom:8px;">Ideal se você tiver apenas o banner/logotipo horizontal do cabeçalho ou apenas a tirinha de rodapé.</p>
+          <div class="field" style="margin-bottom:8px;">
+            <label>Alinhamento na faixa A4</label>
+            <select id="br_strip_align">
+              <option value="center" ${customBrand.stripAlign==='center'?'selected':''}>Centralizado com margem limpa (recomendado)</option>
+              <option value="left" ${customBrand.stripAlign==='left'?'selected':''}>Alinhado à esquerda</option>
+              <option value="stretch" ${customBrand.stripAlign==='stretch'?'selected':''}>Preencher largura total da folha (100%)</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <label class="btn-outline btn-sm" style="cursor:pointer;">⬆️ Enviar Cabeçalho<input type="file" id="br_hdr_file" accept="image/*" style="display:none;"></label>
+            <label class="btn-outline btn-sm" style="cursor:pointer;">⬇️ Enviar Rodapé<input type="file" id="br_ftr_file" accept="image/*" style="display:none;"></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3C. GERADOR AUTOMÁTICO 1 CLIQUE + PRÉ-VISUALIZAÇÃO A4 -->
+      <div style="margin-top:12px;padding:12px;background:var(--primary-soft);border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <strong style="color:var(--navy);">✨ Não tem arte de papel timbrado pronta?</strong>
+          <div class="muted">Gere um cabeçalho e rodapé A4 limpos em alta definição usando seu Logo + Nome, CRM, Endereço e Contato preenchidos acima!</div>
+        </div>
+        <button class="btn-primary btn-sm" data-action="br-gen-auto-timb">✨ Gerar Cabeçalho &amp; Rodapé Automáticos</button>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <strong style="font-size:13.8px;color:var(--navy);">Pré-visualização da Folha A4 (Modo 💼 Consultório):</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-primary btn-sm" data-action="br-test-print">🖨️ Testar Impressão A4 Agora</button>
+            ${hasHdr ? `<button class="btn-outline btn-sm" data-action="br-clear-hdr">🗑️ Remover Cabeçalho</button>` : ''}
+            ${hasFtr ? `<button class="btn-outline btn-sm" data-action="br-clear-ftr">🗑️ Remover Rodapé</button>` : ''}
+          </div>
+        </div>
+
+        <div class="a4-mini-preview">
+          ${hasHdr
+            ? `<img class="a4-mini-strip" src="${esc(customBrand.headerData)}" alt="Cabeçalho A4" style="border-bottom:1px dashed #E2E8F0;max-height:72px;">`
+            : `<div style="padding:8px 14px;background:#F8FAFC;color:#64748B;font-size:11px;text-align:center;border-bottom:1px dashed #E2E8F0;">Sem imagem de cabeçalho (impressão limpa no topo)</div>`}
+          <div class="a4-mini-body">
+            <div style="font-weight:800;color:var(--primary);border-bottom:1px solid #CBD5E1;padding-bottom:2px;margin-bottom:4px;font-size:11.5px;">RECEITUÁRIO MÉDICO</div>
+            <div style="font-size:10px;color:#64748B;margin-bottom:10px;">Paciente: Nome de Exemplo • Data: ${new Date().toLocaleDateString('pt-BR')}</div>
+            <div style="margin-bottom:6px;">1) Exemplo de medicação prescrita .................... 01 caixa</div>
+            <div style="color:#475569;margin-bottom:18px;">   Tomar conforme orientação médica.</div>
+            <div style="width:62%;margin:16px auto 4px;border-top:1px solid #475569;padding-top:3px;text-align:center;font-size:10px;color:#334155;">${esc(signPreview)}</div>
+          </div>
+          ${hasFtr
+            ? `<img class="a4-mini-strip" src="${esc(customBrand.footerData)}" alt="Rodapé A4" style="border-top:1px dashed #E2E8F0;max-height:56px;">`
+            : `<div style="padding:6px 14px;background:#F8FAFC;color:#64748B;font-size:11px;text-align:center;border-top:1px dashed #E2E8F0;">Sem imagem de rodapé</div>`}
+        </div>
+      </div>
+
+      ${CFG.HAS_BUILTIN_TIMBRADO && !hasHdr && !hasFtr ? `<div class="alert green" style="margin-top:10px;"><strong>✅ Papel Timbrado Padrão Ativo:</strong> O aplicativo está usando automaticamente o seu <code>timbrado.jpg</code> de fábrica nas impressões do Modo Consultório. Se enviar um novo cabeçalho/rodapé acima, ele substituirá o padrão (e você pode voltar ao original a qualquer momento).</div>` : ''}
+
+      <!-- 3D. RUBRICA / CARIMBO VISUAL OPCIONAL -->
+      <div style="margin-top:12px;padding:10px 12px;background:var(--zebra);border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:13.8px;color:var(--navy);">D) Rubrica / Carimbo Visual em PNG (Opcional — p/ PDFs e Rascunhos)</strong>
+          <div class="muted">${customBrand.signatureData ? '✅ Imagem de rubrica/carimbo carregada.' : 'Nenhuma imagem enviada (imprime apenas a linha de assinatura com Nome/CRM/RQE).'} Nota: para validade jurídica ICP-Brasil sem assinar à caneta, assine o PDF gerado via VIDaaS/Bird ID/Gov.br ou emita via Memed/CFM com QR Code.</div>
+          <label class="chk-item" style="padding:4px 0 0;border:none;">
+            <input type="checkbox" id="br_show_sign_img" ${customBrand.showSignImg ? 'checked' : ''}>
+            <span>Estampar imagem da rubrica/carimbo acima da linha de assinatura no Modo 💼 Consultório</span>
+          </label>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <label class="btn-outline btn-sm" style="cursor:pointer;">✍️ Enviar Rubrica PNG<input type="file" id="br_sign_file" accept="image/*" style="display:none;"></label>
+          ${customBrand.signatureData ? `<button class="btn-outline btn-sm" data-action="br-clear-sign">🗑️ Remover</button>` : ''}
+        </div>
+      </div>
+
+      <div class="btn-row" style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line);justify-content:space-between;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-outline btn-sm" data-action="br-export-kit">⬇️ Exportar Identidade Visual (.json)</button>
+          <label class="btn-outline btn-sm" style="cursor:pointer;">⬆️ Importar Identidade Visual (.json)<input type="file" id="br_import_kit_file" accept=".json,application/json" style="display:none;"></label>
+        </div>
+        <button class="btn-danger btn-sm" data-action="br-reset-factory">↺ Restaurar Padrão de Fábrica</button>
+      </div>
+    </div>
+
+    <!-- 4. INTEGRAÇÕES EXTERNAS: MEMED SINAPSE, ASSINATURA DIGITAL & PESQUISA DISCRETA -->
+    <div class="card">
+      <h3>⚡ 4. Integrações: Memed Sinapse, Assinatura Digital (VIDaaS / Bird ID / ITI) &amp; Links</h3>
+      <div class="form-grid-3">
+        <div class="field">
+          <label>ID do Prescritor na Memed Sinapse (CRM+UF ou CPF)</label>
+          <input type="text" id="br_memed_id" value="${esc(customBrand.memedPrescriberId||'')}" placeholder="Ex.: 123456SP">
+        </div>
+        <div class="field">
+          <label>Portal Preferido p/ Assinar PDF do Timbrado</label>
+          <select id="br_pdf_signer">
+            <option value="iti" ${(customBrand.pdfSigner||'iti')==='iti'?'selected':''}>Assinador Gov.br / ITI (Gratuito ICP-Brasil)</option>
+            <option value="vidaas" ${customBrand.pdfSigner==='vidaas'?'selected':''}>Portal Web VIDaaS (Valid — Nuvem A3)</option>
+            <option value="birdid" ${customBrand.pdfSigner==='birdid'?'selected':''}>Portal Web Bird ID (Soluti — Nuvem A3)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Endereço do Botão 🧸 Pedbook (Pesquisa 🔎)</label>
+          <input type="text" id="br_lnk_pedbook" value="${esc((customBrand.links&&customBrand.links.pedbook)||'https://pedbook.com.br')}" placeholder="https://pedbook.com.br">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Atalho Extra na Barra 🔎 — Nome do Botão (opcional)</label>
+          <input type="text" id="br_lnk_ext_lbl" value="${esc((customBrand.links&&customBrand.links.extraLabel)||'')}" placeholder="Ex.: Whitebook / e-lactancia / Bulário">
+        </div>
+        <div class="field">
+          <label>Atalho Extra na Barra 🔎 — URL (use {q} se quiser busca direta)</label>
+          <input type="text" id="br_lnk_ext_url" value="${esc((customBrand.links&&customBrand.links.extraUrl)||'')}" placeholder="Ex.: https://e-lactancia.org/buscar?q={q}">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary btn-sm" data-action="br-save-all">💾 Salvar Integrações &amp; Links</button>
+        <button class="btn-outline btn-sm" data-action="memed-test-ping">🔌 Testar Function Memed (Netlify)</button>
+        <button class="btn-outline btn-sm" data-action="memed-open-reg-modal">📝 Cadastrar / Atualizar Médico na API Memed (RDC 1000/25)</button>
+      </div>
+      <div id="mm_ping_log" style="margin-top:8px;"></div>
+    </div>`;
+}
+
 function renderSyncTab(p){
-  const pending = (state.patients || []).filter(x => !x.synced).length;
+  const pending = countPendingPatients();
+  const vOn = Boolean(state.vaultMeta && state.vaultMeta.enabled);
+  const encCount = (state.encryptedPatients || []).length;
   return `
     ${p ? `<div class="card"><h3>📤 Exportar Prontuário de ${esc(p.name)}</h3>
       <label class="chk-item" style="padding:4px 0 10px;"><input type="checkbox" id="exp_lgpd"><span><strong>Modo LGPD:</strong> ocultar nome completo, responsável e registro ao exportar</span></label>
@@ -4205,16 +5724,73 @@ function renderSyncTab(p){
       </div>
     </div>` : ''}
 
-    <div class="card"><h3>☁️ Sincronização Bidirecional Google Drive (Pasta Fixa Pré-Configurada)</h3>
+    <div class="card" style="border-left:4px solid var(--banner-bd);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div>
+          <h3 style="margin:0;">🎨 Personalizar Aplicativo, Logo, Cabeçalho &amp; Rodapé</h3>
+          <div class="muted">Configure seu nome/CRM, paleta de cores, PIN e faça upload do seu logo ou papel timbrado A4 sem mexer em código.</div>
+        </div>
+        <button class="btn-primary btn-sm" data-action="go-personalizar">⚙️ Abrir Personalização</button>
+      </div>
+    </div>
+
+    <!-- COFRE DE CRIPTOGRAFIA PONTA A PONTA AES-256-GCM -->
+    <div class="card" style="border-left:4px solid ${vOn ? (_vaultLocked ? 'var(--amber-bd)' : 'var(--green)') : 'var(--red-bd)'};">
+      <h3>🔐 Criptografia Ponta a Ponta dos Prontuários (AES-256-GCM • LGPD)</h3>
+      ${!vOn ? `
+        <div class="alert amber" style="margin-top:0;">
+          <strong>⚠️ Prontuários ainda sem criptografia neste aparelho:</strong> Ative uma <strong>Chave de Criptografia</strong> abaixo antes de cadastrar pacientes reais. Com ela ativa, todas as fichas ficam cifradas com <strong>AES-256-GCM</strong> tanto na memória do navegador quanto no arquivo enviado ao Google Drive (ilegíveis para terceiros).
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>Criar Chave de Criptografia (mín. 8 caracteres — guarde no seu Gerenciador de Senhas!)</label>
+            <input type="text" id="vlt_new_pass" placeholder="Ex.: frase-forte-pessoal ou clique em Gerar Chave..." autocomplete="off">
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <div class="btn-row" style="margin:0;">
+              <button class="btn-outline btn-sm" data-action="vault-gen-pass">🎲 Gerar Chave Aleatória Forte</button>
+              <button class="btn-primary btn-sm" data-action="vault-enable">🔐 Ativar e Criptografar Agora</button>
+            </div>
+          </div>
+        </div>
+      ` : (_vaultLocked ? `
+        <div class="alert amber" style="margin-top:0;">
+          <strong>🔒 Cofre AES-256 Trancado nesta sessão:</strong> Há <strong>${encCount} prontuário(s) cifrado(s)</strong> protegidos. Digite sua chave abaixo para destrancar.
+        </div>
+        <div class="research-row">
+          <input type="password" class="research-inp" id="vlt_unlock_pass" placeholder="Digite sua Chave de Criptografia AES-256..." autocomplete="off">
+          <button class="btn-primary btn-sm" data-action="vault-unlock-sync">🔓 Destrancar Cofre</button>
+        </div>
+      ` : `
+        <div class="alert green" style="margin-top:0;">
+          <strong>🟢 Criptografia AES-256-GCM Ativa &amp; Destrancada nesta sessão:</strong> ${state.patients.length} prontuário(s) protegido(s) no aparelho e na nuvem (a chave fica apenas na RAM e é apagada ao clicar em 🔒 Bloquear ou 🚪 Encerrar PC).
+        </div>
+        <details style="margin-top:6px;">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--primary);">🔑 Trocar Chave ou Desativar Criptografia</summary>
+          <div class="form-grid" style="margin-top:8px;">
+            <div class="field"><label>Nova Chave (para trocar)</label><input type="text" id="vlt_change_pass" placeholder="Nova chave forte..." autocomplete="off"></div>
+            <div class="field"><label>Chave Atual (para confirmar desativação)</label><input type="password" id="vlt_disable_pass" placeholder="Chave atual..." autocomplete="off"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary btn-sm" data-action="vault-change-key">🔑 Atualizar para Nova Chave</button>
+            <button class="btn-danger btn-sm" data-action="vault-disable">🔓 Desativar Criptografia</button>
+          </div>
+        </details>
+      `)}
+    </div>
+
+    <div class="card"><h3>☁️ Sincronização Bidirecional Google Drive</h3>
+      ${!hasDriveConfigured() ? `<div class="alert blue" style="margin-top:0;"><strong>💡 Uso Local Ativo:</strong> Seus prontuários já ficam salvos neste navegador. Se quiser sincronizar entre celular e computador usando seu próprio Google Drive, siga o guia <code>LEIA_ME</code> do pacote e cole os links abaixo.</div>` : ''}
       <div class="alert ${pending ? 'amber' : 'green'}">
         <strong>Conexão:</strong> ${navigator.onLine ? 'Online' : 'Offline'} •
-        <strong>Fichas locais:</strong> ${state.patients.length} •
+        <strong>Fichas locais:</strong> ${vOn && _vaultLocked ? `${encCount} (🔒 trancadas)` : state.patients.length} •
         <strong>Pendentes de envio:</strong> ${pending} •
         <strong>Último Sync:</strong> ${esc(state.sync.lastSync || 'Ainda não executado nesta sessão')}
       </div>
-      <div class="form-grid">
-        <div class="field"><label>Link / ID da Pasta Fixa do Google Drive</label><input id="sy_folder" value="${esc(state.sync.folderId)}"></div>
-        <div class="field"><label>URL Web App (Google Apps Script)</label><input id="sy_url" value="${esc(state.sync.scriptUrl)}"></div>
+      <div class="form-grid-3">
+        <div class="field"><label>Link / ID da Pasta do Google Drive</label><input id="sy_folder" value="${esc(state.sync.folderId)}"></div>
+        <div class="field"><label>URL Web App (Google Apps Script /exec)</label><input id="sy_url" value="${esc(state.sync.scriptUrl)}"></div>
+        <div class="field"><label>Token de Segurança (SYNC_TOKEN do Script)</label><input type="password" id="sy_token" value="${esc(state.sync.syncToken||'')}" placeholder="Mesmo SYNC_TOKEN do .gs"></div>
       </div>
       <div class="field"><label>API Key Gemini Local (Opcional — se vazio, usa automaticamente a chave segura da função Netlify!)</label>
         <input type="password" id="sy_key" value="${esc(state.sync.apiKey)}" placeholder="Deixe vazio para usar GEMINI_API_KEY do Netlify">
@@ -4340,7 +5916,7 @@ function openAlertsQuickModal(){
 function openPatientForm(editPt){
   const p = editPt || {};
   const prof = ptProfile(p);
-  const dobDef = p.dob ? p.dob.slice(0,16) : new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  const dobDef = p.dob ? p.dob.slice(0,16) : '';
   const autoAg = p.dob ? calcExactAgeFromDob(p.dob) : null;
   const initAgeY = (p.ageYears !== undefined && p.ageYears !== '') ? p.ageYears : (autoAg ? autoAg.years : '');
   const initHint = autoAg ? `(${autoAg.label})` : '';
@@ -4358,19 +5934,23 @@ function openPatientForm(editPt){
         <option value="consultorio" ${p.setting==='consultorio'?'selected':''}>💼 Consultório / Ambulatório</option>
       </select></div>
     </div>
-    <div class="field"><label>Nome / Identificação *</label><input id="pf_name" value="${esc(p.name||'')}" placeholder="Ex.: RN de Maria Silva / João Pedro"></div>
+    <div class="field"><label>Nome / Identificação *</label><input id="pf_name" value="${esc(p.name||'')}" placeholder="Ex.: RN de Ana Souza / João Pedro"></div>
     <div class="form-grid">
       <div class="field"><label>Mãe / Responsável</label><input id="pf_mother" value="${esc(p.mother||'')}"></div>
       <div class="field"><label>Registro / Prontuário</label><input id="pf_reg" value="${esc(p.reg||'')}"></div>
       <div class="field"><label>Data/Hora Nascimento <small id="pf_dob_hint" style="color:var(--primary);font-weight:800;">${esc(initHint)}</small></label><input type="datetime-local" id="pf_dob" value="${esc(dobDef)}" oninput="window._syncPfAge&&window._syncPfAge()" onchange="window._syncPfAge&&window._syncPfAge()"></div>
       <div class="field"><label>Sexo</label><select id="pf_sex" onchange="window._syncPfBmi&&window._syncPfBmi()"><option value="M" ${p.sex==='M'?'selected':''}>Masculino</option><option value="F" ${p.sex==='F'?'selected':''}>Feminino</option></select></div>
+      <div class="field"><label>CPF do Paciente (Memed / RDC 1000/25)</label><input id="pf_cpf" inputmode="numeric" value="${esc(p.cpf||'')}" placeholder="Somente números (opcional)"></div>
+      <div class="field"><label>Celular / WhatsApp (Envio Receita Memed)</label><input id="pf_phone" inputmode="tel" value="${esc(p.phone||'')}" placeholder="Ex.: 11999999999"></div>
+      <div class="field"><label>Cidade / Endereço (LME / Especial)</label><input id="pf_city" value="${esc(p.city||'')}" placeholder="Ex.: São Paulo - SP"></div>
+      <div class="field"><label>Alergias Medicamentosas</label><input id="pf_allergy" value="${esc(p.allergies||'')}" placeholder="Ex.: Nega / Dipirona / Penicilina"></div>
     </div>
 
     <div class="form-grid pf-sec" data-prof="rn,ped" style="display:${(prof==='rn'||prof==='ped')?'grid':'none'};">
-      <div class="field"><label>Peso Nascer / Atual (g — RN)</label><input type="number" id="pf_pn" value="${p.birthWeight||3200}" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
-      <div class="field"><label>Peso em kg (se Criança maior)</label><input type="number" step="0.1" id="pf_wkg_ped" value="${(prof==='rn'||prof==='ped')?(p.weightKg||''):''}" placeholder="Opcional se >28d" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
-      <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" id="pf_igw" value="${p.igW||39}"></div>
-      <div class="field"><label>IG (dias 0–6)</label><input type="number" id="pf_igd" value="${p.igD||0}" min="0" max="6"></div>
+      <div class="field"><label>Peso Nascer / Atual (g — RN)</label><input type="number" id="pf_pn" value="${p.birthWeight||''}" placeholder="Ex.: 3200" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
+      <div class="field"><label>Peso em kg (se Criança maior)</label><input type="number" step="0.1" id="pf_wkg_ped" value="${(prof==='rn'||prof==='ped')?(p.weightKg||''):''}" placeholder="Ex.: 14.5" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
+      <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" id="pf_igw" value="${p.igW||''}" placeholder="Ex.: 39"></div>
+      <div class="field"><label>IG (dias 0–6)</label><input type="number" id="pf_igd" value="${p.igD!==undefined&&p.igD!==''?p.igD:''}" placeholder="0–6" min="0" max="6"></div>
       <div class="field"><label>Estatura / Comp. (cm)</label><input type="number" step="0.1" id="pf_comp" value="${(prof==='rn'||prof==='ped')?(p.lengthCm||''):''}" placeholder="Ex.: 50 ou 112" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
       <div class="field"><label>Perímetro Cefálico (cm)</label><input type="number" step="0.1" id="pf_pc" value="${p.hcCm||''}"></div>
       <div class="field"><label>TS/Rh Mãe</label><input id="pf_matb" value="${esc(p.matBlood||'')}" placeholder="O+"></div>
@@ -4380,9 +5960,9 @@ function openPatientForm(editPt){
 
     <div class="form-grid pf-sec" data-prof="adulto,gestante" style="display:${(prof==='adulto'||prof==='gestante')?'grid':'none'};">
       <div class="field"><label>Idade (anos — auto pela DN)</label><input type="number" id="pf_agey" value="${esc(initAgeY)}" placeholder="Preenche automático pela DN" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
-      <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.1" id="pf_wkg_ad" value="${(prof==='adulto'||prof==='gestante')?(p.weightKg||70):70}" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
+      <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.1" id="pf_wkg_ad" value="${(prof==='adulto'||prof==='gestante')?(p.weightKg||''):''}" placeholder="Ex.: 70" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
       <div class="field"><label>Altura (cm)</label><input type="number" step="0.1" id="pf_alt_ad" value="${(prof==='adulto'||prof==='gestante')?(p.lengthCm||''):''}" placeholder="Ex.: 165" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
-      <div class="field"><label>Creatinina (mg/dL)</label><input type="number" step="0.1" id="pf_cr" value="${p.creatinine||0.9}"></div>
+      <div class="field"><label>Creatinina (mg/dL)</label><input type="number" step="0.1" id="pf_cr" value="${p.creatinine||''}" placeholder="Ex.: 0.9"></div>
       <div class="field"><label>DUM (se Gestante)</label><input type="date" id="pf_dum" value="${esc(p.dum||'')}"></div>
       <div class="field"><label>Peso Pré-Gestacional (kg)</label><input type="number" step="0.1" id="pf_prew" value="${p.preWeightKg||''}" oninput="window._syncPfBmi&&window._syncPfBmi()"></div>
     </div>
@@ -4533,7 +6113,8 @@ function buildUnifiedSearchIndex(){
     { kind:'pt', tab:'evolucao', badge:'Prontuário', title:'Prontuário: Evolução, Peso, Estatura, IMC Automático & I-PASS', snip:'Calcula e salva IMC + Classificação (OMS / Adulto / Idoso) e puxa seção MUC da evolução', kw:'prontuario evolucao peso altura estatura imc classificacao ipass sbar passagem plantao' },
     { kind:'pt', tab:'muc', badge:'Prontuário', title:'Medicações de Uso Contínuo (MUC) — Manual, Foto da Receita ou Evolução', snip:'Lista de uso contínuo por digitação, foto/PDF da receita (IA/OCR) ou seção MUC da evolução', kw:'muc medicacoes uso continuo remedios habituais foto receita renovar receita' },
     { kind:'pt', tab:'prescricao', badge:'Prontuário', title:'Prescrição Montada & Receituário A4 (Timbrado / SUS)', snip:'Imprimir receita médica limpa ou com timbrado', kw:'prescricao receita receituario timbrado imprimir' },
-    { kind:'pt', tab:'sync', badge:'Prontuário', title:'Sincronização Google Drive & Encerrar Sessão neste PC', snip:'Pasta fixa, mesclagem automática e limpeza em PC compartilhado', kw:'sync google drive backup lgpd encerrar sessao pc compartilhado' }
+    { kind:'pt', tab:'sync', badge:'Prontuário', title:'Sincronização Google Drive & Encerrar Sessão neste PC', snip:'Sincronismo opcional c/ seu Google Drive e limpeza em PC compartilhado', kw:'sync google drive backup lgpd encerrar sessao pc compartilhado' },
+    { kind:'custom', badge:'⚙️ Config', title:'Personalizar Aplicativo: Nome, Dados Médicos, Logo, Papel Timbrado A4, Cores e PIN', snip:'Upload de logo, cabeçalho, rodapé ou timbrado A4 + gerador automático e cores', kw:'personalizar configuracoes logo icone timbrado cabecalho rodape crm medico clinica cores tema pin' }
   );
   return idx;
 }
@@ -4577,9 +6158,216 @@ async function handleAction(action, target){
     }
   }
 
+  // Pesquisa Clínica Discreta, Cofre AES-256-GCM, Memed Sinapse & Assinatura Digital
+  if (action === 'toggle-research') {
+    const bar = document.getElementById('researchBar');
+    if (bar) {
+      bar.classList.toggle('open');
+      if (bar.classList.contains('open')) setTimeout(() => document.getElementById('resQueryInp')?.focus(), 40);
+    }
+    return;
+  }
+  if (action === 'res-ask-ia') { runInternalClinicalResearchIA(); return; }
+  if (action === 'res-ext') { openExternalResearchSite(target.dataset.site || 'uptodate'); return; }
+  if (action === 'res-copy-ia') { if (window._lastResIaText) copyText(window._lastResIaText, 'Resposta copiada!'); return; }
+  if (action === 'res-close-ia') { const o = document.getElementById('resIaOut'); if (o) o.style.display = 'none'; return; }
+
+  if (action === 'vault-gen-pass') {
+    const pass = generateStrongVaultPassphrase();
+    const inp = document.getElementById('vlt_new_pass');
+    if (inp) inp.value = pass;
+    copyText(pass, '🎲 Chave forte de 24 caracteres gerada e copiada! Salve no seu Gerenciador de Senhas.');
+    return;
+  }
+  if (action === 'vault-enable') {
+    const pass = valS('vlt_new_pass');
+    const ok = await enableVaultWithPassphrase(pass);
+    if (ok) { render(); toast('🔐 Criptografia AES-256-GCM ativada com sucesso!'); scheduleAutoSync(); }
+    return;
+  }
+  if (action === 'vault-unlock-now' || action === 'vault-unlock-sync') {
+    const pass = valS(action === 'vault-unlock-now' ? 'prontVaultUnlockInp' : 'vlt_unlock_pass');
+    const ok = await unlockEncryptedVault(pass, false);
+    if (ok) { render(); toast('🔓 Prontuários destrancados nesta sessão!'); }
+    return;
+  }
+  if (action === 'vault-change-key') {
+    const newP = valS('vlt_change_pass');
+    const ok = await enableVaultWithPassphrase(newP);
+    if (ok) { render(); toast('🔑 Chave de criptografia atualizada e fichas recifradas!'); scheduleAutoSync(); }
+    return;
+  }
+  if (action === 'vault-disable') {
+    const curP = valS('vlt_disable_pass');
+    const ok = await disableEncryptedVault(curP);
+    if (ok) { render(); toast('🔓 Criptografia local desativada.'); }
+    return;
+  }
+
+  if (action === 'br-clear-sign') {
+    readPersonalizarTextInputs(false);
+    customBrand.signatureData = '';
+    customBrand.showSignImg = false;
+    saveBrand(); render();
+    toast('Rubrica visual removida.');
+    return;
+  }
+  if (action === 'ext-sign-pdf') { openChosenPdfDigitalSigner(); return; }
+  if (action === 'ext-memed-web') {
+    const p = activePt();
+    const rxTxt = (p && Array.isArray(p.rx) && p.rx.length) ? p.rx.map((r, i) => `${i+1}) ${r.text}`).join('\n') : '';
+    openMemedWebBridge(rxTxt);
+    return;
+  }
+  if (action === 'ext-cfm-rx') {
+    const p = activePt();
+    const rxTxt = (p && Array.isArray(p.rx) && p.rx.length) ? p.rx.map((r, i) => `${i+1}) ${r.text}`).join('\n\n') : '';
+    openPortalCfmWithText('RECEITUÁRIO MÉDICO', rxTxt);
+    return;
+  }
+  if (action === 'ext-cfm-muc') {
+    const p = activePt();
+    const mucTxt = (p && Array.isArray(p.muc) && p.muc.length) ? p.muc.map((m, i) => `${i+1}) ${formatPatientMucLine(m)}`).join('\n\n') : '';
+    openPortalCfmWithText('RECEITUÁRIO — USO CONTÍNUO', mucTxt);
+    return;
+  }
+  if (action === 'tlm-cfm') {
+    openPortalCfmWithText(valS('tlm_title') || 'DOCUMENTO MÉDICO', valS('tlm_detail'));
+    return;
+  }
+  if (action === 'memed-sinapse-rx') {
+    const p = activePt();
+    const items = (p && Array.isArray(p.rx)) ? p.rx.map(r => {
+      const lines = String(r.text || '').split('\n').map(x => x.trim()).filter(Boolean);
+      return { nome: lines[0] || 'Item prescrito', posologia: lines.slice(1).join('\n') || 'Uso conforme orientação médica.' };
+    }) : [];
+    openMemedSinapseFlow(items);
+    return;
+  }
+  if (action === 'memed-sinapse-muc') {
+    const p = activePt();
+    const items = (p && Array.isArray(p.muc)) ? p.muc.map(m => ({
+      nome: m.nome,
+      posologia: [m.posologia || 'Uso contínuo conforme orientação médica.', m.obs ? ('Obs: ' + m.obs) : ''].filter(Boolean).join(' — '),
+      quantidade: 1
+    })) : [];
+    openMemedSinapseFlow(items);
+    return;
+  }
+  if (action === 'memed-open-reg-modal') {
+    readPersonalizarTextInputs(false);
+    openMemedPrescriberModal('');
+    return;
+  }
+  if (action === 'memed-test-ping') {
+    readPersonalizarTextInputs(false);
+    const logEl = document.getElementById('mm_ping_log');
+    if (logEl) logEl.innerHTML = '<div class="alert blue">⏳ Testando comunicação com /.netlify/functions/memed...</div>';
+    fetch('/.netlify/functions/memed', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: CFG.PIN_CODE, action: customBrand.memedPrescriberId ? 'get_token' : 'ping_memed', prescriberId: customBrand.memedPrescriberId })
+    }).then(async r => {
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        const msg = j.token
+          ? `✅ Token Memed obtido (${j.env.toUpperCase()}) para ${j.prescritor?.nome || ''} ${j.prescritor?.sobrenome || ''} [Status: ${j.prescritor?.status || 'Ativo'}]!`
+          : `✅ ${j.mensagem || 'Function Memed operacional!'} (Preencha seu CRM+UF acima ou clique em Cadastrar Médico para testar o token).`;
+        if (logEl) logEl.innerHTML = `<div class="alert green">${esc(msg)}</div>`;
+        toast('⚡ Function Memed OK!');
+      } else {
+        if (logEl) logEl.innerHTML = `<div class="alert amber">⚠️ ${esc(j.erro || ('HTTP ' + r.status))}</div>`;
+      }
+    }).catch(err => {
+      if (logEl) logEl.innerHTML = `<div class="alert red">❌ Falha ao chamar /.netlify/functions/memed: ${esc(err.message)}</div>`;
+    });
+    return;
+  }
+  if (action === 'memed-submit-prescriber') {
+    const isUpdate = target.dataset.mode === 'update';
+    const logEl = document.getElementById('mm_reg_log');
+    const crmNum = valS('mm_crm').replace(/\D+/g, '');
+    const uf = valS('mm_uf').toUpperCase().trim();
+    const prescObj = {
+      nome: valS('mm_nome'),
+      sobrenome: valS('mm_sobrenome'),
+      cpf: valS('mm_cpf'),
+      data_nascimento: valS('mm_dob'),
+      board_code: valS('mm_board') || 'CRM',
+      board_number: crmNum,
+      board_state: uf,
+      sexo: valS('mm_sexo'),
+      email: valS('mm_email'),
+      telefone: valS('mm_tel')
+    };
+    if (logEl) logEl.innerHTML = '<div class="alert blue">⏳ Enviando dados à API Memed via Netlify Function...</div>';
+    fetch('/.netlify/functions/memed', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        pin: CFG.PIN_CODE,
+        action: isUpdate ? 'update_prescriber' : 'register_prescriber',
+        prescriberId: customBrand.memedPrescriberId || (crmNum + uf),
+        prescritor: prescObj
+      })
+    }).then(async r => {
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        if (crmNum && uf) {
+          customBrand.memedPrescriberId = crmNum + uf;
+          saveBrand();
+        }
+        if (logEl) logEl.innerHTML = `<div class="alert green">✅ Sucesso (${(j.env||'').toUpperCase()})! Prescritor sincronizado e ID <strong>${esc(customBrand.memedPrescriberId)}</strong> salvo no aplicativo.</div>`;
+        toast('✅ Prescritor configurado na Memed!');
+        if (currentView === 'personalizar') setTimeout(() => { closeModal(); render(); }, 1100);
+      } else {
+        if (logEl) logEl.innerHTML = `<div class="alert red">❌ ${esc(j.erro || ('HTTP ' + r.status))}</div>`;
+      }
+    }).catch(err => {
+      if (logEl) logEl.innerHTML = `<div class="alert red">❌ Erro de rede: ${esc(err.message)}</div>`;
+    });
+    return;
+  }
+
   if (action === 'go-home') { currentView = 'home'; render(); return; }
+  if (action === 'go-personalizar') { document.getElementById('unitDialog')?.close?.(); currentView = 'personalizar'; render(); return; }
   if (action === 'go-prontuario') { currentView = 'prontuario'; ptTab = 'evolucao'; render(); return; }
   if (action === 'go-sync') { currentView = 'prontuario'; ptTab = 'sync'; render(); return; }
+  if (action === 'br-save-all') { readPersonalizarTextInputs(true); render(); return; }
+  if (action === 'br-pick-theme') {
+    readPersonalizarTextInputs(false);
+    customBrand.theme = target.dataset.theme || 'azul';
+    saveBrand(); applyBrandingToRuntime(); render();
+    toast('🎨 Paleta aplicada: ' + (THEME_PALETTES[customBrand.theme]?.label || customBrand.theme));
+    return;
+  }
+  if (action === 'br-clear-logo') { readPersonalizarTextInputs(false); customBrand.logoData = ''; saveBrand(); applyBrandingToRuntime(); render(); toast('Logo removido (usando ícone padrão).'); return; }
+  if (action === 'br-clear-hdr') { readPersonalizarTextInputs(false); customBrand.headerData = ''; saveBrand(); applyBrandingToRuntime(); render(); toast('Cabeçalho A4 removido.'); return; }
+  if (action === 'br-clear-ftr') { readPersonalizarTextInputs(false); customBrand.footerData = ''; saveBrand(); applyBrandingToRuntime(); render(); toast('Rodapé A4 removido.'); return; }
+  if (action === 'br-gen-auto-timb') { generateAutoTimbradoFromProfile(); return; }
+  if (action === 'br-test-print') {
+    readPersonalizarTextInputs(false);
+    printDocument('RECEITUÁRIO MÉDICO (TESTE DE TIMBRADO)', '1) Medicação de Exemplo 50 mg -------------------------------- 01 caixa\n   Tomar 01 comprimido, via oral, de 12/12 horas.\n\n2) Orientações gerais de teste de impressão em folha A4.', true, { skipAutoLog: true });
+    return;
+  }
+  if (action === 'br-export-kit') {
+    readPersonalizarTextInputs(false);
+    const fname = (customBrand.appName || 'MedBook').replace(/[^a-zA-Z0-9_-]/g, '_') + '_Identidade_Visual.json';
+    downloadFile(fname, JSON.stringify({ kind: 'medbook_branding', branding: customBrand }, null, 2), 'application/json');
+    toast('⬇️ Kit de Identidade Visual exportado!');
+    return;
+  }
+  if (action === 'br-reset-factory') {
+    if (target.dataset.confirmed !== '1') {
+      target.dataset.confirmed = '1';
+      target.textContent = '⚠️ Confirmar Restaurar em Branco?';
+      return;
+    }
+    customBrand = defaultBrand();
+    saveBrand(); applyBrandingToRuntime(); render();
+    toast('↺ Aplicativo restaurado para o padrão em branco!');
+    return;
+  }
   if (action === 'lock-app') { lockApp(); return; }
   if (action === 'scroll-top') { window.scrollTo({ top:0, behavior:'smooth' }); return; }
   if (action === 'toggle-dark') { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); saveState(); return; }
@@ -4588,7 +6376,7 @@ async function handleAction(action, target){
     saveState();
     if (currentView.startsWith('mod:')) refreshDynamic(); else render();
     updateBrandBtn();
-    toast(isSusMode() ? '🏥 Modo SUS: impressões 100% limpas (sem logo).' : '💼 Modo Consultório: timbrado.jpg ativado.');
+    toast(isSusMode() ? '🏥 Modo SUS: impressões 100% limpas (sem dados/imagens particulares).' : '💼 Modo Consultório ativado (configure logo/timbrado em ⚙️ se desejar).');
     return;
   }
   if (action === 'toggle-pb') {
@@ -4673,7 +6461,7 @@ async function handleAction(action, target){
     grid.innerHTML = Object.keys(UNIT_META).map(uid => {
       const m = UNIT_META[uid];
       return `<button class="mod-card" data-pick-unit="${uid}"><b>${m.num}. ${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`;
-    }).join('');
+    }).join('') + `<button class="mod-card" data-action="go-personalizar"><b>⚙️ Personalizar App</b><span>Nome, CRM, Logo, Cabeçalho/Rodapé A4, Cores e PIN</span></button>`;
     document.getElementById('unitDialog').showModal();
     return;
   }
@@ -4705,10 +6493,10 @@ async function handleAction(action, target){
   }
   if (action === 'unlink-pt') {
     state.activePatientId = null;
-    STATE.doc4Patient = '';
+    resetLiveStateToBlank();
     STATE.evoDraft = '';
     saveState(); closeModal(); render();
-    toast('🔓 Modo Avulso ativado (paciente desvinculado).');
+    toast('🔓 Modo Avulso ativado (campos limpos).');
     return;
   }
   if (action === 'save-pt') {
@@ -4720,19 +6508,23 @@ async function handleAction(action, target){
     const autoAg = calcExactAgeFromDob(dobVal);
     const computedAgeY = valN('pf_agey') || (autoAg && autoAg.totalHours >= 20 ? autoAg.years : '');
     const wKgInput = (prof === 'adulto' || prof === 'gestante') ? valN('pf_wkg_ad') : valN('pf_wkg_ped');
-    const pnG = prof === 'rn' ? (valN('pf_pn') || 3200) : (wKgInput ? Math.round(wKgInput*1000) : valN('pf_pn'));
+    const pnG = prof === 'rn' ? valN('pf_pn') : (wKgInput ? Math.round(wKgInput*1000) : valN('pf_pn'));
     const obj = {
       profile: prof,
       name,
       mother: valS('pf_mother'),
       reg: valS('pf_reg'),
+      cpf: valS('pf_cpf'),
+      phone: valS('pf_phone'),
+      city: valS('pf_city'),
+      allergies: valS('pf_allergy'),
       dob: dobVal,
       sex: (prof === 'gestante') ? 'F' : valS('pf_sex'),
       setting: valS('pf_setting') || 'hospital',
-      igW: valN('pf_igw') || 39,
-      igD: valN('pf_igd') || 0,
-      birthWeight: pnG,
-      weightKg: wKgInput || R(pnG/1000, 2),
+      igW: valN('pf_igw') || '',
+      igD: valS('pf_igd') !== '' ? valN('pf_igd') : '',
+      birthWeight: pnG || '',
+      weightKg: wKgInput || (pnG ? R(pnG/1000, 2) : ''),
       preWeightKg: valN('pf_prew') || '',
       ageYears: computedAgeY,
       creatinine: valN('pf_cr') || '',
@@ -4769,14 +6561,17 @@ async function handleAction(action, target){
         timeline: [], rx: [], exams: [], muc: [], dismissedAlerts: []
       }, obj);
       const bInfo = applySavedBmiFieldsToPatient(newPt);
-      newPt.weights.push({
-        at: initWeightAt,
-        g: pnG || Math.round((obj.weightKg||3)*1000),
-        cm: newPt.lengthCm || '',
-        bmi: bInfo ? bInfo.bmi : '',
-        bmiClass: bInfo ? bInfo.shortClass : '',
-        bmiSev: bInfo ? bInfo.sev : ''
-      });
+      const initG = pnG || (obj.weightKg ? Math.round(obj.weightKg * 1000) : 0);
+      if (initG > 0 || newPt.lengthCm) {
+        newPt.weights.push({
+          at: initWeightAt,
+          g: initG || '',
+          cm: newPt.lengthCm || '',
+          bmi: bInfo ? bInfo.bmi : '',
+          bmiClass: bInfo ? bInfo.shortClass : '',
+          bmiSev: bInfo ? bInfo.sev : ''
+        });
+      }
       state.patients.unshift(newPt);
       state.activePatientId = id;
       STATE.evoDraft = '';
@@ -4785,9 +6580,9 @@ async function handleAction(action, target){
     return;
   }
   if (action === 'select-pt') {
-    if (state.activePatientId !== (target.dataset.ptid || null)) STATE.evoDraft = '';
+    if (state.activePatientId !== (target.dataset.ptid || null)) { STATE.evoDraft = ''; resetLiveStateToBlank(); }
     state.activePatientId = target.dataset.ptid || null;
-    if (!state.activePatientId) STATE.doc4Patient = '';
+    if (!state.activePatientId) resetLiveStateToBlank();
     saveState(); closeModal(); render();
     const cur = activePt();
     toast(cur ? `✅ Ficha aberta: ${cur.name}` : '🔓 Modo Avulso ativado.');
@@ -4803,7 +6598,7 @@ async function handleAction(action, target){
     const id = target.dataset.ptid;
     if (!state.deletedIds.includes(id)) state.deletedIds.push(id);
     state.patients = state.patients.filter(p => p.id !== id);
-    if (state.activePatientId === id) { state.activePatientId = null; STATE.doc4Patient = ''; }
+    if (state.activePatientId === id) { state.activePatientId = null; resetLiveStateToBlank(); }
     saveState(); openPatientList(true); renderPtStrip(); scheduleAutoSync();
     toast('Ficha excluída.');
     return;
@@ -4813,7 +6608,7 @@ async function handleAction(action, target){
   if (action === 'open-logout-pc') { openLogoutSharedPCModal(); return; }
   if (action === 'confirm-logout-pc') {
     const pending = (state.patients || []).filter(p => !p.synced).length;
-    if (pending > 0) {
+    if (pending > 0 && hasDriveConfigured()) {
       toast('Sincronizando prontuários pendentes antes de encerrar...');
       const ok = await runDriveSync('sync', false);
       if (!ok) {
@@ -4821,10 +6616,21 @@ async function handleAction(action, target){
         return;
       }
     }
+    // Limpeza obrigatória da sessão Memed em computadores compartilhados (doc oficial Memed)
+    if (window.MdHub && MdHub.command) {
+      try { await MdHub.command.send('plataforma.sdk', 'logout'); } catch(e){}
+    }
+    _vaultKey = null;
+    _vaultLocked = false;
+    Object.keys(_encCache).forEach(k => delete _encCache[k]);
     state.patients = [];
+    state.encryptedPatients = [];
+    state.vaultMeta = { enabled: false, salt: '', verifierIv: '', verifierCt: '' };
     state.activePatientId = null;
+    resetLiveStateToBlank();
     state.deletedIds = [];
     state.sync.apiKey = '';
+    state.sync.syncToken = '';
     saveState();
     closeModal();
     lockApp();
@@ -5411,8 +7217,15 @@ async function handleAction(action, target){
   if (action === 'pull-drive-now') { runDriveSync('pull', false); return; }
   if (action === 'save-and-sync') { runDriveSync('sync', false); return; }
   if (action === 'backup-json') {
-    downloadFile('MaluBook_Backup_' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(state, null, 2), 'application/json');
-    toast('Backup JSON baixado!');
+    const prefix = (customBrand.appName || 'MedBook').replace(/[^a-zA-Z0-9_-]/g, '_') || 'MedBook';
+    const isE2ee = Boolean(state.vaultMeta && state.vaultMeta.enabled);
+    if (isE2ee && !_vaultLocked && _vaultKey) await encryptAllPatientsToVault();
+    const safeSync = Object.assign({}, state.sync, { apiKey: '', syncToken: '' });
+    const payload = isE2ee
+      ? Object.assign({}, state, { patients: [], encryptedPatients: state.encryptedPatients || [], sync: safeSync, branding: customBrand })
+      : Object.assign({}, state, { sync: safeSync, branding: customBrand });
+    downloadFile(prefix + '_Backup_' + new Date().toISOString().slice(0,10) + '.json', JSON.stringify(payload, null, 2), 'application/json');
+    toast(isE2ee ? '🔐 Backup criptografado (.json) baixado!' : 'Backup completo (.json) baixado!');
     return;
   }
 }
@@ -5494,7 +7307,8 @@ document.addEventListener('click', (e) => {
     document.getElementById('global-search').value = '';
     document.getElementById('search-clear').style.display = 'none';
     if (hit) {
-      if (hit.kind === 'pt') { currentView = 'prontuario'; ptTab = hit.tab || 'evolucao'; render(); }
+      if (hit.kind === 'custom') { currentView = 'personalizar'; render(); }
+      else if (hit.kind === 'pt') { currentView = 'prontuario'; ptTab = hit.tab || 'evolucao'; render(); }
       else {
         if (hit.onSelect) hit.onSelect(makeCtx());
         else openModule(hit.unitId, hit.modId, hit.sub);
@@ -5526,8 +7340,8 @@ function applyLiveBinding(el){
   if (STATE[grp] && key) {
     STATE[grp][key] = el.value;
     if (grp === 'ad' && (key === 'altCm' || key === 'sexo')) {
-      const h = Math.max(130, parseFloat(STATE.ad.altCm) || 170);
-      STATE.ad.pesoPred = R((STATE.ad.sexo === 'Mulher' ? 45.5 : 50) + 0.91 * (h - 152.4), 1);
+      const hRaw = parseFloat(STATE.ad.altCm);
+      STATE.ad.pesoPred = (!isNaN(hRaw) && hRaw >= 100) ? R((STATE.ad.sexo === 'Mulher' ? 45.5 : 50) + 0.91 * (hRaw - 152.4), 1) : 0;
     }
     refreshDynamic();
     return true;
@@ -5606,16 +7420,96 @@ document.addEventListener('change', (e) => {
     }
     render(); return;
   }
+  if (el.id === 'br_sign_file' && el.files?.[0]) {
+    readPersonalizarTextInputs(false);
+    loadImageFromFile(el.files[0]).then(img => {
+      const maxW = 420, maxH = 150;
+      const w = img.naturalWidth || 300, h = img.naturalHeight || 100;
+      const sc = Math.min(1, maxW / Math.max(1, w), maxH / Math.max(1, h));
+      const cw = Math.max(40, Math.round(w * sc)), ch = Math.max(20, Math.round(h * sc));
+      const c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      const c2 = c.getContext('2d');
+      c2.clearRect(0, 0, cw, ch);
+      c2.drawImage(img, 0, 0, cw, ch);
+      customBrand.signatureData = c.toDataURL('image/png');
+      customBrand.showSignImg = true;
+      saveBrand(); render();
+      toast('✍️ Rubrica/carimbo salvo com sucesso!');
+    }).catch(err => toast('❌ ' + err.message));
+    el.value = '';
+    return;
+  }
+  if (el.id === 'br_logo_file' && el.files?.[0]) {
+    readPersonalizarTextInputs(false);
+    processLogoUpload(el.files[0]).catch(err => toast('❌ ' + err.message));
+    el.value = '';
+    return;
+  }
+  if (el.id === 'br_timb_full_file' && el.files?.[0]) {
+    readPersonalizarTextInputs(false);
+    processFullTimbradoA4Upload(el.files[0]).catch(err => toast('❌ ' + err.message));
+    el.value = '';
+    return;
+  }
+  if (el.id === 'br_hdr_file' && el.files?.[0]) {
+    readPersonalizarTextInputs(false);
+    processSingleStripUpload(el.files[0], 'header').catch(err => toast('❌ ' + err.message));
+    el.value = '';
+    return;
+  }
+  if (el.id === 'br_ftr_file' && el.files?.[0]) {
+    readPersonalizarTextInputs(false);
+    processSingleStripUpload(el.files[0], 'footer').catch(err => toast('❌ ' + err.message));
+    el.value = '';
+    return;
+  }
+  if (el.id === 'br_import_kit_file' && el.files?.[0]) {
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        const br = (d && d.branding) ? d.branding : (d && d.appName ? d : null);
+        if (br) {
+          customBrand = Object.assign(defaultBrand(), br);
+          customBrand.doctor = Object.assign(defaultBrand().doctor, br.doctor || {});
+          saveBrand(); applyBrandingToRuntime(); render();
+          toast('✅ Identidade Visual importada com sucesso!');
+        } else toast('Arquivo de identidade visual inválido.');
+      } catch(err){ toast('Erro ao ler arquivo JSON.'); }
+    };
+    r.readAsText(el.files[0]);
+    el.value = '';
+    return;
+  }
   if (el.id === 'restore_json' && el.files?.[0]) {
     const r = new FileReader();
     r.onload = () => {
       try {
         const d = JSON.parse(r.result);
         const pts = Array.isArray(d) ? d : d.patients;
-        if (Array.isArray(pts)) {
+        let restoredSomething = false;
+        if (d && d.vaultMeta && d.vaultMeta.enabled && Array.isArray(d.encryptedPatients)) {
+          state.vaultMeta = d.vaultMeta;
+          state.encryptedPatients = mergeEnvelopeListsByTimestamp(state.encryptedPatients || [], d.encryptedPatients, state.deletedIds);
+          _vaultKey = null;
+          _vaultLocked = true;
+          state.patients = [];
+          saveState();
+          restoredSomething = true;
+        } else if (Array.isArray(pts) && pts.length) {
           mergePatientsLocal(pts);
-          saveState(); render(); toast('Backup restaurado e mesclado com sucesso!');
-        } else toast('Arquivo JSON inválido.');
+          saveState();
+          restoredSomething = true;
+        }
+        if (d && d.branding) {
+          customBrand = Object.assign(defaultBrand(), d.branding);
+          customBrand.doctor = Object.assign(defaultBrand().doctor, d.branding.doctor || {});
+          saveBrand(); applyBrandingToRuntime();
+          restoredSomething = true;
+        }
+        if (restoredSomething) { render(); toast('✅ Backup restaurado com sucesso!'); }
+        else toast('Arquivo JSON inválido.');
       } catch(err){ toast('Erro ao ler JSON.'); }
     };
     r.readAsText(el.files[0]);
@@ -5652,7 +7546,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   document.getElementById('installBar')?.classList.remove('show');
-  toast('MaluBook instalado!');
+  toast((customBrand.appName || 'Aplicativo') + ' instalado!');
 });
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -5677,8 +7571,12 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 
+applyBrandingToRuntime();
 window.addEventListener('DOMContentLoaded', () => {
-  if (sessionStorage.getItem('malubook_unlocked') === '1') unlockApp();
+  applyBrandingToRuntime();
+  if (!customBrand.pinRequired || sessionStorage.getItem(CFG.UNLOCK_SESSION_KEY || 'medbook_unlocked') === '1') {
+    unlockApp();
+  }
 });
 })();
 </script>

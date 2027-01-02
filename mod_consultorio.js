@@ -102,9 +102,9 @@ function addDaysBR(baseDateStr, days){
 function renderAltas(ctx){
   const tab = ctx.subTab.cons_altas || 'ac';
   const p = ctx.activePt();
-  const defDob = (p && p.dob) ? p.dob.slice(0,10) : new Date().toISOString().slice(0,10);
-  const defIgW = (p && p.igW) ? p.igW : 31;
-  const defPn = (p && p.birthWeight) ? p.birthWeight : 1420;
+  const defDob = (p && p.dob) ? p.dob.slice(0,10) : '';
+  const defIgW = (p && p.igW) ? p.igW : '';
+  const defPn = (p && p.birthWeight) ? p.birthWeight : '';
 
   return `
     <div class="pills">
@@ -131,8 +131,8 @@ function renderAltas(ctx){
         <h3>🏥 Planejador Automático de Alta &amp; Rastreios Obrigatórios do Prematuro</h3>
         <div class="form-grid-3">
           <div class="field"><label>Data de Nascimento</label><input type="date" id="al_dob" value="${ctx.esc(defDob)}"></div>
-          <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" min="22" max="37" id="al_igw" value="${defIgW}"></div>
-          <div class="field"><label>Peso ao Nascer (gramas)</label><input type="number" step="10" id="al_pn" value="${defPn}"></div>
+          <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" min="22" max="37" id="al_igw" value="${defIgW}" placeholder="Ex: 31"></div>
+          <div class="field"><label>Peso ao Nascer (gramas)</label><input type="number" step="10" id="al_pn" value="${defPn}" placeholder="Ex: 1420"></div>
           <div class="field"><label>Recebeu Hemotransfusão?</label><select id="al_transf"><option value="nao">Não</option><option value="sim" ${(p&&p.hadTransfusion)?'selected':''}>Sim (repetir Pezinho 120d após!)</option></select></div>
           <div class="field"><label>Data da Última Transfusão (se sim)</label><input type="date" id="al_dt_tr" value="${ctx.esc(defDob)}"></div>
           <div class="field"><label>Internou em UTIN &gt;5d / O₂ / Aminoglicosídeo?</label><select id="al_utin"><option value="sim" selected>Sim</option><option value="nao">Não</option></select></div>
@@ -147,16 +147,17 @@ function renderAltas(ctx){
 function renderSuplementacoes(ctx){
   const p = ctx.activePt();
   const P = ctx.getPed();
-  const defKg = ctx.R(P.kg || 7.5, 2);
-  const defAgeM = Math.round(ctx.ptAgeMonths() || 6);
+  const defKg = P.hasKg ? ctx.R(P.kg, 2) : '';
+  const hasPtAge = Boolean((p && p.dob) || P.hasAge);
+  const defAgeM = hasPtAge ? Math.round(ctx.ptAgeMonths()) : '';
   const defPn = (p && p.birthWeight) ? p.birthWeight : 3200;
 
   return `
     <div class="card">
       <h3>💧 Calculadora de Suplementação de Ferro &amp; Vitamina D (Consenso SBP / PNI-MS)</h3>
       <div class="form-grid-3">
-        <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.1" id="sup_kg" value="${defKg}"></div>
-        <div class="field"><label>Idade Cronológica (meses)</label><input type="number" step="0.5" id="sup_m" value="${defAgeM}"></div>
+        <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.1" id="sup_kg" value="${defKg}" placeholder="Ex: 7.5"></div>
+        <div class="field"><label>Idade Cronológica (meses)</label><input type="number" step="0.5" id="sup_m" value="${defAgeM}" placeholder="Ex: 6"></div>
         <div class="field"><label>Perfil Perinatal / Objetivo</label>
           <select id="sup_perfil">
             <option value="termo_sfr" ${defPn>=2500?'selected':''}>RN Termo ≥2.500g SEM fator de risco (início 6m: 1 mg/kg/d)</option>
@@ -197,7 +198,7 @@ function renderSuplementacoes(ctx){
 // ===== 7. SEGUIMENTO AMBULATORIAL DE DM1 PEDIÁTRICO =====
 function renderDM1(ctx){
   const P = ctx.getPed();
-  const defKg = ctx.R(P.kg || 25, 1);
+  const defKg = P.hasKg ? ctx.R(P.kg, 1) : '';
 
   return `
     <div class="card">
@@ -206,7 +207,7 @@ function renderDM1(ctx){
         <strong>Metas ISPAD / SBD:</strong> HbA1c <strong>&lt; 7,0%</strong> • Tempo no Alvo (TIR 70–180): <strong>&gt; 70%</strong> • Tempo &lt;70: <strong>&lt; 4%</strong> (&lt;54: &lt;1%) • Pré-refeição: <strong>70–130 mg/dL</strong> • Ao deitar: <strong>90–150 mg/dL</strong>.
       </div>
       <div class="form-grid-3">
-        <div class="field"><label>Peso (kg)</label><input type="number" step="0.5" id="dm_kg" value="${defKg}"></div>
+        <div class="field"><label>Peso (kg)</label><input type="number" step="0.5" id="dm_kg" value="${defKg}" placeholder="Ex: 25"></div>
         <div class="field"><label>Fase / Fator DTD (UI/kg/dia)</label>
           <select id="dm_fator">
             <option value="0.4">Lua de mel / Remissão parcial (0,4 UI/kg/d)</option>
@@ -222,8 +223,8 @@ function renderDM1(ctx){
             <option value="reg">Regular Humana SUS (Regra 1500 / 450 — aplicar 30 min antes)</option>
           </select>
         </div>
-        <div class="field"><label>Carboidratos da Refeição (g — simulação)</label><input type="number" step="1" id="dm_cho" value="45"></div>
-        <div class="field"><label>Glicemia Pré-Refeição Atual (mg/dL)</label><input type="number" step="1" id="dm_hgt" value="210"></div>
+        <div class="field"><label>Carboidratos da Refeição (g — simulação)</label><input type="number" step="1" id="dm_cho" value="" placeholder="Ex: 45"></div>
+        <div class="field"><label>Glicemia Pré-Refeição Atual (mg/dL)</label><input type="number" step="1" id="dm_hgt" value="" placeholder="Ex: 210"></div>
       </div>
       <button class="btn-primary btn-block" data-action="u5-calc-dm1">⚡ Calcular Esquema Basal-Bolus, RIC, FS &amp; Bolus da Refeição</button>
       <div id="dm1_out"></div>
@@ -245,13 +246,13 @@ function renderDM1(ctx){
 // ===== 8. FÓRMULAS INFANTIS, APLV & LAUDO SUS =====
 function renderFormulas(ctx){
   const P = ctx.getPed();
-  const defKg = ctx.R(P.kg < 15 ? P.kg : 6.2, 2);
+  const defKg = (P.hasKg && P.kg <= 25) ? ctx.R(P.kg, 2) : '';
 
   return `
     <div class="card">
       <h3>🍼 Calculadora Prática de Fórmula Infantil &amp; Quantitativo de Latas/Mês (Laudo SUS/APLV)</h3>
       <div class="form-grid-3">
-        <div class="field"><label>Peso do Bebê (kg)</label><input type="number" step="0.1" id="fm_kg" value="${defKg}"></div>
+        <div class="field"><label>Peso do Bebê (kg)</label><input type="number" step="0.1" id="fm_kg" value="${defKg}" placeholder="Ex: 6.2"></div>
         <div class="field"><label>Meta Hídrica/Láctea (mL/kg/dia)</label><input type="number" step="5" id="fm_mlkg" value="150"></div>
         <div class="field"><label>Nº de Mamadeiras / Dia</label>
           <select id="fm_n">
@@ -291,9 +292,7 @@ function renderFormulas(ctx){
 function ensureDevolRows(){
   if (!Array.isArray(window._devolRows) || !window._devolRows.length) {
     window._devolRows = [
-      { nome:'Hemoglobina (Hb)', valor:'12,4 g/dL (Ref: 11,5–15,0)', status:'● No ideal', obs:'Valor adequado, sem sinais de anemia.' },
-      { nome:'Ferritina (Estoque de Ferro)', valor:'34 ng/mL (Ref: 20–180)', status:'● No ideal', obs:'Estoque de ferro preservado.' },
-      { nome:'Vitamina D (25-OH)', valor:'17 ng/mL (Ref: >20)', status:'▼ Abaixo do ideal', obs:'Um pouco abaixo do ideal — vamos ajustar a reposição em gotas.' }
+      { nome:'', valor:'', status:'● No ideal', obs:'' }
     ];
   }
   return window._devolRows;
@@ -324,6 +323,8 @@ function renderExamesConsultorio(ctx){
         <div class="btn-row">
           <button class="btn-primary btn-sm" data-action="u5-print-pkg" data-mode="timbrado">🖨️ Imprimir no Timbrado A4</button>
           <button class="btn-outline btn-sm" data-action="u5-print-pkg" data-mode="limpo">📄 Imprimir Limpo (SUS)</button>
+          <button class="btn-outline btn-sm" data-action="u5-cfm-pkg" title="Copia o pedido e abre o Portal do CFM para assinar com QR Code (VIDaaS/Bird ID/A1)">🔏 Assinar no CFM</button>
+          <button class="btn-outline btn-sm" data-action="ext-sign-pdf" title="Abre o assinador web (Gov.br/ITI, VIDaaS ou Bird ID) para assinar o PDF salvo do seu timbrado">✒️ Assinar PDF</button>
           <button class="btn-outline btn-sm" data-action="u5-copy-pkg">📋 Copiar Pedido</button>
           <button class="btn-outline btn-sm" data-action="u5-wa-pkg">💬 WhatsApp</button>
           <button class="btn-outline btn-sm" data-action="u5-save-pkg" data-title="${ctx.esc(pkg.t)}">💾 Salvar na Ficha</button>
@@ -383,6 +384,7 @@ function renderExamesConsultorio(ctx){
       <div class="btn-row">
         <button class="btn-primary btn-sm" data-action="u5-devol-print" data-mode="timbrado">🖨️ Imprimir Devolutiva Visual no Timbrado A4 (Multipágina)</button>
         <button class="btn-outline btn-sm" data-action="u5-devol-print" data-mode="limpo">📄 Imprimir Devolutiva Limpa (SUS)</button>
+        <button class="btn-outline btn-sm" data-action="ext-sign-pdf" title="Salve como PDF na impressão acima e clique aqui para assinar digitalmente com Gov.br/ITI, VIDaaS ou Bird ID">✒️ Assinar PDF Timbrado</button>
         <button class="btn-outline btn-sm" data-action="u5-devol-wa">💬 Enviar Resumo por WhatsApp</button>
         <button class="btn-outline btn-sm" data-action="u5-devol-copy">📋 Copiar Texto</button>
         <button class="btn-outline btn-sm" data-action="u5-devol-save">💾 Salvar na Ficha</button>
@@ -461,6 +463,8 @@ function renderAtestados(ctx){
       <div class="btn-row">
         <button class="btn-primary btn-sm" data-action="u5-print-at" data-mode="timbrado" data-title="${ctx.esc(titleMap[tipo])}">🖨️ Imprimir no Timbrado A4</button>
         <button class="btn-outline btn-sm" data-action="u5-print-at" data-mode="limpo" data-title="${ctx.esc(titleMap[tipo])}">📄 Imprimir Limpo (SUS)</button>
+        <button class="btn-outline btn-sm" data-action="u5-cfm-at" data-title="${ctx.esc(titleMap[tipo])}" title="Copia o texto do atestado/relatório e abre o Portal do CFM para assinar com QR Code">🔏 Assinar no CFM</button>
+        <button class="btn-outline btn-sm" data-action="ext-sign-pdf" title="Assinar PDF do seu timbrado com Gov.br/ITI, VIDaaS ou Bird ID">✒️ Assinar PDF</button>
         <button class="btn-outline btn-sm" data-action="u5-copy-at">📋 Copiar</button>
         <button class="btn-outline btn-sm" data-action="u5-save-at" data-title="${ctx.esc(titleMap[tipo])}">💾 Salvar na Ficha</button>
       </div>
@@ -504,9 +508,8 @@ function handleAction(action, target, ctx){
 
   // --- 5B. ALTA DO PREMATURO (ROP, PEZINHO 30D, BERA) ---
   if (action === 'u5-calc-alta-prem') {
-    const dob = valS('al_dob');
-    const igW = valN('al_igw') || 32;
-    const pn = valN('al_pn') || 1450;
+    const dob = valS('al_dob'), igW = valN('al_igw'), pn = valN('al_pn');
+    if (!dob || !igW || !pn) { ctx.toast('Informe Data de Nascimento, IG (semanas) e Peso ao nascer (gramas).'); return true; }
     const transf = valS('al_transf') === 'sim';
     const dtTr = valS('al_dt_tr') || dob;
     const utin = valS('al_utin') === 'sim';
@@ -548,6 +551,7 @@ function handleAction(action, target, ctx){
 
   // --- 6. SUPLEMENTAÇÕES ---
   if (action === 'u5-calc-suplem') {
+    if (!valN('sup_kg') || valS('sup_m')==='') { ctx.toast('Informe o Peso Atual (kg) e a Idade (meses).'); return true; }
     const kg = Math.max(0.5, valN('sup_kg'));
     const ageM = valN('sup_m');
     const perfil = valS('sup_perfil');
@@ -601,6 +605,7 @@ function handleAction(action, target, ctx){
 
   // --- 7. DM1 AMBULATORIAL ---
   if (action === 'u5-calc-dm1') {
+    if (!valN('dm_kg') && !valN('dm_dtd_in')) { ctx.toast('Informe o Peso (kg) ou a DTD atual (UI/dia).'); return true; }
     const kg = Math.max(2, valN('dm_kg'));
     const fat = parseFloat(valS('dm_fator')) || 0.8;
     const dtdIn = valN('dm_dtd_in');
@@ -629,6 +634,7 @@ function handleAction(action, target, ctx){
 
   // --- 8. FÓRMULAS & LAUDO APLV SUS ---
   if (action === 'u5-calc-formula') {
+    if (!valN('fm_kg')) { ctx.toast('Informe o Peso do bebê (kg).'); return true; }
     const kg = Math.max(1, valN('fm_kg'));
     const mlKg = valN('fm_mlkg') || 150;
     const nMam = Number(valS('fm_n')) || 8;
@@ -664,6 +670,7 @@ function handleAction(action, target, ctx){
   // --- 9A. PACOTES DE EXAMES ---
   if (action === 'u5-print-pkg') { ctx.printDocument('SOLICITAÇÃO DE EXAMES', valS('u5_pkg_txt'), target.dataset.mode === 'timbrado'); return true; }
   if (action === 'u5-copy-pkg') { ctx.copyText(valS('u5_pkg_txt'), 'Pedido de exames copiado!'); return true; }
+  if (action === 'u5-cfm-pkg') { if (ctx.openPortalCfmWithText) ctx.openPortalCfmWithText('SOLICITAÇÃO DE EXAMES', valS('u5_pkg_txt')); return true; }
   if (action === 'u5-wa-pkg') { window.open('https://wa.me/?text=' + encodeURIComponent(valS('u5_pkg_txt')), '_blank'); return true; }
   if (action === 'u5-save-pkg') { ctx.addTimeline('Solicitação de Exames: ' + target.dataset.title, valS('u5_pkg_txt'), 'Exame'); return true; }
 
@@ -745,6 +752,7 @@ function handleAction(action, target, ctx){
   }
   if (action === 'u5-print-at') { ctx.printDocument(target.dataset.title || 'ATESTADO MÉDICO', valS('at_body'), target.dataset.mode === 'timbrado'); return true; }
   if (action === 'u5-copy-at') { ctx.copyText(valS('at_body'), 'Documento copiado!'); return true; }
+  if (action === 'u5-cfm-at') { if (ctx.openPortalCfmWithText) ctx.openPortalCfmWithText(target.dataset.title || 'ATESTADO MÉDICO', valS('at_body')); return true; }
   if (action === 'u5-save-at') { ctx.addTimeline(target.dataset.title || 'Documento', valS('at_body'), 'Documento'); return true; }
 
   return false;

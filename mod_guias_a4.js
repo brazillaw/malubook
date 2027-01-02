@@ -279,11 +279,20 @@ const BLOCKS = [
     mods: [
       { id:'u7_folhas24', ico:'📄', t:'1. Orientações ao Paciente (24 Folhas A4)', s:'Folhas A4 interativas com seletores de medicação SUS/$ e meta de Dengue', c:'green', kw:'folhas a4 orientacoes alta dengue soro lavagem nasal bombinha asma amamentacao formula introducao alimentar mrpa diario glicemia febre sutura escabiose insulina gesso sonda' },
       { id:'u7_guias_fam', ico:'📖', t:'2. Planos por Idade & Guias p/ Famílias (22)', s:'7 Planos de puericultura (0m a 18a) + 15 Guias prontos p/ Timbrado e WhatsApp', c:'blue', kw:'planos cuidados puerperio colica smsl sono leite materno blw gag desfralde enurese birras terrible twos pele atopica aplv celiaca tea tdah bpc loas acidentes saude sexual' },
-      { id:'u7_infog', ico:'🖼️', t:'3. Infográficos Passo a Passo Visuais (8)', s:'Cartões ilustrados passo a passo (100% limpos no SUS / Bordô no Consultório)', c:'purple', kw:'infograficos visual passo a passo lavagem nasal autolavagem formula leite materno bombinha espacador prato saudavel assadura candidiase brotoeja' },
+      { id:'u7_infog', ico:'🖼️', t:'3. Infográficos Passo a Passo Visuais (8)', s:'Cartões ilustrados passo a passo (100% limpos no SUS / Personalizados no Consultório)', c:'purple', kw:'infograficos visual passo a passo lavagem nasal autolavagem formula leite materno bombinha espacador prato saudavel assadura candidiase brotoeja' },
       { id:'u7_sist', ico:'🩺', t:'4. Sistematização, Exame Físico, Receitas & SINAN', s:'Modelos copia-e-cola de Exame Físico (RN/Ped/Adulto/GO), SOAP, XABCDE, ECG/RX e Burocracia', c:'amber', kw:'exame fisico normal copia e cola sistematizacao porta trauma xabcde atls soap enfermaria cirurgica leitura ecg rx gasometria receituario azul amarelo especial notificacao compulsoria sinan atestado' }
     ]
   }
 ];
+
+function renderConsultorioFooterHtml(ctx, extraStyle=''){
+  const d = (ctx && ctx.CFG && ctx.CFG.DOCTOR) || {};
+  const rqeStr = d.rqe ? (/^rqe/i.test(String(d.rqe).trim()) ? String(d.rqe).trim() : 'RQE ' + String(d.rqe).trim()) : '';
+  const left = [d.name ? `<strong>${ctx.esc(d.name)}</strong>` : '', d.role ? ctx.esc(d.role) : '', d.crm ? ctx.esc(d.crm) : '', rqeStr ? ctx.esc(rqeStr) : ''].filter(Boolean).join(' • ');
+  const right = [d.address ? ctx.esc(d.address) : '', d.contact ? ctx.esc(d.contact) : ''].filter(Boolean).join(' • ');
+  if (!left && !right) return '';
+  return `<div class="infog-ft"${extraStyle ? ` style="${extraStyle}"` : ''}><span>${left}</span><span>${right}</span></div>`;
+}
 
 // Converte uma Folha A4 estruturada em texto limpo para WhatsApp / Copiar / Timbrado
 function sheetToPlainText(sheet, ctx){
@@ -335,7 +344,7 @@ function renderFolhas24(ctx){
   const q = (ctx.subTab.u7_doc4_q || '').toLowerCase();
   const cur = sheets[ST.doc4Idx] || sheets[0];
   const sus = ctx.isSusMode();
-  const bannerBg = sus ? ('#' + (cur.bg || '1B365D')) : '#6E1D34';
+  const bannerBg = sus ? ('#' + (cur.bg || '1B365D')) : 'var(--primary)';
 
   const renderDD = (sdt) => {
     const val = ST.doc4Selections[sdt.tag] ?? '';
@@ -354,21 +363,21 @@ function renderFolhas24(ctx){
     if (b.type === 'para') return `<div class="sheet-p">${ctx.renderRichRuns(b.runs)}</div>`;
     if (b.type === 'dropdown_bar') {
       return `<div class="tbl-wrap keep-table" style="margin:8px 0;"><table class="med-tbl"><tbody>
-        ${b.items.map(it => `<tr><td style="width:28%;background:#F9ECEF;font-weight:800;color:#521024;">${ctx.esc(it.label)}</td><td style="background:#FDF8F9;">${renderDD(it.sdt)}</td></tr>`).join('')}
+        ${b.items.map(it => `<tr><td style="width:28%;background:var(--primary-soft);font-weight:800;color:var(--navy);">${ctx.esc(it.label)}</td><td style="background:var(--zebra);">${renderDD(it.sdt)}</td></tr>`).join('')}
       </tbody></table></div>`;
     }
     if (b.type === 'box') {
       let linesHtml = (b.lines || []).map(ln => '<li>' + ctx.renderRichRuns(ln) + '</li>').join('');
       if (ST.doc4Idx === 5 && b.title.includes('META DIÁRIA') && ST.doc4Selections['dengue_meta']) {
-        linesHtml = `<li><b style="color:#6E1D34">${ctx.esc(ST.doc4Selections['dengue_meta'])}</b></li>` + (b.lines || []).slice(1).map(ln => '<li>' + ctx.renderRichRuns(ln) + '</li>').join('');
+        linesHtml = `<li><b style="color:var(--primary)">${ctx.esc(ST.doc4Selections['dengue_meta'])}</b></li>` + (b.lines || []).slice(1).map(ln => '<li>' + ctx.renderRichRuns(ln) + '</li>').join('');
       }
       return `<div class="alert-box ${b.kind}"><div class="ab-t">${ctx.esc(b.title)}</div><ul>${linesHtml}</ul></div>`;
     }
     if (b.type === 'table') {
       return `<div class="tbl-wrap keep-table" style="margin:6px 0 9px;"><table class="med-tbl">
-        <thead><tr>${b.headers.map(h => `<th style="background:${sus?'#1B365D':'#521024'};color:#fff;">${ctx.esc(h).replace(/\n/g,'<br>')}</th>`).join('')}</tr></thead>
+        <thead><tr>${b.headers.map(h => `<th style="background:${sus?'#1B365D':'var(--navy)'};color:#fff;">${ctx.esc(h).replace(/\n/g,'<br>')}</th>`).join('')}</tr></thead>
         <tbody>${b.rows.map(r => `<tr>${r.map((cell, ci) => {
-          if (cell && typeof cell === 'object' && cell.type === 'dropdown') return `<td style="background:#FDF8F9;">${renderDD(cell.sdt)}</td>`;
+          if (cell && typeof cell === 'object' && cell.type === 'dropdown') return `<td style="background:var(--zebra);">${renderDD(cell.sdt)}</td>`;
           return `<td${ci===0?' style="font-weight:800;color:#1E293B;"':''}>${ctx.esc(cell).replace(/\n/g,'<br>')}</td>`;
         }).join('')}</tr>`).join('')}</tbody>
       </table></div>`;
@@ -394,7 +403,7 @@ function renderFolhas24(ctx){
       <div class="doc4-controls no-print">
         <div class="field-box" style="flex:1;min-width:160px;"><label>Paciente (opcional)</label><input type="text" id="u7_d4_pac" placeholder="Vazio = preencher à mão" value="${ctx.esc(ST.doc4Patient)}"></div>
         <div class="field-box" style="width:120px;"><label>Data</label><input type="text" id="u7_d4_dat" value="${ctx.esc(ST.doc4Date)}"></div>
-        <div class="field-box" style="flex:1;min-width:140px;"><label>${sus ? 'Unidade SUS / UPA / UBS' : 'Unidade / Consultório'}</label><input type="text" id="u7_d4_uni" placeholder="${sus?'Ex.: UPA / UBS...':'Consultório Dra. Maria Luiza Gorga'}" value="${ctx.esc(ST.doc4Unit)}"></div>
+        <div class="field-box" style="flex:1;min-width:140px;"><label>${sus ? 'Unidade SUS / UPA / UBS' : 'Unidade / Consultório'}</label><input type="text" id="u7_d4_uni" placeholder="${sus?'Ex.: UPA / UBS...':(ctx.CFG.DOCTOR.name ? 'Consultório ' + ctx.CFG.DOCTOR.name : 'Ex.: Nome da Clínica / Consultório')}" value="${ctx.esc(ST.doc4Unit)}"></div>
         ${ST.doc4Idx === 5 ? `
           <div class="field-box" style="width:125px;"><label>Peso Dengue (kg)</label><input type="number" step="0.5" id="u7_d4_dkg" placeholder="Ex: 24" value="${ctx.esc(ST.doc4DengueKg)}"></div>
           <button class="btn-outline btn-sm" data-action="u7-calc-dengue">💧 Calcular Meta</button>
@@ -417,10 +426,10 @@ function renderFolhas24(ctx){
         <div class="sheet-pid">
           <span><b>Paciente:</b> <span id="sp-pac">${ctx.esc(ST.doc4Patient) || '___________________________________'}</span></span>
           <span><b>Data:</b> <span id="sp-dat">${ctx.esc(ST.doc4Date)}</span></span>
-          <span><b>${sus ? 'Unidade:' : 'Serviço:'}</b> <span id="sp-uni">${ctx.esc(ST.doc4Unit) || (sus ? '_______________________' : 'Dra. Maria Luiza Gorga • CRM/SP 295.794')}</span></span>
+          <span><b>${sus ? 'Unidade:' : 'Serviço:'}</b> <span id="sp-uni">${ctx.esc(ST.doc4Unit) || (sus ? '_______________________' : ([ctx.CFG.DOCTOR.name, ctx.CFG.DOCTOR.crm].filter(Boolean).map(x=>ctx.esc(x)).join(' • ') || '_______________________'))}</span></span>
         </div>
         ${blocksHtml}
-        ${!sus ? `<div class="infog-ft" style="margin-top:10px;border-radius:6px;"><span><strong>${ctx.esc(ctx.CFG.DOCTOR.name)}</strong> • ${ctx.esc(ctx.CFG.DOCTOR.role)} • ${ctx.esc(ctx.CFG.DOCTOR.crm)}</span><span>${ctx.esc(ctx.CFG.DOCTOR.contact)}</span></div>` : ''}
+        ${!sus ? renderConsultorioFooterHtml(ctx, 'margin-top:10px;border-radius:6px;') : ''}
       </article>
     </div>
   </div>`;
@@ -474,7 +483,7 @@ function renderInfograficos(ctx){
 
   return `
     <div class="alert ${sus?'green':'blue'} no-print" style="margin-top:0;">
-      ${sus ? '<strong>🏥 Modo SUS ativo:</strong> cartão exibido e impresso <strong>100% LIMPO (sem logo, nome ou contato particular)</strong>.' : '<strong>💼 Modo Consultório ativo:</strong> cartão exibido na paleta bordô com rodapé profissional e pronto para o <strong>Timbrado A4</strong>.'}
+      ${sus ? '<strong>🏥 Modo SUS ativo:</strong> cartão exibido e impresso <strong>100% LIMPO (sem logo, nome ou contato particular)</strong>.' : '<strong>💼 Modo Consultório ativo:</strong> cartão exibido na paleta escolhida com rodapé profissional (se preenchido em ⚙️ Personalizar) e pronto para o <strong>Timbrado A4</strong>.'}
     </div>
     <div class="pills no-print">
       ${INFOGRAPHICS.map(g => `<button class="pill ${g.id===cur.id?'active':''}" data-subtab="u7_infog:${g.id}">${ctx.esc(g.t.split(':')[0].split('(')[0].trim())}</button>`).join('')}
@@ -490,7 +499,7 @@ function renderInfograficos(ctx){
           ${cur.steps.map(s => `<div class="infog-step"><div class="infog-num">${ctx.esc(s[0])}</div><div><div class="infog-st-t">${ctx.esc(s[1])}</div><div class="infog-st-d">${ctx.esc(s[2])}</div></div></div>`).join('')}
           <div class="infog-note">${ctx.esc(cur.note)}</div>
         </div>
-        ${sus ? '' : `<div class="infog-ft"><span><strong>${ctx.esc(ctx.CFG.DOCTOR.name)}</strong> • ${ctx.esc(ctx.CFG.DOCTOR.role)} • ${ctx.esc(ctx.CFG.DOCTOR.crm)}</span><span>${ctx.esc(ctx.CFG.DOCTOR.contact)}</span></div>`}
+        ${sus ? '' : renderConsultorioFooterHtml(ctx)}
       </div>
     </div>
     <div class="btn-row no-print">

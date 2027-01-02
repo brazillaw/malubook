@@ -57,8 +57,8 @@ function renderIotSri(ctx){
 
     return `
       <div class="pills">
-        <button class="pill active" data-subtab="u4_iot_sri:ad">🩺 SRI Adulto (${F(kg,1)} kg)</button>
-        <button class="pill" data-subtab="u4_iot_sri:ped">👶 SRI Pediátrica &amp; Neonatal (${F(P.kg,P.kg<5?2:1)} kg)</button>
+        <button class="pill active" data-subtab="u4_iot_sri:ad">🩺 SRI Adulto${A.hasKg?` (${F(kg,1)} kg)`:""}</button>
+        <button class="pill" data-subtab="u4_iot_sri:ped">👶 SRI Pediátrica &amp; Neonatal${P.hasKg?` (${F(P.kg,P.kg<5?2:1)} kg)`:""}</button>
       </div>
       ${ctx.renderAdBar('compact')}
       <div class="card">
@@ -69,10 +69,10 @@ function renderIotSri(ctx){
         <div class="alert blue" style="margin-top:0;">
           <strong>Dispositivos sugeridos (${A.sexo}):</strong> TOT c/ cuff <strong>${A.sexo==='Mulher'?'7,0 a 7,5 mm':'7,5 a 8,5 mm'}</strong> (fixação ~<strong>${A.sexo==='Mulher'?'20–21 cm':'22–23 cm'}</strong> na rima labial) • Lâmina Macintosh <strong>3 ou 4</strong> • Fio-guia + Bougie + Máscara Laríngea nº ${A.sexo==='Mulher'?'4':'4–5'} à mão • Capnografia / ausculta epigástrio → bases → ápices.
         </div>
-        <div class="tbl-wrap"><table class="med-tbl">
+        ${!A.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso Real (kg) na barra acima</strong> para exibir os volumes em mg e mL dos indutores e bloqueadores neuromusculares.</div>` : `<div class="tbl-wrap"><table class="med-tbl">
           <thead><tr><th>Etapa / Fármaco</th><th>Apresentação</th><th>Dose Padrão &amp; Pérola Clínica</th><th>Dose p/ ${F(kg,1)} kg</th></tr></thead>
           <tbody>${rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="td-calc">${esc(r[3])}</td></tr>`).join('')}</tbody>
-        </table></div>
+        </table></div>`}
         <div class="alert red">
           <strong>🚫 Contraindicações da Succinilcolina (usar Rocurônio 1,2 mg/kg!):</strong> Hipercalemia conhecida/suspeita (K⁺ &gt; 5,5 ou ECG alterado / DRC dialítica sem K recente), grande queimado (&gt;48–72h), politrauma/esmagamento muscular &gt;48h, rabdomiólise, AVC/TRM/imobilização prolongada (&gt;72h), distrofias musculares/ELA/Guillain-Barré/miastenia e história pessoal/familiar de Hipertermia Maligna.<br>
           <strong>⚠️ Pós-IOT Imediato:</strong> Se usou Rocurônio, iniciar sedoanalgesia contínua (Fentanil + Midazolam/Propofol) logo após confirmar o TOT para evitar despertar paralisado!
@@ -97,8 +97,8 @@ function renderIotSri(ctx){
 
   return `
     <div class="pills">
-      <button class="pill" data-subtab="u4_iot_sri:ad">🩺 SRI Adulto (${F(A.kg,1)} kg)</button>
-      <button class="pill active" data-subtab="u4_iot_sri:ped">👶 SRI Pediátrica &amp; Neonatal (${F(kg,kg<5?2:1)} kg)</button>
+      <button class="pill" data-subtab="u4_iot_sri:ad">🩺 SRI Adulto${A.hasKg?` (${F(A.kg,1)} kg)`:""}</button>
+      <button class="pill active" data-subtab="u4_iot_sri:ped">👶 SRI Pediátrica &amp; Neonatal${P.hasKg?` (${F(kg,kg<5?2:1)} kg)`:""}</button>
     </div>
     ${ctx.renderPedBar(false)}
     <div class="card">
@@ -106,10 +106,10 @@ function renderIotSri(ctx){
       <div class="alert blue" style="margin-top:0;">
         <strong>TOT c/ cuff (preferencial PALS, pressão cuff &le;20–25 cmH₂O):</strong> <strong>${P.totCuff}</strong> • <strong>TOT s/ cuff:</strong> ${P.totSem} • <strong>Fixação no lábio:</strong> <strong>${P.totFix}</strong> • <strong>Lâmina:</strong> <strong>${lamPed}</strong> • <strong>Posicionamento:</strong> ${P.idadeAnos < 2 ? 'Coxim sob os ombros/interescapular (occipital proeminente!)' : 'Coxim occipital leve (posição olfativa)'}.
       </div>
-      <div class="tbl-wrap"><table class="med-tbl">
+      ${!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso (kg ou gramas) e a Idade na barra acima</strong> para exibir os volumes calculados de SRI Pediátrica/Neonatal.</div>` : `<div class="tbl-wrap"><table class="med-tbl">
         <thead><tr><th>Fármaco</th><th>Apresentação / Diluição Segura</th><th>Dose por Peso &amp; Alerta</th><th>Volume p/ ${F(kg,kg<5?2:1)} kg</th></tr></thead>
         <tbody>${pedRows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="td-calc">${esc(r[3])}</td></tr>`).join('')}</tbody>
-      </table></div>
+      </table></div>`}
     </div>`;
 }
 
@@ -491,8 +491,9 @@ function renderDynamicCodeLeader(scope, ctx){
 
   const P = isPed ? ctx.getPed() : null;
   const A = !isPed ? ctx.getAd() : null;
+  const hasLdrKg = isPed ? P.hasKg : A.hasKg;
   const kg = isPed ? P.kg : A.kg;
-  const wLbl = isPed ? `${F(kg, kg < 5 ? 2 : 1)} kg` : `${F(kg, 0)} kg`;
+  const wLbl = hasLdrKg ? `${F(kg, isPed && kg < 5 ? 2 : 1)} kg` : (isPed ? 'informe o peso acima!' : 'peso não informado (doses fixas ACLS ativas)');
 
   // Cálculos de cargas e doses para o peso atual
   const jDefib1 = isPed ? R(Math.min(200, kg * 2), 0) : 200;
@@ -624,7 +625,7 @@ function renderDynamicCodeLeader(scope, ctx){
           <div class="kv-row"><b>2. 1ª LINHA FARMACOLÓGICA:</b> <b>${esc(atroTxt)}</b> <i>(aplicadas: ${st.atroCount}/3 doses — não atrasar marcapasso se BAV infranodal de QRS largo!)</i>.</div>
           <div class="kv-row"><b>3. SE ATROPINA INEFICAZ (2ª LINHA IMEDIATA):</b><br>
             • <b>Marcapasso Transcutâneo (MPTC):</b> Analgesia/sedação (Fentanil ${R(kg * 1, 0)} mcg [${F((kg * 1) / 50, 1)} mL] + Midazolam 2–3 mg) → FC 60–70 bpm → subir corrente (mA) até captura elétrica + pulso femoral + 5–10 mA.<br>
-            • <b>OU Adrenalina em BIC:</b> 2 a 10 mcg/min (1 mg em 250 mL SF = 4 mcg/mL ➜ correr a <b>30 a 150 mL/h</b>).<br>
+            • <b>OU Adrenalina em BIC (padrão 60 mcg/mL):</b> 6 amp (6 mg = 6 mL) + 94 mL SF 0,9% (= 60 mcg/mL) ➜ iniciar 2 a 10 mcg/min = <b>2 a 10 mL/h</b> (1 mL/h = 1 mcg/min).<br>
             • <b>OU Dopamina em BIC:</b> 5 a 20 mcg/kg/min (250 mg [5 amp] + 200 mL SF = 1.000 mcg/mL ➜ correr a <b>${F((kg * 5 * 60) / 1000, 1)} a ${F((kg * 20 * 60) / 1000, 1)} mL/h</b>).</div>
           <div class="btn-row">
             <button class="btn-primary btn-sm" data-action="u4-ldr-drug" data-scope="acls" data-drug="atro">💉 Registrar Atropina 1 mg (#${st.atroCount + 1})</button>
@@ -726,6 +727,7 @@ function renderDynamicCodeLeader(scope, ctx){
 
   return `
     ${isPed ? ctx.renderPedBar(true) : ctx.renderAdBar('compact')}
+    ${(isPed && !P.hasKg) ? `<div class="alert red" style="margin-top:0;"><strong>🚨 PALS — INFORME O PESO ACIMA (OU ESTIME PELA FITA DE BROSELOW):</strong> As cargas em Joules e doses em mL na pediatria dependem do peso!</div>` : ""}
 
     <div class="card" style="border-left:4px solid var(--banner-bd);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
@@ -885,7 +887,7 @@ function renderPalsBroselow(ctx){
   const navPills = `
     <div class="pills">
       <button class="pill ${tab==='lider'?'active':''}" data-subtab="u4_pals_broselow:lider">Líder Dinâmico PALS (Timer + Ritmos)</button>
-      <button class="pill ${tab==='pals'?'active':''}" data-subtab="u4_pals_broselow:pals">Tabela &amp; Doses PALS (${F(P.kg, P.kg<5?2:1)} kg)</button>
+      <button class="pill ${tab==='pals'?'active':''}" data-subtab="u4_pals_broselow:pals">Tabela &amp; Doses PALS${P.hasKg?` (${F(P.kg, P.kg<5?2:1)} kg)`:""}</button>
       <button class="pill ${tab==='bros'?'active':''}" data-subtab="u4_pals_broselow:bros">Fita de Emergência / Broselow (46–150 cm)</button>
     </div>`;
 
@@ -916,19 +918,36 @@ function renderPalsBroselow(ctx){
         <div class="alert red" style="margin-top:0;">
           <strong>Regra Crítica PALS:</strong> Criança com <strong>FC &lt; 60 bpm E sinais de hipoperfusão</strong> (palidez/cianose, rebaixamento, pulsos finos) que não melhora rapidamente após oxigenação e VPP efetiva = <strong>INICIAR RCP IMEDIATA (15:2 com 2 socorristas; 30:2 se sozinho) + Adrenalina!</strong> Após via aérea avançada: compressões contínuas 100–120/min + <strong>1 ventilação a cada 2 a 3 segundos (20–30 irpm)!</strong>
         </div>
-        <div class="tbl-wrap"><table class="med-tbl">
+        ${!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso da criança na barra acima</strong> (ou use a aba <b>Fita de Broselow</b> por estatura) para calcular as doses PALS.</div>` : `<div class="tbl-wrap"><table class="med-tbl">
           <thead><tr><th>Intervenção / Droga</th><th>Modo / Diluição</th><th>Regra PALS</th><th>Dose Calculada (${F(kg,kg<5?2:1)} kg)</th></tr></thead>
           <tbody>${rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="td-calc">${esc(r[3])}</td></tr>`).join('')}</tbody>
-        </table></div>
+        </table></div>`}
         ${renderInteractiveCausesSection(true, ctx, RCP_LEADER.refCausePed, 'u4-ref-pick-cause-ped', '')}
       </div>`;
   }
 
-  // FITA DE BROSELOW POR ESTATURA (AUDITADA — SEM ERRO DE ATROPINA MÍNIMA 0,1 MG!)
+  // FITA DE BROSELOW POR ESTATURA (ABRE EM BRANCO ATÉ DIGITAR OU DESLIZAR A ESTATURA!)
   const zones = window.BROSELOW_ZONES || [];
-  const cm = Math.max(46, Math.min(150, parseFloat(ctx.STATE.brosCm) || 85));
+  const rawBros = parseFloat(ctx.STATE.brosCm);
+  const hasBros = !isNaN(rawBros) && rawBros >= 46;
+  const cm = hasBros ? Math.max(46, Math.min(150, rawBros)) : 85;
   const z = zones.find(x => cm >= x.minCm && cm < x.maxCm) || zones[zones.length - 1];
   const wk = z.peso;
+
+  if (!hasBros) {
+    return navPills + `
+      <div class="bros-bar">
+        <div class="field-box" style="width:180px;">
+          <label>Comprimento / Estatura (cm)</label>
+          <input type="number" min="46" max="150" step="1" id="u4_bros_cm" value="" placeholder="46 a 150 cm">
+        </div>
+        <div style="flex:1;min-width:190px;">
+          <label style="font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;">OU deslize a régua para medir pela estatura (46 a 150 cm)</label>
+          <input type="range" min="46" max="150" step="1" id="u4_bros_range" value="85" style="width:100%;accent-color:var(--primary);">
+        </div>
+      </div>
+      <div class="alert amber"><strong>📏 Informe ou deslize o Comprimento / Estatura (46 a 150 cm) acima</strong> para identificar a Zona de Broselow, o peso estimado, dispositivos e volumes de emergência.</div>`;
+  }
 
   return navPills + `
     <div class="bros-bar">
@@ -977,9 +996,9 @@ function renderPalsBroselow(ctx){
 function renderReanimNeo(ctx){
   const p = ctx.activePt();
   const P = ctx.getPed();
-  const defG = Math.round((P.kg <= 6 ? P.kg : 2.8) * 1000);
-  const defIg = (p && p.igW) ? p.igW : (P.igSem || 33);
-  const neoTimerHtml = (ctx.timer && ctx.timer.renderNeoInlineWidget) ? ctx.timer.renderNeoInlineWidget(defIg, defG) : '';
+  const defG = (P.hasKg && P.kg <= 6.5) ? Math.round(P.kg * 1000) : '';
+  const defIg = (p && p.igW) ? p.igW : (P.hasIg ? P.igSem : '');
+  const neoTimerHtml = (ctx.timer && ctx.timer.renderNeoInlineWidget) ? ctx.timer.renderNeoInlineWidget(defIg || 34, defG || 0) : '';
 
   return neoTimerHtml + `
     <div class="card">
@@ -991,8 +1010,8 @@ function renderReanimNeo(ctx){
       </div>
 
       <div class="form-grid">
-        <div class="field"><label>Idade Gestacional Estimada (semanas)</label><input type="number" min="22" max="42" id="rn_rev_ig" value="${defIg}"></div>
-        <div class="field"><label>Peso Estimado / Nascimento (gramas)</label><input type="number" step="50" min="350" max="6000" id="rn_rev_g" value="${defG}"></div>
+        <div class="field"><label>Idade Gestacional Estimada (semanas)</label><input type="number" min="22" max="42" id="rn_rev_ig" value="${defIg}" placeholder="Ex: 33"></div>
+        <div class="field"><label>Peso Estimado / Nascimento (gramas)</label><input type="number" step="50" min="350" max="6000" id="rn_rev_g" value="${defG}" placeholder="Ex: 1800"></div>
       </div>
       <button class="btn-primary btn-block" data-action="u4-calc-reanim-neo">⚡ Gerar Parâmetros de Sala de Parto, FiO₂, TOT &amp; Doses CVU/ET</button>
       <div id="rn_rev_out"></div>
@@ -1486,9 +1505,9 @@ function renderAtlsTrauma(ctx){
         <h3>Calculadora de Choque Hemorrágico, Escore ABC (PTM) &amp; Ácido Tranexâmico</h3>
         <div class="form-grid-3">
           <div class="field"><label>Perfil</label><select id="tr_perf"><option value="ad">Adulto</option><option value="ped">Pediátrico</option></select></div>
-          <div class="field"><label>Peso (kg)</label><input type="number" step="0.5" id="tr_kg" value="${A.kg}"></div>
-          <div class="field"><label>Frequência Cardíaca (bpm)</label><input type="number" id="tr_fc" value="124"></div>
-          <div class="field"><label>PA Sistólica (mmHg)</label><input type="number" id="tr_pas" value="86"></div>
+          <div class="field"><label>Peso (kg)</label><input type="number" step="0.5" id="tr_kg" value="${A.hasKg ? A.kg : ''}" placeholder="Ex: 70"></div>
+          <div class="field"><label>Frequência Cardíaca (bpm)</label><input type="number" id="tr_fc" value="" placeholder="Ex: 124"></div>
+          <div class="field"><label>PA Sistólica (mmHg)</label><input type="number" id="tr_pas" value="" placeholder="Ex: 86"></div>
           <div class="field"><label>Mecanismo Penetrante?</label><select id="tr_pen"><option value="0">Não (Contuso)</option><option value="1">Sim (+1 ABC)</option></select></div>
           <div class="field"><label>FAST Positivo?</label><select id="tr_fast"><option value="0">Não / Não realizado</option><option value="1">Sim (+1 ABC)</option></select></div>
         </div>
@@ -1518,10 +1537,10 @@ function renderAtlsTrauma(ctx){
               <option value="elet4">Elétrica de Alta Voltagem — Qualquer Idade (4 mL × kg × %SCQ RL)</option>
             </select>
           </div>
-          <div class="field"><label>Peso (kg)</label><input type="number" step="0.5" id="qm_kg" value="${A.kg}"></div>
-          <div class="field"><label>% Superfície Corporal Queimada (2º/3º grau)</label><input type="number" step="1" min="1" max="100" id="qm_scq" value="25"></div>
-          <div class="field"><label>Horas já decorridas desde o acidente</label><input type="number" step="0.5" min="0" max="7.5" id="qm_horas" value="1"></div>
-          <div class="field"><label>Cristaloide já infundido no transporte (mL)</label><input type="number" step="50" min="0" id="qm_prev" value="0"></div>
+          <div class="field"><label>Peso (kg)</label><input type="number" step="0.5" id="qm_kg" value="${A.hasKg ? A.kg : ''}" placeholder="Ex: 70"></div>
+          <div class="field"><label>% Superfície Corporal Queimada (2º/3º grau)</label><input type="number" step="1" min="1" max="100" id="qm_scq" value="" placeholder="Ex: 25"></div>
+          <div class="field"><label>Horas já decorridas desde o acidente</label><input type="number" step="0.5" min="0" max="7.5" id="qm_horas" value="" placeholder="Ex: 1"></div>
+          <div class="field"><label>Cristaloide já infundido no transporte (mL)</label><input type="number" step="50" min="0" id="qm_prev" value="" placeholder="0"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u4-calc-queim">🔥 Calcular Vazão em mL/h (1ª Fase e 2ª Fase) + Meta de Diurese</button>
         <div id="qm_out"></div>
@@ -1538,8 +1557,8 @@ function renderSepseChoque(ctx){
 
   return `
     <div class="pills">
-      <button class="pill ${mode==='ad'?'active':''}" data-subtab="u4_sepse_choque:ad">🩺 Sepse Adulto (${F(A.kg,1)} kg)</button>
-      <button class="pill ${mode==='ped'?'active':''}" data-subtab="u4_sepse_choque:ped">👶 Sepse Pediátrica / Neonatal (${F(P.kg,P.kg<5?2:1)} kg)</button>
+      <button class="pill ${mode==='ad'?'active':''}" data-subtab="u4_sepse_choque:ad">🩺 Sepse Adulto${A.hasKg?` (${F(A.kg,1)} kg)`:""}</button>
+      <button class="pill ${mode==='ped'?'active':''}" data-subtab="u4_sepse_choque:ped">👶 Sepse Pediátrica / Neonatal${P.hasKg?` (${F(P.kg,P.kg<5?2:1)} kg)`:""}</button>
     </div>
 
     ${mode === 'ad' ? `
@@ -1551,9 +1570,9 @@ function renderSepseChoque(ctx){
           <tbody>
             <tr><td><b>1. Medir Lactato Arterial/Venoso</b></td><td>Colher imediato; se Lactato inicial &gt; 2 mmol/L, repetir em 2–4h para guiar clareamento.</td></tr>
             <tr><td><b>2. Hemoculturas (2 pares) + Culturas</b></td><td>Colher 2 pares periféricos (e de cateter se CVC &gt;48h) <b>ANTES</b> do ATB, sem atrasar o início (&le;45 min).</td></tr>
-            <tr><td><b>3. Antibiótico EV de Amplo Espectro</b></td><td>• <b>Pulmonar comunitário:</b> Ceftriaxona 2 g EV + Azitromicina 500 mg EV/VO<br>• <b>Urinário comunitário:</b> Ceftriaxona 2 g EV (Nosocomial/SVD: Cefepime 2 g 8/8h ou Pip-Tazo 4,5 g 6/6h)<br>• <b>Abdominal:</b> Ceftriaxona 2 g EV + Metronidazol 500 mg EV 8/8h (ou Pip-Tazo 4,5 g 6/6h)<br>• <b>Pele necrosante / Choque grave:</b> Pip-Tazo 4,5 g (ou Meropenem 1–2 g) + Vancomicina ataque 20–25 mg/kg (<b>${Math.min(2000,R(A.kg*20,0))} mg</b> EV lento) + Clindamicina 600–900 mg EV 8/8h (efeito antitoxina!)</td></tr>
-            <tr><td><b>4. Expansão Cristaloide (30 mL/kg)</b></td><td class="td-calc">Se hipotensão (PAS &lt;90 / PAM &lt;65) ou Lactato &ge; 4 mmol/L: <b>${R(A.kg*30,0)} mL</b> de Ringer Lactato (preferencial) ou SF 0,9% nas primeiras 3 horas, reavaliando fluido-responsividade (elevação passiva MMII / POCUS / variação PP).</td></tr>
-            <tr><td><b>5. Vasopressor Precoce (PAM &ge; 65)</b></td><td class="td-calc"><b>Noradrenalina</b> (4 amp = 16 mg + 234 mL SG5% = 64 mcg/mL): iniciar 0,05–0,1 mcg/kg/min (<b>${F(0.05*A.kg*60/64,1)} a ${F(0.1*A.kg*60/64,1)} mL/h</b>) — pode iniciar em veia periférica calibrosa proximal até passar CVC! Se Nora &ge; 0,25–0,5 mcg/kg/min: associar <b>Vasopressina 0,03 U/min</b> + <b>Hidrocortisona 50 mg EV 6/6h</b> (200 mg/d).</td></tr>
+            <tr><td><b>3. Antibiótico EV de Amplo Espectro</b></td><td>• <b>Pulmonar comunitário:</b> Ceftriaxona 2 g EV + Azitromicina 500 mg EV/VO<br>• <b>Urinário comunitário:</b> Ceftriaxona 2 g EV (Nosocomial/SVD: Cefepime 2 g 8/8h ou Pip-Tazo 4,5 g 6/6h)<br>• <b>Abdominal:</b> Ceftriaxona 2 g EV + Metronidazol 500 mg EV 8/8h (ou Pip-Tazo 4,5 g 6/6h)<br>• <b>Pele necrosante / Choque grave:</b> Pip-Tazo 4,5 g (ou Meropenem 1–2 g) + Vancomicina ataque 20–25 mg/kg (${A.hasKg ? `<b>${Math.min(2000,R(A.kg*20,0))} mg</b>` : "informe peso acima"} EV lento) + Clindamicina 600–900 mg EV 8/8h (efeito antitoxina!)</td></tr>
+            <tr><td><b>4. Expansão Cristaloide (30 mL/kg)</b></td><td class="td-calc">Se hipotensão (PAS &lt;90 / PAM &lt;65) ou Lactato &ge; 4 mmol/L: ${A.hasKg ? `<b>${R(A.kg*30,0)} mL</b>` : "<b>30 mL/kg (informe peso acima)</b>"} de Ringer Lactato (preferencial) ou SF 0,9% nas primeiras 3 horas, reavaliando fluido-responsividade (elevação passiva MMII / POCUS / variação PP).</td></tr>
+            <tr><td><b>5. Vasopressor Precoce (PAM &ge; 65)</b></td><td class="td-calc"><b>Noradrenalina</b> (4 amp = 16 mg + 234 mL SG5% = 64 mcg/mL): iniciar 0,05–0,1 mcg/kg/min (${A.hasKg ? `<b>${F(0.05*A.kg*60/64,1)} a ${F(0.1*A.kg*60/64,1)} mL/h</b>` : "informe peso acima p/ mL/h"}) — pode iniciar em veia periférica calibrosa proximal até passar CVC! Se Nora &ge; 0,25–0,5 mcg/kg/min: associar <b>Vasopressina 0,03 U/min</b> + <b>Hidrocortisona 50 mg EV 6/6h</b> (200 mg/d).</td></tr>
           </tbody>
         </table></div>
       </div>
@@ -1562,7 +1581,7 @@ function renderSepseChoque(ctx){
       <div class="card">
         <h3>🧸 Pacote da 1ª Hora — Choque Séptico Pediátrico &amp; Neonatal (${F(P.kg,P.kg<5?2:1)} kg)</h3>
         <div class="alert amber" style="margin-top:0;"><strong>Atenção Pediátrica:</strong> Hipotensão é sinal <strong>TARDIO</strong> e pré-PCR na criança! Reconhecer choque compensado pela tríade: taquicardia/bradicardia + alteração de perfusão (TEC &gt;2s ou pulso amplo/TEC em flash) + alteração do estado mental (irritabilidade/letargia).</div>
-        <div class="tbl-wrap"><table class="med-tbl">
+        ${!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso da criança/RN na barra acima</strong> para calcular os volumes de expansão e doses de antibióticos da 1ª hora.</div>` : `<div class="tbl-wrap"><table class="med-tbl">
           <thead><tr><th>Intervenção</th><th>Conduta &amp; Dose Calculada para ${F(P.kg,P.kg<5?2:1)} kg (${P.faixa})</th></tr></thead>
           <tbody>
             <tr><td><b>1. Acesso EV/IO em &le;5 min + HGT/Ca²⁺</b></td><td>Colher Hemocultura, Lactato, Gaso, HGT e Ca iônico. Corrigir hipoglicemia (SG10% ${P.isNeo?F(P.kg*2,1):R(P.kg*5,0)} mL) e hipocalcemia (Gluconato Ca 10% ${F(Math.min(10,P.kg*0.6),1)} mL EV lento).</td></tr>
@@ -1574,7 +1593,7 @@ function renderSepseChoque(ctx){
               : `<b>Pediatria (Surviving Sepsis):</b> Alíquotas de <b>10 a 20 mL/kg (${R(P.kg*10,0)} a ${Math.min(1000,R(P.kg*20,0))} mL)</b> de RL/SF em 10–15 min (até 40–60 mL/kg na 1ªh se UTI disponível; máximo 40 mL/kg se sem UTI). <b>OBRIGATÓRIO</b> palpar borda hepática e auscultar bases pulmonares após cada alíquota!`}</td></tr>
             <tr><td><b>4. Droga Vasoativa Precoce (Periférica/IO permitida!)</b></td><td>Se refratário a 40 mL/kg (ou 20 mL/kg em RN): iniciar <b>Adrenalina</b> (preferida na disfunção miocárdica/choque frio: 0,05–0,3 mcg/kg/min) ou <b>Noradrenalina</b> (preferida na vasodilatação/choque quente: 0,05–0,5 mcg/kg/min) — abrir módulo <b>7. DVAs em BIC</b> para diluição exata em seringa de 50 mL!</td></tr>
           </tbody>
-        </table></div>
+        </table></div>`}
       </div>
     `}`;
 }
@@ -1612,8 +1631,8 @@ function renderDvaBic(ctx){
 
     return `
       <div class="pills">
-        <button class="pill active" data-subtab="u4_dva_bic:ad">🩺 Bombas Adulto (${F(kg,1)} kg)</button>
-        <button class="pill" data-subtab="u4_dva_bic:ped">👶 Bombas Pediátricas &amp; Neonatais (${F(P.kg,P.kg<5?2:1)} kg — Seringa 50 mL)</button>
+        <button class="pill active" data-subtab="u4_dva_bic:ad">🩺 Bombas Adulto${A.hasKg?` (${F(kg,1)} kg)`:""}</button>
+        <button class="pill" data-subtab="u4_dva_bic:ped">👶 Bombas Pediátricas &amp; Neonatais${P.hasKg?` (${F(P.kg,P.kg<5?2:1)} kg)`:""} (Seringa 50 mL)</button>
       </div>
       ${ctx.renderAdBar('compact')}
       <div class="card">
@@ -1628,7 +1647,7 @@ function renderDvaBic(ctx){
               return `<tr>
                 <td><b>${esc(d.nome)}</b><br><span class="muted">Faixa: ${d.min}–${d.max} ${uLbl}</span></td>
                 <td>${esc(d.prep)}</td>
-                <td class="td-calc">Inic (${d.min}): <b>${F(calcRate(d,d.min),1)} mL/h</b><br>Hab (${d.hab}): <b>${F(calcRate(d,d.hab),1)} mL/h</b><br>Máx (${d.max}): <b>${F(calcRate(d,d.max),1)} mL/h</b></td>
+                <td class="td-calc">${(A.hasKg || d.unit.endsWith("_fix")) ? `Inic (${d.min}): <b>${F(calcRate(d,d.min),1)} mL/h</b><br>Hab (${d.hab}): <b>${F(calcRate(d,d.hab),1)} mL/h</b><br>Máx (${d.max}): <b>${F(calcRate(d,d.max),1)} mL/h</b>` : `<span class="muted">⚠️ Informe o Peso (kg) na barra acima</span>`}</td>
                 <td class="${isCvc?'td-red':''}">${esc(d.via)}</td>
               </tr>`;
             }).join('')}
@@ -1699,8 +1718,8 @@ function renderDvaBic(ctx){
 
   return `
     <div class="pills">
-      <button class="pill" data-subtab="u4_dva_bic:ad">🩺 Bombas Adulto (${F(A.kg,1)} kg)</button>
-      <button class="pill active" data-subtab="u4_dva_bic:ped">👶 Bombas Pediátricas &amp; Neonatais (${F(kg,kg<5?2:1)} kg — Seringa 50 mL)</button>
+      <button class="pill" data-subtab="u4_dva_bic:ad">🩺 Bombas Adulto${A.hasKg?` (${F(A.kg,1)} kg)`:""}</button>
+      <button class="pill active" data-subtab="u4_dva_bic:ped">👶 Bombas Pediátricas &amp; Neonatais${P.hasKg?` (${F(kg,kg<5?2:1)} kg)`:""} (Seringa 50 mL)</button>
     </div>
     ${ctx.renderPedBar(false)}
     <div class="card">
@@ -1711,7 +1730,7 @@ function renderDvaBic(ctx){
       <div class="alert blue" style="margin-top:0;">
         <strong>Auditoria Anti-Erro Aplicada:</strong> Substitui a antiga "Regra dos 6 com qsp" (que gerava concentrações &gt;200 mcg/mL em crianças maiores e risco de erro de diluição) por <strong>concentrações fixas seguras por faixa de peso</strong>, exibindo <strong>X mL da ampola + Y mL de diluente (Volume Final = 50 mL)</strong> e selo automático de <strong>Via Central vs. Periférica</strong>.
       </div>
-      <div class="tbl-wrap"><table class="med-tbl">
+      ${!P.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso da criança/RN na barra acima</strong> para selecionar a concentração segura da seringa de 50 mL e calcular as vazões em mL/h.</div>` : `<div class="tbl-wrap"><table class="med-tbl">
         <thead><tr><th>Droga &amp; Concentração Final</th><th>Preparo Exato p/ Seringa de 50 mL</th><th>Vazões p/ ${F(kg,kg<5?2:1)} kg (mL/h)</th><th>Via &amp; Segurança</th></tr></thead>
         <tbody>
           ${pedList.map(d => `<tr>
@@ -1721,7 +1740,7 @@ function renderDvaBic(ctx){
             <td class="${d.needCvc?'td-red':''}">${esc(d.via)}</td>
           </tr>`).join('')}
         </tbody>
-      </table></div>
+      </table></div>`}
     </div>`;
 }
 
@@ -1747,16 +1766,17 @@ function renderVM(ctx){
         ${Object.keys(cenarios).map(k => `<button class="pill ${cenKey===k?'active':''}" data-action="u4-vm-cen" data-cen="${k}">${esc(cenarios[k].label)}</button>`).join('')}
       </div>
 
+      ${refKg <= 0 ? `<div class="alert amber"><strong>⚠️ Informe ${isPedCen ? 'o Peso (kg) da criança' : 'a Altura (cm) do adulto'} na barra acima</strong> para calcular o ${isPedCen ? 'Volume Corrente pediátrico' : 'Peso Predito (PBW) e o Volume Corrente protetor'}.</div>` : ''}
       <div class="vm-out-grid">
         <div class="vm-kpi">
-          <div class="vk-l">${isPedCen ? 'Peso Real Ped/Neo' : `Peso Predito (${A.sexo}, ${A.altCm}cm)`}</div>
-          <div class="vk-v">${F(refKg, 1)} kg</div>
+          <div class="vk-l">${isPedCen ? 'Peso Real Ped/Neo' : `Peso Predito (${A.sexo}${A.hasAlt?', '+A.altCm+'cm':''})`}</div>
+          <div class="vk-v">${refKg > 0 ? F(refKg, 1)+' kg' : '—'}</div>
           <div class="vk-s">${isPedCen ? 'RN/Lactente: preferir PCV' : 'Calculado pela altura (nunca peso real!)'}</div>
         </div>
         <div class="vm-kpi">
           <div class="vk-l">Volume Corrente Alvo (${cen.vcMin}–${cen.vcMax} mL/kg)</div>
-          <div class="vk-v">${R(refKg*cen.vcMin,0)}${cen.vcMin!==cen.vcMax?'–'+R(refKg*cen.vcMax,0):''} mL</div>
-          <div class="vk-s">4 mL/kg: ${vc4} | 6 mL/kg: ${vc6} | 8 mL/kg: ${vc8} mL</div>
+          <div class="vk-v">${refKg > 0 ? `${R(refKg*cen.vcMin,0)}${cen.vcMin!==cen.vcMax?'–'+R(refKg*cen.vcMax,0):''} mL` : '—'}</div>
+          <div class="vk-s">${refKg > 0 ? `4 mL/kg: ${vc4} | 6 mL/kg: ${vc6} | 8 mL/kg: ${vc8} mL` : 'Aguardando altura/peso'}</div>
         </div>
         <div class="vm-kpi">
           <div class="vk-l">FR Inicial &amp; Relação I:E</div>
@@ -1774,11 +1794,11 @@ function renderVM(ctx){
 
       <h4>Mecânica Respiratória à Beira do Leito (Driving Pressure, Complacência &amp; Índice de Tobin)</h4>
       <div class="form-grid-3">
-        <div class="field"><label>Pressão de Platô — Pplat (cmH₂O)</label><input type="number" step="1" id="vm_plat" value="24"></div>
-        <div class="field"><label>PEEP Total (cmH₂O)</label><input type="number" step="1" id="vm_peep" value="10"></div>
-        <div class="field"><label>Pressão de Pico — Ppico (cmH₂O)</label><input type="number" step="1" id="vm_pico" value="29"></div>
-        <div class="field"><label>Volume Corrente Exalado (mL)</label><input type="number" step="10" id="vm_vce" value="${vc6}"></div>
-        <div class="field"><label>FR Espontânea no TRE (irpm — Tobin)</label><input type="number" step="1" id="vm_fr_tre" value="22"></div>
+        <div class="field"><label>Pressão de Platô — Pplat (cmH₂O)</label><input type="number" step="1" id="vm_plat" value="" placeholder="Ex: 24"></div>
+        <div class="field"><label>PEEP Total (cmH₂O)</label><input type="number" step="1" id="vm_peep" value="" placeholder="Ex: 10"></div>
+        <div class="field"><label>Pressão de Pico — Ppico (cmH₂O)</label><input type="number" step="1" id="vm_pico" value="" placeholder="Ex: 29"></div>
+        <div class="field"><label>Volume Corrente Exalado (mL)</label><input type="number" step="10" id="vm_vce" value="${refKg > 0 ? vc6 : ''}" placeholder="Ex: 420"></div>
+        <div class="field"><label>FR Espontânea no TRE (irpm — Tobin)</label><input type="number" step="1" id="vm_fr_tre" value="" placeholder="Ex: 22"></div>
       </div>
       <button class="btn-primary btn-block" data-action="u4-calc-mecanica">📊 Calcular Driving Pressure (ΔP), Complacência, Resistência &amp; Tobin (IRRS)</button>
       <div id="vm_mec_out"></div>
@@ -2052,8 +2072,9 @@ function handleAction(action, target, ctx){
 
   // --- 4. REANIMAÇÃO NEONATAL PRN-SBP JUNHO/2026 ---
   if (action === 'u4-calc-reanim-neo') {
-    const ig = Math.max(22, Math.min(42, valN('rn_rev_ig') || 33));
-    const g = Math.max(350, valN('rn_rev_g') || 1800);
+    if (!valN('rn_rev_ig') || !valN('rn_rev_g')) { ctx.toast('Informe a IG estimada (semanas) e o Peso (gramas).'); return true; }
+    const ig = Math.max(22, Math.min(42, valN('rn_rev_ig')));
+    const g = Math.max(350, valN('rn_rev_g'));
     const kg = g / 1000;
 
     // Corte oficial PRN-SBP Junho/2026: < 34 semanas = FiO2 60% | >= 34 semanas = FiO2 21%
@@ -2154,6 +2175,7 @@ function handleAction(action, target, ctx){
 
   // --- 5A. TRAUMA / SHOCK INDEX / ABC ---
   if (action === 'u4-calc-trauma') {
+    if (!valN('tr_kg') || !valN('tr_fc') || !valN('tr_pas')) { ctx.toast('Informe Peso (kg), FC (bpm) e PA Sistólica (mmHg).'); return true; }
     const isPed = valS('tr_perf') === 'ped';
     const kg = Math.max(2, valN('tr_kg'));
     const fc = valN('tr_fc'), pas = Math.max(1, valN('tr_pas'));
@@ -2180,6 +2202,7 @@ function handleAction(action, target, ctx){
 
   // --- 5B. GRANDE QUEIMADO (PARKLAND ATLS) ---
   if (action === 'u4-calc-queim') {
+    if (!valN('qm_kg') || !valN('qm_scq')) { ctx.toast('Informe o Peso (kg) e a %SCQ queimada (2º/3º grau).'); return true; }
     const tipo = valS('qm_tipo');
     const kg = Math.max(2, valN('qm_kg'));
     const scq = Math.max(1, Math.min(100, valN('qm_scq')));
@@ -2229,6 +2252,7 @@ function handleAction(action, target, ctx){
     return true;
   }
   if (action === 'u4-calc-mecanica') {
+    if (!valN('vm_plat') && !valN('vm_vce')) { ctx.toast('Informe Pressão de Platô, PEEP e Volume Corrente Exalado.'); return true; }
     const plat = valN('vm_plat'), peep = valN('vm_peep'), pico = valN('vm_pico');
     const vce = Math.max(10, valN('vm_vce')), frTre = valN('vm_fr_tre');
     const dp = plat - peep;

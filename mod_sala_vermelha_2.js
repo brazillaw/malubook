@@ -310,10 +310,10 @@ const AVC_STATE = {
   wakeup: false,
   lkwHHMM: '',
   arrHHMM: '',
-  manualDeltaH: '1.5',
-  pas: 168,
-  pad: 96,
-  hgt: 112,
+  manualDeltaH: '',
+  pas: '',
+  pad: '',
+  hgt: '',
   tcBranch: 'avci_tromb', // 'avci_tromb' | 'avci_sem' | 'avch' | 'hsa'
   lytic: 'alteplase',     // 'alteplase' | 'tenecteplase'
   ogvSuspect: false,
@@ -326,14 +326,14 @@ const AVC_STATE = {
 };
 
 const SCA_STATE = {
-  deltaDorH: 2.0,
-  estCateMin: 150,
-  pas: 132,
-  pad: 82,
-  fc: 84,
+  deltaDorH: '',
+  estCateMin: '',
+  pas: '',
+  pad: '',
+  fc: '',
   killip: 1,
-  stDev: true,
-  tropPos: true,
+  stDev: false,
+  tropPos: false,
   pcrAdm: false,
   vdOrPde5: false,
   branch: 'iamcsst',      // 'iamcsst' | 'scassst' | 'indet'
@@ -343,9 +343,15 @@ const SCA_STATE = {
   cis: {},
   vhr: {},                // Critérios de Muito Alto Risco (<2h)
   timi: {},
-  heart: [1, 1, 1, 1, 0],
-  feveRed: true,
+  heart: [0, 0, 0, 0, 0],
+  feveRed: false,
   log: []
+};
+
+window._mbResetSubCalcStates = function(){
+  AVC_STATE.lkwHHMM = ''; AVC_STATE.arrHHMM = ''; AVC_STATE.manualDeltaH = '';
+  AVC_STATE.pas = ''; AVC_STATE.pad = ''; AVC_STATE.hgt = '';
+  SCA_STATE.deltaDorH = ''; SCA_STATE.estCateMin = ''; SCA_STATE.pas = ''; SCA_STATE.pad = ''; SCA_STATE.fc = '';
 };
 
 function addCodeLog(key, msg){
@@ -382,9 +388,12 @@ function computeAvcDeltaMin(){
     if (diff < 0) diff += 1440; // virou meia-noite
     return diff + Math.floor(getCodeSec('avc') / 60);
   }
-  const h = parseFloat(String(AVC_STATE.manualDeltaH || '0').replace(',', '.'));
-  if (!isNaN(h) && h >= 0) return Math.round(h * 60) + Math.floor(getCodeSec('avc') / 60);
-  return 90;
+  const rawDh = String(AVC_STATE.manualDeltaH ?? '').trim();
+  if (rawDh !== '') {
+    const h = parseFloat(rawDh.replace(',', '.'));
+    if (!isNaN(h) && h >= 0) return Math.round(h * 60) + Math.floor(getCodeSec('avc') / 60);
+  }
+  return null;
 }
 
 const NIHSS_ITEMS = [
@@ -474,8 +483,9 @@ function renderAvcDinamico(ctx){
   const portaSec = getCodeSec('avc');
   const portaMin = Math.floor(portaSec / 60);
   const deltaMin = computeAvcDeltaMin();
-  const deltaHStr = `${Math.floor(deltaMin / 60)}h ${String(deltaMin % 60).padStart(2, '0')}m`;
-  const rem45Min = 270 - deltaMin;
+  const hasDelta = deltaMin !== null;
+  const deltaHStr = hasDelta ? `${Math.floor(deltaMin / 60)}h ${String(deltaMin % 60).padStart(2, '0')}m` : 'não informado';
+  const rem45Min = hasDelta ? (270 - deltaMin) : 0;
   const hasCI = Object.values(AVC_STATE.cis).some(Boolean);
 
   // Doses dos Fibrinolíticos para o peso no AVCi
@@ -488,7 +498,11 @@ function renderAvcDinamico(ctx){
 
   // Semáforo da Janela ΔT
   let winCls = 'green', winTitle = '', winSub = '';
-  if (AVC_STATE.wakeup) {
+  if (!hasDelta && !AVC_STATE.wakeup) {
+    winCls = 'blue';
+    winTitle = 'AGUARDANDO HORÁRIO DO ICTUS / ΔT';
+    winSub = 'Informe a Hora do Ictus (ou o ΔT em horas) acima para calcular a janela exata de Trombólise EV (≤4,5h) e Trombectomia Mecânica (≤6–24h).';
+  } else if (AVC_STATE.wakeup) {
     winCls = 'amber';
     winTitle = `WAKE-UP STROKE / INÍCIO DESCONHECIDO (Último visto normal há ~${deltaHStr})`;
     winSub = 'Trombólise EV convencional contraindicada sem imagem avançada → elegível a Trombólise EV SE RM mostrar mismatch DWI(+)/FLAIR(−) (<4,5h do despertar — estudo WAKE-UP) ou TC Perfusão favorável (EXTEND). SOLICITAR ANGIOTC IMEDIATA p/ avaliar Trombectomia Mecânica (até 24h — DAWN/DEFUSE-3)!';
@@ -755,13 +769,13 @@ PRESCRIÇÃO AMBULATORIAL (APÓS LIBERAÇÃO PELA JANELA ACIMA • ClCr ${F(A.cl
 
       <!-- PARÂMETROS VITAIS CRÍTICOS DE PORTA (PA E HGT) + CHECKS -->
       <div class="form-grid-3" style="margin-bottom:8px;">
-        <div class="field"><label>PA Sistólica Atual (mmHg)</label><input type="number" id="avc_pas" value="${AVC_STATE.pas}"></div>
-        <div class="field"><label>PA Diastólica Atual (mmHg)</label><input type="number" id="avc_pad" value="${AVC_STATE.pad}"></div>
-        <div class="field"><label>HGT Capilar Imediato (mg/dL)</label><input type="number" id="avc_hgt" value="${AVC_STATE.hgt}"></div>
+        <div class="field"><label>PA Sistólica Atual (mmHg)</label><input type="number" id="avc_pas" value="${AVC_STATE.pas}" placeholder="Ex: 168"></div>
+        <div class="field"><label>PA Diastólica Atual (mmHg)</label><input type="number" id="avc_pad" value="${AVC_STATE.pad}" placeholder="Ex: 96"></div>
+        <div class="field"><label>HGT Capilar Imediato (mg/dL)</label><input type="number" id="avc_hgt" value="${AVC_STATE.hgt}" placeholder="Ex: 112"></div>
       </div>
 
-      ${AVC_STATE.hgt < 60 ? `<div class="alert red" style="margin-top:0;"><strong>🚨 HIPOGLICEMIA (${AVC_STATE.hgt} mg/dL &lt; 60 mg/dL — PRINCIPAL MIMIC DE AVC!):</strong> Administrar <b>20 a 40 mL de Glicose 50% EV imediatamente</b> (+ Tiamina 100 mg se etilista/desnutrido) e reavaliar o déficit neurológico!</div>` : ''}
-      ${AVC_STATE.hgt > 180 ? `<div class="alert amber" style="margin-top:0;"><strong>Hiperglicemia (${AVC_STATE.hgt} mg/dL &gt; 180 mg/dL — piora área de penumbra!):</strong> Corrigir com Insulina Regular visando manter glicemia entre <b>140 e 180 mg/dL</b> (evitando hipoglicemia!).</div>` : ''}
+      ${(AVC_STATE.hgt !== '' && Number(AVC_STATE.hgt) > 0 && Number(AVC_STATE.hgt) < 60) ? `<div class="alert red" style="margin-top:0;"><strong>🚨 HIPOGLICEMIA (${AVC_STATE.hgt} mg/dL &lt; 60 mg/dL — PRINCIPAL MIMIC DE AVC!):</strong> Administrar <b>20 a 40 mL de Glicose 50% EV imediatamente</b> (+ Tiamina 100 mg se etilista/desnutrido) e reavaliar o déficit neurológico!</div>` : ''}
+      ${(AVC_STATE.hgt !== '' && Number(AVC_STATE.hgt) > 180) ? `<div class="alert amber" style="margin-top:0;"><strong>Hiperglicemia (${AVC_STATE.hgt} mg/dL &gt; 180 mg/dL — piora área de penumbra!):</strong> Corrigir com Insulina Regular visando manter glicemia entre <b>140 e 180 mg/dL</b> (evitando hipoglicemia!).</div>` : ''}
 
       <div style="font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">Estabilização &amp; Exames Simultâneos (toque p/ ticar e registrar):</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
@@ -788,7 +802,7 @@ PRESCRIÇÃO AMBULATORIAL (APÓS LIBERAÇÃO PELA JANELA ACIMA • ClCr ${F(A.cl
               • <b>Nitroprussiato em BIC (50 mg + 248 mL SG5% = 200 mcg/mL):</b> iniciar 0,25–0,5 mcg/kg/min = <b>${F(0.25*kg*60/200,1)} a ${F(0.5*kg*60/200,1)} mL/h</b> (equipo fotossensível!)<br>
               • <b>Labetalol EV:</b> 10–20 mg em 1–2 min (pode repetir 1×) ou <b>Nicardipino BIC</b> 5–15 mg/h (se disponíveis).
             </div>
-          ` : `<div class="alert green"><strong>✓ PA Pré-Trombólise Elegível (${AVC_STATE.pas}×${AVC_STATE.pad} &lt; 185×110 mmHg):</strong> após iniciar fibrinolítico, manter PA estritamente <b>&lt; 180 × 105 mmHg</b> pelas próximas 24h.</div>`}
+          ` : (AVC_STATE.pas && AVC_STATE.pad ? `<div class="alert green"><strong>✓ PA Pré-Trombólise Elegível (${AVC_STATE.pas}×${AVC_STATE.pad} &lt; 185×110 mmHg):</strong> após iniciar fibrinolítico, manter PA estritamente <b>&lt; 180 × 105 mmHg</b> pelas próximas 24h.</div>` : `<div class="alert amber"><strong>⚠️ Informe PA Sistólica, PA Diastólica e HGT acima</strong> para validar elegibilidade pressórica (&lt;185×110 mmHg) e excluir hipoglicemia.</div>`)}
 
           <div class="card" style="background:var(--zebra);margin-bottom:10px;">
             <h4 style="margin-top:0;">Checklist de Segurança — Contraindicações à Trombólise EV (marque apenas se PRESENTE)</h4>
@@ -809,7 +823,7 @@ PRESCRIÇÃO AMBULATORIAL (APÓS LIBERAÇÃO PELA JANELA ACIMA • ClCr ${F(A.cl
               </div>
             </div>
 
-            ${AVC_STATE.lytic === 'alteplase' ? `
+            ${!A.hasKg ? `<div class="alert amber"><strong>⚠️ Informe o Peso Real (kg) na barra superior</strong> para calcular o bolus e a infusão do fibrinolítico sem dose fictícia.</div>` : (AVC_STATE.lytic === 'alteplase' ? `
               <div class="res-big">Alteplase (Actilyse® 1 mg/mL) — Dose Total (0,9 mg/kg, teto 90 mg): ${F(altTotalMg, 1)} mg (${F(altTotalMg, 1)} mL)</div>
               <ul class="tight" style="margin-top:6px;">
                 <li><b>1) BOLUS EV (10% da dose em 1 minuto):</b> <b><u>${F(altBolusMg, 1)} mg = ${F(altBolusMg, 1)} mL</u></b> EV em 1 minuto.</li>
@@ -822,7 +836,7 @@ PRESCRIÇÃO AMBULATORIAL (APÓS LIBERAÇÃO PELA JANELA ACIMA • ClCr ${F(A.cl
                 <li><b>ADMINISTRAÇÃO:</b> <b><u>${F(tnkAvcMg, 1)} mg (${F(tnkAvcMl, 2)} mL da solução reconstituída 5 mg/mL)</u></b> em <b>BOLUS ÚNICO EV em 5 a 10 segundos</b> (+ flush SF 0,9%), sem necessidade de bomba de 1 hora (prático p/ transporte à Trombectomia — estudos AcT / EXTEND-IA TNK).</li>
                 <li><span style="color:var(--red);font-weight:800;">⚠️ TRAVA DE SEGURANÇA CRÍTICA:</span> No AVC isquêmico a dose é <b>0,25 mg/kg com TETO MÁXIMO DE 25 MG (5 mL)</b> — NUNCA usar a tabela de 30–50 mg do IAMCSST (0,5 mg/kg aumenta hemorragia intracraniana)!</li>
               </ul>
-            `}
+            `)}
             <div class="btn-row">
               <button class="btn-primary btn-sm" ${hasCI ? 'disabled style="opacity:.45;cursor:not-allowed;"' : ''} data-action="u4-avc-give-lytic">💉 Registrar Fibrinolítico Administrado (Carimbar Porta-Agulha!)</button>
               <button class="btn-outline btn-sm" data-action="u4-avc-call-mt">🧠 Registrar Acionamento de Trombectomia Mecânica (OGV)</button>
@@ -888,10 +902,11 @@ function renderScaDinamico(ctx){
   const kg = A.kg, age = A.idade, clcr = A.clcr;
 
   // Calcula escores em tempo real
-  const gracePts = calcGraceScore(age, SCA_STATE.fc, SCA_STATE.pas, A.cr, SCA_STATE.killip, SCA_STATE.stDev, SCA_STATE.tropPos, SCA_STATE.pcrAdm);
+  const hasGraceInputs = Boolean(A.hasAge && A.hasCr && SCA_STATE.fc !== '' && Number(SCA_STATE.fc) > 0 && SCA_STATE.pas !== '' && Number(SCA_STATE.pas) > 0);
+  const gracePts = hasGraceInputs ? calcGraceScore(age, Number(SCA_STATE.fc), Number(SCA_STATE.pas), A.cr, SCA_STATE.killip, SCA_STATE.stDev, SCA_STATE.tropPos, SCA_STATE.pcrAdm) : 0;
   const timiPts = Object.values(SCA_STATE.timi).filter(Boolean).length;
   const heartPts = SCA_STATE.heart.reduce((a, b) => a + (Number(b) || 0), 0);
-  const hasVhr = Object.values(SCA_STATE.vhr).some(Boolean) || SCA_STATE.killip >= 3 || SCA_STATE.pas < 90;
+  const hasVhr = Object.values(SCA_STATE.vhr).some(Boolean) || SCA_STATE.killip >= 3 || (SCA_STATE.pas !== '' && Number(SCA_STATE.pas) > 0 && Number(SCA_STATE.pas) < 90);
 
   // Determina janela exata para o CATE no IAM sem Supra / Angina Instável (SBC / ESC)
   let cateCls = 'green', cateTiming = '', cateDetail = '';
@@ -925,13 +940,13 @@ function renderScaDinamico(ctx){
   const altIamTot = R(15 + altIam30Mg + altIam60Mg, 1);
 
   // Dose de Enoxaparina ajustada p/ Idade (<75 vs >=75) e ClCr (<30 vs >=30)
-  const enoxFibrinolise = clcr < 30
+  const enoxFibrinolise = (A.hasClcr && clcr < 30)
     ? `⚠️ ClCr ${F(clcr,0)} < 30 mL/min: SEM bolus EV! Enoxaparina 1 mg/kg (${R(Math.min(100,kg),0)} mg) SC 1x/dia (24/24h) — OU preferir HNF EV (bolus 60 UI/kg [máx 4.000 UI = ${Math.min(4000,R(kg*60,0))} UI] + 12 UI/kg/h [máx 1.000 UI/h = ${Math.min(1000,R(kg*12,0))} UI/h])`
     : (isElderly75
         ? `Idoso ≥ 75 anos (${age}a): SEM bolus EV! Enoxaparina 0,75 mg/kg = ${R(Math.min(75, kg*0.75), 0)} mg SC de 12/12h (teto 75 mg nas 2 primeiras doses)`
         : `< 75 anos (${age}a): Bolus 30 mg EV + 15 min após iniciar 1 mg/kg = ${R(Math.min(100, kg*1), 0)} mg SC de 12/12h (teto 100 mg nas 2 primeiras doses)`);
 
-  const enoxScassst = clcr < 30
+  const enoxScassst = (A.hasClcr && clcr < 30)
     ? `⚠️ ClCr ${F(clcr,0)} < 30 mL/min: Preferir HNF EV em BIC (ataque 60 UI/kg [máx 4.000 UI] + 12 UI/kg/h guiada por TTPa) ou Enoxaparina 1 mg/kg (${R(kg,0)} mg) SC 24/24h (Fondaparinux é contraindicado se ClCr < 20!)`
     : `Enoxaparina 1 mg/kg = ${R(kg, 0)} mg SC de 12/12h (ou Fondaparinux 2,5 mg SC 1x/dia — menor sangramento no SCASSST; se for ao CATE sob Fondaparinux, fazer HNF na sala!)`;
 
@@ -992,8 +1007,8 @@ function renderScaDinamico(ctx){
           <h3>2. GRACE Risk Score Oficial (${gracePts} pts)</h3>
           <p class="muted" style="margin-bottom:8px;">Idade (${age}a) e Creatinina (${A.cr} mg/dL) vêm da barra do paciente acima. Cortes p/ CATE: <b>&le;108 Baixo</b> | <b>109–140 Interm (&lt;72h)</b> | <b>&gt;140 Alto (&lt;24h)</b>.</p>
           <div class="form-grid">
-            <div class="field"><label>FC Admissão (bpm)</label><input type="number" id="sca_gr_fc" value="${SCA_STATE.fc}"></div>
-            <div class="field"><label>PAS Admissão (mmHg)</label><input type="number" id="sca_gr_pas" value="${SCA_STATE.pas}"></div>
+            <div class="field"><label>FC Admissão (bpm)</label><input type="number" id="sca_gr_fc" value="${SCA_STATE.fc}" placeholder="Ex: 84"></div>
+            <div class="field"><label>PAS Admissão (mmHg)</label><input type="number" id="sca_gr_pas" value="${SCA_STATE.pas}" placeholder="Ex: 132"></div>
           </div>
           <div class="field"><label>Classe Killip na Admissão</label>
             <select id="sca_gr_killip">
@@ -1195,10 +1210,10 @@ ORIENTAÇÕES GERAIS DE ALTA:
         ${SCA_STATE.branch === 'iamcsst' ? `
           <div class="form-grid" style="margin-bottom:8px;">
             <div class="field"><label>ΔT desde o Início da Dor Isquêmica (horas)</label>
-              <input type="number" step="0.5" min="0" max="72" id="sca_dt_dor" value="${SCA_STATE.deltaDorH}">
+              <input type="number" step="0.5" min="0" max="72" id="sca_dt_dor" value="${SCA_STATE.deltaDorH}" placeholder="Ex: 2.0">
             </div>
             <div class="field"><label>Tempo Estimado até Abrir a Artéria em CATE / ICP (minutos)</label>
-              <input type="number" step="10" min="15" max="600" id="sca_t_cate" value="${SCA_STATE.estCateMin}">
+              <input type="number" step="10" min="15" max="600" id="sca_t_cate" value="${SCA_STATE.estCateMin}" placeholder="Ex: 150">
             </div>
           </div>
 
@@ -1220,7 +1235,7 @@ ORIENTAÇÕES GERAIS DE ALTA:
               </div>
             </div>
 
-            ${SCA_STATE.lytic === 'tenecteplase' ? `
+            ${(!A.hasKg || !A.hasAge) ? `<div class="alert amber"><strong>⚠️ Informe o Peso Real (kg) e a Idade (anos) na barra acima</strong> para calcular a dose exata do fibrinolítico (incluindo a redução obrigatória de 50% da Tenecteplase em ≥75 anos!).</div>` : (SCA_STATE.lytic === 'tenecteplase' ? `
               <div class="res-big">Tenecteplase (Metalyse® 5 mg/mL) — ${isElderly75 ? `Idoso ≥75a (50% STREAM): ${F(tnkStreamMg,1)} mg (${F(tnkStreamMl,1)} mL)` : `Dose p/ ${F(kg,0)} kg: ${tnkFullMg} mg (${tnkFullMl} mL)`} EV em Bolus Único (5–10s)</div>
               <div style="font-size:13px;margin-top:4px;">
                 ${isElderly75 ? `<span style="color:var(--red);font-weight:800;">⚠️ Ajuste Automático ≥ 75 anos (${age}a — Estudo STREAM / Diretriz SBC-ESC):</span> dose reduzida à metade (<b>${F(tnkStreamMg,1)} mg = ${F(tnkStreamMl,1)} mL</b> da dose plena de ${tnkFullMg} mg) para reduzir risco de AVCh!<br>` : ''}
@@ -1236,7 +1251,7 @@ ORIENTAÇÕES GERAIS DE ALTA:
             ` : `
               <div class="res-big">Estreptoquinase — 1.500.000 UI EV em 30 a 60 minutos</div>
               <div style="font-size:13px;margin-top:4px;">Diluir <b>1.500.000 UI em 100 mL de SF 0,9% ou SG 5%</b> e infundir em BI em 30 a 60 min (correr a 100–200 mL/h). Vigiar hipotensão arterial (se ocorrer, pausar/reduzir velocidade e elevar MMII) e alergia; <b>proibida</b> se uso prévio de Estreptoquinase há &gt;5 dias!</div>
-            `}
+            `)}
 
             <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-size:13.2px;">
               <strong>Pacote Antitrombótico Adjuvante à Fibrinólise (${age}a • ${F(kg,0)} kg • ClCr ${F(clcr,0)} mL/min):</strong>
@@ -1354,18 +1369,30 @@ function renderAnafilaxia(ctx){
     : `Glucagon 20–30 mcg/kg = ${F(Math.min(1, kg * 0.025), 2)} mg (máx 1 mg) EV lento em 5 min`;
 
   // Receita de alta + plano de ação + autoinjetor
-  const autoInj = kg < 7.5
-    ? 'Autoinjetor: em <7,5 kg avaliar ampola/seringa graduada com alergista (ou caneta 0,15 mg entre 7,5 e 25 kg $).'
-    : (kg < 25 ? 'ADRENALINA AUTOINJETORA 0,15 MG (EpiPen Jr® $) — 02 canetas (portar sempre consigo).' : 'ADRENALINA AUTOINJETORA 0,30 MG (EpiPen® $) — 02 canetas (portar sempre consigo).');
+  const autoInj = isAd
+    ? 'ADRENALINA AUTOINJETORA 0,30 MG (EpiPen® $) — 02 canetas (portar sempre consigo).'
+    : (kg < 7.5
+        ? 'Autoinjetor: em <7,5 kg avaliar ampola/seringa graduada com alergista (ou caneta 0,15 mg entre 7,5 e 25 kg $).'
+        : (kg < 25 ? 'ADRENALINA AUTOINJETORA 0,15 MG (EpiPen Jr® $) — 02 canetas (portar sempre consigo).' : 'ADRENALINA AUTOINJETORA 0,30 MG (EpiPen® $) — 02 canetas (portar sempre consigo).'));
 
   const rxAlta = isAd
     ? `ALTA PÓS-ANAFILAXIA (ADULTO):\n1) PREDNISONA 20 MG (SUS) --------------------------------------------------- 06 A 10 CPS\n   TOMAR 02 COMPRIMIDOS (40 MG), VIA ORAL, PELA MANHÃ, POR 3 A 5 DIAS.\n2) LORATADINA 10 MG (SUS) --------------------------------------------------- 05 CPS\n   TOMAR 01 COMPRIMIDO, VIA ORAL, 1X/DIA, POR 05 DIAS.\n3) ${autoInj}\nORIENTAÇÕES:\n- EVITAR ESTRITAMENTE O ALÉRGENO SUSPEITO E PORTAR CARTÃO DE IDENTIFICAÇÃO DE ALERGIA GRAVE.\n- ATENÇÃO À REAÇÃO BIFÁSICA NAS PRÓXIMAS 24–72H: SE RETORNO DE PLACAS, INCHAÇO LABIAL/LÍNGUA, ROUQUIDÃO, CHIADO OU TONTURA, RETORNAR IMEDIATAMENTE AO PRONTO-SOCORRO / LIGAR 192!\n- ENCAMINHAMENTO AO ALERGISTA / IMUNOLOGISTA.`
     : `ALTA PÓS-ANAFILAXIA (PEDIATRIA — ${F(kg,1)} kg):\n1) PREDNISOLONA SOLUÇÃO ORAL 3 MG/ML (SUS) ---------------------------------- 01 FRASCO\n   DAR ${F(Math.min(20, kg/3),1)} ML (1 MG/KG), VIA ORAL, 1X/DIA PELA MANHÃ, POR 3 A 5 DIAS.\n2) ${P.idadeAnos < 2 ? `HIDROXIZINA XAROPE 2 MG/ML ($): DAR ${F(Math.min(12.5, kg*0.5/2),1)} ML DE 8/8H POR 5 DIAS` : `LORATADINA XAROPE 1 MG/ML (SUS): DAR ${kg<30?'5 ML':'10 ML'} VO 1X/DIA POR 5 DIAS`}.\n3) ${autoInj}\nORIENTAÇÕES:\n- EXCLUSÃO TOTAL DO ALÉRGENO SUSPEITO + PLANO DE AÇÃO POR ESCRITO PARA CASA E ESCOLA.\n- RETORNO IMEDIATO AO PS SE RECIDIVA DE SINTOMAS NAS PRÓXIMAS 24–72H (REAÇÃO BIFÁSICA). ENCAMINHAMENTO AO ALERGISTA PEDIÁTRICO.`;
 
+  if (!isAd && !P.hasKg) {
+    return `
+      <div class="pills">
+        <button class="pill" data-subtab="u4_anafilaxia:ad">🩺 Anafilaxia Adulto${A.hasKg?` (${F(A.kg,1)} kg)`:""}</button>
+        <button class="pill active" data-subtab="u4_anafilaxia:ped">🧸 Anafilaxia Pediátrica</button>
+      </div>
+      ${ctx.renderPedBar(true)}
+      <div class="alert amber"><strong>⚠️ Informe o Peso da criança na barra acima</strong> para calcular Adrenalina IM (0,01 mg/kg), expansão volêmica e receita de alta pós-anafilaxia.</div>`;
+  }
+
   return `
     <div class="pills">
-      <button class="pill ${isAd?'active':''}" data-subtab="u4_anafilaxia:ad">🩺 Anafilaxia Adulto (${F(A.kg,1)} kg)</button>
-      <button class="pill ${!isAd?'active':''}" data-subtab="u4_anafilaxia:ped">🧸 Anafilaxia Pediátrica (${F(P.kg,P.kg<5?2:1)} kg)</button>
+      <button class="pill ${isAd?'active':''}" data-subtab="u4_anafilaxia:ad">🩺 Anafilaxia Adulto${A.hasKg?` (${F(A.kg,1)} kg)`:""}</button>
+      <button class="pill ${!isAd?'active':''}" data-subtab="u4_anafilaxia:ped">🧸 Anafilaxia Pediátrica${P.hasKg?` (${F(P.kg,P.kg<5?2:1)} kg)`:""}</button>
     </div>
     ${isAd ? ctx.renderAdBar('compact') : ctx.renderPedBar(true)}
 
@@ -1386,7 +1413,7 @@ function renderAnafilaxia(ctx){
           <tr><td><b>3. Expansão Volêmica Rápida</b></td><td class="td-calc">${esc(sfBolus)} (extravasamento capilar pode deslocar até 35% da volemia em minutos!).</td></tr>
           <tr><td><b>4. Via Aérea Precoce (se Edema Glote)</b></td><td>Rouquidão, estridor, disfagia ou edema de língua/úvula progressivo → <b>preparar IOT precoce</b> com tubo 0,5–1,0 mm menor + material de via aérea cirúrgica pronto!</td></tr>
           <tr><td><b>5. Choque Refratário (após 2–3 doses IM)</b></td><td class="td-calc">Iniciar <b>Adrenalina EV Contínua em BIC</b>: ${isAd
-            ? `6 amp (6 mL) + 94 mL SF = 60 mcg/mL → iniciar 0,05–0,1 mcg/kg/min (<b>${F(0.05*kg*60/60,1)} a ${F(0.1*kg*60/60,1)} mL/h</b>)`
+            ? `6 amp (6 mL) + 94 mL SF = 60 mcg/mL → iniciar 0,05–0,1 mcg/kg/min (${A.hasKg ? `<b>${F(0.05*kg*60/60,1)} a ${F(0.1*kg*60/60,1)} mL/h</b>` : 'informe peso acima p/ mL/h'})`
             : `Seringa 50 mL (${kg<15?'1,5 mL amp + 48,5 mL SF = 30 mcg/mL':'3 mL amp + 47 mL SF = 60 mcg/mL'}) → iniciar 0,05–0,1 mcg/kg/min (<b>${F(0.05*kg*60/(kg<15?30:60),2)} a ${F(0.1*kg*60/(kg<15?30:60),2)} mL/h</b>)`}.</td></tr>
           <tr><td><b>6. Refratário em Uso de Betabloqueador</b></td><td class="td-calc">${esc(glucTxt)}</td></tr>
           <tr><td><b>7. Adjuvantes (2ª Linha — Só Após Estabilizar!)</b></td><td>• <b>Broncoespasmo:</b> Salbutamol ${esc(salbPuffs)}<br>• <b>Corticoide:</b> ${esc(cortTxt)}<br>• <b>Anti-H1 (apenas alívio cutâneo/prurido):</b> ${isAd ? 'Difenidramina 25–50 mg EV lento ou Prometazina 25 mg IM ou Loratadina 10 mg VO' : 'Difenidramina 1 mg/kg EV/IM (máx 50 mg) ou Cetirizina/Loratadina VO (evitar Prometazina em <2 anos!)'}</td></tr>
@@ -1517,8 +1544,8 @@ function renderIntox(ctx){
       <div class="card">
         <h3>🚦 Semáforo de Decisão &amp; Calculadora do Carvão Ativado</h3>
         <div class="form-grid-3">
-          <div class="field"><label>Peso do Paciente (kg)</label><input type="number" step="0.5" id="ca_kg" value="${P.kg || 20}"></div>
-          <div class="field"><label>Tempo desde a Ingestão (horas)</label><input type="number" step="0.25" min="0" id="ca_horas" value="1"></div>
+          <div class="field"><label>Peso do Paciente (kg)</label><input type="number" step="0.5" id="ca_kg" value="${P.hasKg ? P.kg : (A.hasKg ? A.kg : '')}" placeholder="Ex: 20 ou 70"></div>
+          <div class="field"><label>Tempo desde a Ingestão (horas)</label><input type="number" step="0.25" min="0" id="ca_horas" value="" placeholder="Ex: 1"></div>
           <div class="field"><label>Via Aérea &amp; Nível de Consciência</label>
             <select id="ca_va">
               <option value="ok">Alerta, reflexos preservados OU já Intubado c/ cuff (VA protegida)</option>
@@ -1587,7 +1614,7 @@ function renderEletroCrit(ctx){
           <h4>PASSO 1 — Estabilização da Membrana Miocárdica (Ação em 1–3 min • Dura 30–60 min • NÃO baixa o K⁺!)</h4>
           <ul>
             <li><b>Adulto:</b> <b>Gluconato de Cálcio 10% — 10 a 20 mL (1–2 amp)</b> diluído em 50–100 mL SF 0,9% ou SG 5%, EV lento em 2–5 min com monitor cardíaco (pode repetir após 5 min se ECG mantiver alteração).</li>
-            <li><b>Pediatria (${F(P.kg,1)} kg):</b> <b>Gluconato de Cálcio 10% — 0,5 a 1 mL/kg = ${F(Math.min(20,P.kg*0.6),1)} a ${F(Math.min(20,P.kg*1),1)} mL</b> (máx 20 mL) diluído 1:1 em SF 0,9%, EV lento em 5–10 min (parar se bradicardia!).</li>
+            <li><b>Pediatria${P.hasKg?` (${F(P.kg,1)} kg)`:""}:</b> <b>Gluconato de Cálcio 10% — 0,5 a 1 mL/kg${P.hasKg?` = ${F(Math.min(20,P.kg*0.6),1)} a ${F(Math.min(20,P.kg*1),1)} mL`:" (informe peso acima)"}</b> (máx 20 mL) diluído 1:1 em SF 0,9%, EV lento em 5–10 min (parar se bradicardia!).</li>
           </ul>
         </div>
 
@@ -1595,10 +1622,10 @@ function renderEletroCrit(ctx){
           <h4>PASSO 2 — Shift Intracelular de Potássio (Ação em 15–30 min • Dura 2–4h)</h4>
           <ul>
             <li><b>Solução Polarizante Adulto:</b> <b>Insulina Regular 10 UI</b> (reduzir p/ <b>5 UI se DRC/ClCr &lt;30</b> pelo alto risco de hipoglicemia tardia!) + <b>100 mL de Glicose 50%</b> (= 50 g glicose; ou 500 mL SG 10%) EV em 15–30 min. Checar HGT 1h, 2h e 4h após!</li>
-            <li><b>Solução Polarizante Pediátrica (${F(P.kg,1)} kg):</b> <b>Insulina Regular 0,1 UI/kg (${F(Math.min(10,P.kg*0.1),1)} UI)</b> + <b>SG 10% 5 mL/kg (${R(Math.min(250,P.kg*5),0)} mL = 0,5 g/kg glicose)</b> EV em 30 min.</li>
+            <li><b>Solução Polarizante Pediátrica${P.hasKg?` (${F(P.kg,1)} kg)`:""}:</b> <b>Insulina Regular 0,1 UI/kg${P.hasKg?` (${F(Math.min(10,P.kg*0.1),1)} UI)`:""}</b> + <b>SG 10% 5 mL/kg${P.hasKg?` (${R(Math.min(250,P.kg*5),0)} mL = 0,5 g/kg glicose)`:" (informe peso acima)"}</b> EV em 30 min.</li>
             <li><b>Beta-2 Agonista Inalatório em Dose Alta (AUDITADO):</b><br>
               • <b>Adulto:</b> Nebulização com <b>SALBUTAMOL solução 5 mg/mL: 10 a 20 mg (2 a 4 mL = 40 a 80 gotas em 4 mL SF)</b> OU <b>Salbutamol Spray 100 mcg: 10 a 20 jatos</b> com espaçador.<br>
-              • <b>Pediatria (${F(P.kg,1)} kg):</b> Salbutamol Spray 100 mcg <b>${Math.max(4,Math.min(12,R(P.kg/2,0)))} jatos</b> c/ espaçador (ou NBZ Salbutamol 5mg/mL: &lt;25kg 2,5 mg [0,5 mL = 10 gts]; &ge;25kg 5 mg [1 mL = 20 gts]).<br>
+              • <b>Pediatria${P.hasKg?` (${F(P.kg,1)} kg)`:""}:</b> Salbutamol Spray 100 mcg <b>${P.hasKg ? Math.max(4,Math.min(12,R(P.kg/2,0)))+" jatos" : "4–12 jatos (informe peso)"}</b> c/ espaçador (ou NBZ Salbutamol 5mg/mL: &lt;25kg 2,5 mg [0,5 mL = 10 gts]; &ge;25kg 5 mg [1 mL = 20 gts]).<br>
               <span style="color:var(--red);font-weight:800;">🚫 ALERTA ANTI-ERRO CRÍTICO: NUNCA usar 40 a 80 gotas de Fenoterol (Berotec®)! Essa dose alta é exclusiva do Salbutamol solução para nebulização!</span></li>
             <li><b>Bicarbonato de Sódio 8,4% (SE acidose metabólica associada pH &lt;7,2):</b> Adulto 50 mEq (50 mL) EV em 15–20 min; Ped 1 mEq/kg (${R(Math.min(50,P.kg),0)} mL; diluir 1:1 em AD no RN) — NUNCA correr na mesma via do Cálcio!</li>
           </ul>
@@ -1619,9 +1646,9 @@ function renderEletroCrit(ctx){
         <ul class="tight">
           <li><strong>Regra Obrigatória:</strong> Dosar e <strong>repor Magnésio junto</strong> (MgSO₄ 50% Adulto 2 g = 4 mL em 100 mL SF em 1h; Ped 25–50 mg/kg = ${F(Math.min(4,P.kg*40/500),2)} mL) — sem magnésio a bomba Na/K-ATPase não retém potássio!</li>
           <li><strong>Limites Seguros de KCl 19,1% (1 amp 10 mL ≈ 25,6 mEq = 2,56 mEq/mL • 🚫 PROIBIDO BOLUS!):</strong><br>
-            • <b>Veia Periférica Adulto (conc. máx 40 mEq/L • vel. máx 10 mEq/h):</b> diluir <b>7,8 mL de KCl 19,1% (20 mEq)</b> em <b>500 mL de SF 0,9%</b> (evitar SG pois insulina endógena baixa ainda mais o K⁺ inicialmente!) e correr em 2 a 4 horas.<br>
-            • <b>Acesso Central c/ Monitor Contínuo:</b> até 60–80 mEq/L (vel. máx 20 mEq/h em BI).<br>
-            • <b>Pediatria (${F(P.kg,1)} kg):</b> 0,5 mEq/kg = <b>${F(Math.min(20,P.kg*0.5),1)} mEq (${F(Math.min(20,P.kg*0.5)/2.56,2)} mL de KCl 19,1%)</b> diluído em pelo menos <b>${R(Math.max(50,(Math.min(20,P.kg*0.5)/40)*1000),0)} mL de SF 0,9%</b> (≤40 mEq/L periférico) para correr em 1 a 2 horas em BI com monitorização cardíaca!</li>
+            • <b>Veia Periférica Adulto (conc. máx 40 mEq/L • vel. máx 10 mEq/h por acesso):</b> diluir <b>7,8 mL de KCl 19,1% (20 mEq)</b> em <b>500 mL de SF 0,9%</b> (= 40 mEq/L; evitar SG pois insulina endógena baixa ainda mais o K⁺ inicialmente!) e correr em 2 a 4 horas (5–10 mEq/h; se urgência sem CVC, até 20 mEq/h apenas dividindo em 2 veias periféricas calibrosas simultâneas a 10 mEq/h cada c/ monitor).<br>
+            • <b>Acesso Venoso Central (CVC + Bomba de Infusão + Monitor ECG Contínuo):</b> até 60–80 mEq/L e velocidade habitual <b>10 a 20 mEq/h</b> (velocidades de 20–40 mEq/h restritas a risco iminente de PCR / CAD com K⁺ &lt;3,3 exclusivamente em CVC + BIC + monitor contínuo).<br>
+            • <b>Pediatria${P.hasKg?` (${F(P.kg,1)} kg)`:""}:</b> ${P.hasKg ? `0,5 mEq/kg = <b>${F(Math.min(20,P.kg*0.5),1)} mEq (${F(Math.min(20,P.kg*0.5)/2.56,2)} mL de KCl 19,1%)</b> diluído em pelo menos <b>${R(Math.max(50,(Math.min(20,P.kg*0.5)/40)*1000),0)} mL de SF 0,9%</b> (≤40 mEq/L periférico) para correr em 1 a 2 horas em BI com monitorização cardíaca!` : "0,5 mEq/kg (máx 20 mEq/dose, ≤40 mEq/L periférico) em 1–2h em BI (informe peso acima p/ volume exato)."}</li>
         </ul>
       </div>
     ` : tab === 'nacl3' ? `
@@ -1635,8 +1662,8 @@ function renderEletroCrit(ctx){
 
         <div class="form-grid-3">
           <div class="field"><label>Perfil</label><select id="na3_perf"><option value="ad">Adulto</option><option value="ped">Pediátrico</option></select></div>
-          <div class="field"><label>Peso (kg)</label><input type="number" step="0.5" id="na3_kg" value="${A.kg}"></div>
-          <div class="field"><label>Sódio Atual (mEq/L)</label><input type="number" step="1" id="na3_atual" value="114"></div>
+          <div class="field"><label>Peso (kg)</label><input type="number" step="0.5" id="na3_kg" value="${A.hasKg ? A.kg : (P.hasKg ? P.kg : '')}" placeholder="Ex: 70"></div>
+          <div class="field"><label>Sódio Atual (mEq/L)</label><input type="number" step="1" id="na3_atual" value="" placeholder="Ex: 114"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u4-calc-nacl3">⚡ Calcular Bolus de Resgate de NaCl 3% &amp; Variação Estimada (Adrogué-Madias)</button>
         <div id="na3_out"></div>
@@ -1651,26 +1678,26 @@ function renderEletroCrit(ctx){
       <div class="card">
         <h3>🚨 Estado de Mal Epiléptico (Status Epilepticus ≥ 5 min) — Linha do Tempo 0 a 60 min</h3>
         <div class="tbl-wrap"><table class="med-tbl">
-          <thead><tr><th>Janela Temporal</th><th>Conduta Adulto (${F(A.kg,0)} kg)</th><th>Conduta Pediátrica / Neonatal (${F(P.kg,1)} kg)</th></tr></thead>
+          <thead><tr><th>Janela Temporal</th><th>Conduta Adulto${A.hasKg?` (${F(A.kg,0)} kg)`:""}</th><th>Conduta Pediátrica / Neonatal${P.hasKg?` (${F(P.kg,1)} kg)`:""}</th></tr></thead>
           <tbody>
             <tr>
               <td><b>0 a 5 min<br>(Estabilização)</b></td>
               <td>ABC, decúbito lateral, O₂ MNR 15 L/min, acesso venoso, <b>HGT IMEDIATO</b> (se &lt;70: Tiamina 100 mg + 40 mL Glicose 50% EV!).</td>
-              <td>ABC, O₂, <b>HGT IMEDIATO</b> (se hipoglicemia: RN 2 mL/kg SG10% = <b>${F(P.kg*2,1)} mL</b> | Ped 5 mL/kg SG10% = <b>${R(Math.min(250,P.kg*5),0)} mL</b>). Checar Ca²⁺/Na⁺.</td>
+              <td>ABC, O₂, <b>HGT IMEDIATO</b> (se hipoglicemia: RN 2 mL/kg SG10%${P.hasKg?` = <b>${F(P.kg*2,1)} mL</b>`:""} | Ped 5 mL/kg SG10%${P.hasKg?` = <b>${R(Math.min(250,P.kg*5),0)} mL</b>`:""}). Checar Ca²⁺/Na⁺.</td>
             </tr>
             <tr>
               <td><b>5 a 10 min<br>(1ª Linha — BZD)</b></td>
               <td class="td-calc">• Com acesso EV: <b>Diazepam 10 mg (2 mL) EV lento puro</b> (repetir +10 mg após 5 min se persistir)<br>• Sem acesso EV: <b>Midazolam 10 mg (2 mL da amp 5mg/mL) IM vasto lateral</b> (dose única).</td>
-              <td class="td-calc">${P.isNeo
+              <td class="td-calc">${!P.hasKg ? "⚠️ Informe o peso na barra pediátrica acima para calcular volumes de Diazepam/Midazolam/Fenobarbital." : (P.isNeo
                 ? `<b>⚠️ NEONATO (&le;28d):</b> Pular BZD como 1ª linha → fazer <b>FENOBARBITAL 20 mg/kg = ${R(P.kg*20,0)} mg (${F(P.kg*20/100,2)} mL da amp 100mg/mL)</b> EV lento em 15–20 min!`
-                : `• Com EV: <b>Diazepam 0,2–0,3 mg/kg = ${F(Math.min(10,P.kg*0.25),1)} mg (${F(Math.min(2,P.kg*0.25/5),2)} mL)</b> EV puro<br>• Sem EV: <b>Midazolam 0,2 mg/kg = ${F(Math.min(10,P.kg*0.2),1)} mg (${F(Math.min(2,P.kg*0.2/5),2)} mL) IM ou Intranasal</b>. Pode repetir 1× após 5 min.`}</td>
+                : `• Com EV: <b>Diazepam 0,2–0,3 mg/kg = ${F(Math.min(10,P.kg*0.25),1)} mg (${F(Math.min(2,P.kg*0.25/5),2)} mL)</b> EV puro<br>• Sem EV: <b>Midazolam 0,2 mg/kg = ${F(Math.min(10,P.kg*0.2),1)} mg (${F(Math.min(2,P.kg*0.2/5),2)} mL) IM ou Intranasal</b>. Pode repetir 1× após 5 min.`)}</td>
             </tr>
             <tr>
               <td><b>10 a 30 min<br>(2ª Linha — Ataque)</b></td>
-              <td class="td-calc">• <b>Fenitoína 20 mg/kg = ${Math.min(1500,R(A.kg*20,0))} mg (${F(Math.min(30,A.kg*20/50),1)} mL)</b> diluída <b>SÓ EM SF 0,9%</b> (250 mL) em 25–30 min (máx 50 mg/min; repetir +10 mg/kg se preciso)<br>• Alternativas (ESETT): Levetiracetam EV 60 mg/kg (máx 4.500 mg) ou Valproato EV 40 mg/kg (máx 3.000 mg) em 15 min.</td>
-              <td class="td-calc">${P.isNeo
+              <td class="td-calc">• <b>Fenitoína 20 mg/kg${A.hasKg?` = ${Math.min(1500,R(A.kg*20,0))} mg (${F(Math.min(30,A.kg*20/50),1)} mL)`:" (máx 1.500 mg — informe peso Adulto)"}</b> diluída <b>SÓ EM SF 0,9%</b> (250 mL) em 25–30 min (máx 50 mg/min; repetir +10 mg/kg se preciso)<br>• Alternativas (ESETT): Levetiracetam EV 60 mg/kg (máx 4.500 mg) ou Valproato EV 40 mg/kg (máx 3.000 mg) em 15 min.</td>
+              <td class="td-calc">${!P.hasKg ? "20 mg/kg de Fenitoína (SÓ em SF 0,9%) ou Fenobarbital 20 mg/kg EV lento (informe peso acima)." : (P.isNeo
                 ? `Se persistir no RN: <b>2º bolus de Fenobarbital +10 a 20 mg/kg (${R(P.kg*10,0)}–${R(P.kg*20,0)} mg)</b> até 40 mg/kg total → depois Fenitoína 20 mg/kg (${R(P.kg*20,0)} mg em SF 0,9% lento).`
-                : `• <b>Fenitoína 20 mg/kg = ${Math.min(1500,R(P.kg*20,0))} mg (${F(Math.min(30,P.kg*20/50),1)} mL)</b> em SF 0,9% (≤6,7 mg/mL) correr em 20–30 min (máx 1 mg/kg/min)<br>• Se &lt;2 anos ou falha: <b>Fenobarbital 20 mg/kg = ${Math.min(1000,R(P.kg*20,0))} mg (${F(Math.min(10,P.kg*20/100),2)} mL)</b> EV em 15–20 min.`}</td>
+                : `• <b>Fenitoína 20 mg/kg = ${Math.min(1500,R(P.kg*20,0))} mg (${F(Math.min(30,P.kg*20/50),1)} mL)</b> em SF 0,9% (≤6,7 mg/mL) correr em 20–30 min (máx 1 mg/kg/min)<br>• Se &lt;2 anos ou falha: <b>Fenobarbital 20 mg/kg = ${Math.min(1000,R(P.kg*20,0))} mg (${F(Math.min(10,P.kg*20/100),2)} mL)</b> EV em 15–20 min.`)}</td>
             </tr>
             <tr>
               <td><b>&gt; 30–40 min<br>(Refratário — UTI)</b></td>
@@ -2029,6 +2056,7 @@ function handleAction(action, target, ctx){
 
   // --- SEMÁFORO DO CARVÃO ATIVADO ---
   if (action === 'u4-calc-carvao') {
+    if (!valN('ca_kg') || valS('ca_horas')==='') { ctx.toast('Informe o Peso (kg) e o Tempo desde a ingestão (horas).'); return true; }
     const kg = Math.max(2, valN('ca_kg'));
     const horas = valN('ca_horas');
     const va = valS('ca_va');
@@ -2073,6 +2101,7 @@ function handleAction(action, target, ctx){
 
   // --- CÁLCULO NaCl 3% NA HIPONATREMIA GRAVE ---
   if (action === 'u4-calc-nacl3') {
+    if (!valN('na3_kg') || !valN('na3_atual')) { ctx.toast('Informe o Peso (kg) e o Sódio Atual (mEq/L).'); return true; }
     const isPed = valS('na3_perf') === 'ped';
     const kg = Math.max(2, valN('na3_kg'));
     const na = valN('na3_atual') || 114;

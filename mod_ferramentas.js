@@ -6,7 +6,7 @@
    - 3. Lista & Dicionário Pesquisável de Exames (+440 exames + Sacola de Pedido)
    - 4. Central de 15 Escores Clínicos (MDCalc Offline — CHA₂DS₂-VA auditado)
    - 5. Diluições Parenterais & Compatibilidade em Y (cálculo ped/neo ao vivo)
-   - 6. Central de Prescrições Prontas (SUS Adulto + Pediatria Auditada + Paloma)
+   - 6. Central de Prescrições Prontas Auditadas (Pediatria Ao Vivo + Adulto SUS/PCDT-MS)
    - 7. Painel Rápido de Sincronização Google Drive & Atalhos Cruzados
    ========================================================================= */
 (function(){
@@ -16,10 +16,11 @@
 const REV_VO_DB = [
   { id:'dip_gt', nome:'Dipirona Gotas 500 mg/mL (20 gts/mL ≈ 25 mg/gt)', concMgMl:500, mgPorGota:25, unit:'gotas', minDose:15, maxDose:25, maxDia:100, tetoDoseMg:1000, tetoDiaMg:4000, minMonths:3, minKg:5, nota:'Evitar em < 3 meses ou < 5 kg (preferir Paracetamol). Dose habitual: 20 mg/kg/dose (0,8 gt/kg) até 6/6h.' },
   { id:'dip_sol', nome:'Dipirona Solução Oral 50 mg/mL', concMgMl:50, unit:'mL', minDose:15, maxDose:25, maxDia:100, tetoDoseMg:1000, tetoDiaMg:4000, minMonths:3, minKg:5, nota:'Solução oral infantil (50 mg/mL = 0,4 mL/kg para 20 mg/kg). Não confundir com gotas 500 mg/mL (10x mais concentrada)!' },
-  { id:'para_gt200', nome:'Paracetamol Gotas 200 mg/mL (≈ 10–13 mg/gt • padrão 10 mg/gt)', concMgMl:200, mgPorGota:10, unit:'gotas', minDose:10, maxDose:15, maxDia:75, rnMaxDose:12, rnMaxDia:60, tetoDoseMg:750, tetoDiaMg:4000, nota:'No RN (≤28d): usar 10 mg/kg/dose (teto 40–60 mg/kg/dia). Em >28d: 10–15 mg/kg/dose (máx 75 mg/kg/d). Intoxicação aguda >150 mg/kg.' },
-  { id:'ibu_gt100', nome:'Ibuprofeno Gotas 100 mg/mL (≈ 5 mg/gota)', concMgMl:100, mgPorGota:5, unit:'gotas', minDose:5, maxDose:10, maxDia:40, tetoDoseMg:600, tetoDiaMg:2400, minMonths:6, nota:'100 mg/mL = 5 mg/gota (10 mg/kg = 2 gotas/kg). Evitar em < 6 meses, desidratação/LRA e PROIBIDO na suspeita de Dengue!' },
-  { id:'ibu_gt50', nome:'Ibuprofeno Gotas 50 mg/mL (≈ 2,5 mg/gota)', concMgMl:50, mgPorGota:2.5, unit:'gotas', minDose:5, maxDose:10, maxDia:40, tetoDoseMg:600, tetoDiaMg:2400, minMonths:6, nota:'50 mg/mL = 2,5 mg/gota (10 mg/kg = 4 gotas/kg — erro clássico de subdose quando prescrito a 1–2 gts/kg!). Evitar <6m e Dengue.' },
-  { id:'ibu_susp30', nome:'Ibuprofeno Suspensão 30 mg/mL (150 mg/5 mL)', concMgMl:30, unit:'mL', minDose:5, maxDose:10, maxDia:40, tetoDoseMg:600, tetoDiaMg:2400, minMonths:6, nota:'10 mg/kg/dose = 0,33 mL/kg/dose até 8/8h. Evitar <6 meses e Dengue.' },
+  { id:'para_gt200', nome:'Paracetamol Gotas 200 mg/mL (15 gts/mL ≈ 13,3 mg/gota — padrão Anvisa)', concMgMl:200, mgPorGota:13.333, unit:'gotas', minDose:10, maxDose:15, maxDia:75, rnMaxDose:12, rnMaxDia:60, tetoDoseMg:750, tetoDiaMg:4000, nota:'Calibração Anvisa (Tylenol® e genéricos 200 mg/mL): ~15 gotas/mL (1 gota ≈ 13,3 mg) → 1 gota/kg/dose (~13,3 mg/kg) até 6/6h (máx 5×/d; teto 75 mg/kg/d). No RN (≤28d): 10 mg/kg/dose (teto 40–60 mg/kg/d).' },
+  { id:'ibu_gt100', nome:'Ibuprofeno Gotas 100 mg/mL (10 gts/mL = 10 mg/gota — Alivium®/Bula)', concMgMl:100, mgPorGota:10, unit:'gotas', minDose:5, maxDose:10, maxDia:40, tetoDoseMg:400, tetoDiaMg:1200, minMonths:6, nota:'Calibração Anvisa 100 mg/mL: 1 mL = 10 gotas (1 gota = 10 mg) → 10 mg/kg = 1 gota/kg (bula <12a: máx 20 gts [200 mg]; SBP/≥12a: máx 40 gts [400 mg]). Evitar <6m, LRA e PROIBIDO na Dengue!' },
+  { id:'ibu_gt50', nome:'Ibuprofeno Gotas 50 mg/mL — Gotejador 10 gts/mL (5 mg/gota — Alivium®/Bula)', concMgMl:50, mgPorGota:5, unit:'gotas', minDose:5, maxDose:10, maxDia:40, tetoDoseMg:400, tetoDiaMg:1200, minMonths:6, nota:'Calibração bula referência 50 mg/mL: 1 mL = 10 gotas (5 mg/gota → 10 mg/kg = 2 gotas/kg). Conferir sempre o gotejador do frasco! Evitar <6m e Dengue.' },
+  { id:'ibu_gt50_20', nome:'Ibuprofeno Gotas 50 mg/mL — Gotejador 20 gts/mL (2,5 mg/gota — Genérico aquoso)', concMgMl:50, mgPorGota:2.5, unit:'gotas', minDose:5, maxDose:10, maxDia:40, tetoDoseMg:400, tetoDiaMg:1200, minMonths:6, nota:'Apenas para frascos genéricos cujo rótulo informa 20 gotas/mL (2,5 mg/gota → 10 mg/kg = 4 gotas/kg). Evitar <6m e Dengue.' },
+  { id:'ibu_susp30', nome:'Ibuprofeno Suspensão 30 mg/mL (150 mg/5 mL)', concMgMl:30, unit:'mL', minDose:5, maxDose:10, maxDia:40, tetoDoseMg:400, tetoDiaMg:1200, minMonths:6, nota:'10 mg/kg/dose = 0,33 mL/kg/dose até 8/8h (máx 13,3 mL = 400 mg/dose). Evitar <6 meses e Dengue.' },
   { id:'amox_250', nome:'Amoxicilina Susp. 250 mg/5 mL (50 mg/mL)', concMgMl:50, unit:'mL', minDose:20, maxDose:50, minDia:40, maxDia:95, tetoDoseMg:1500, tetoDiaMg:3000, nota:'Faringoamigdalite: 50 mg/kg/dia (12/12h ou 8/8h). OMA / Rinossinusite / PAC: 80–90 mg/kg/dia (45 mg/kg/dose 12/12h).' },
   { id:'amox_400', nome:'Amoxicilina Susp. 400 mg/5 mL (80 mg/mL)', concMgMl:80, unit:'mL', minDose:20, maxDose:50, minDia:40, maxDia:95, tetoDoseMg:1500, tetoDiaMg:3000, nota:'Apresentação concentrada para facilitar 12/12h (45 mg/kg/dose = 0,56 mL/kg/dose).' },
   { id:'clav_400', nome:'Amoxicilina + Clavulanato 400 + 57 mg/5 mL (80 mg/mL base Amoxi)', concMgMl:80, unit:'mL', minDose:20, maxDose:50, minDia:45, maxDia:95, tetoDoseMg:875, tetoDiaMg:1750, nota:'Proporção 7:1 ideal para dose alta (80–90 mg/kg/dia de amoxicilina sem excesso de clavulanato/diarreia).' },
@@ -87,32 +88,50 @@ function calcAuditedPedPorta(P){
   const kg = P.kg, id = P.idadeAnos, neo = P.isNeo;
   const dipBlock = (id < 0.25 || kg < 5);
   const ibuBlock = (id < 0.5);
-  const dipGts = Math.min(40, R(kg * 0.8, 0)); // 20 mg/kg ÷ 25 mg/gt = 0,8 gt/kg
-  const paraMgKg = neo ? 10 : 15;
-  const paraGts = Math.min(55, R((kg * paraMgKg) / 10, 0)); // 200 mg/mL = 10 mg/gt
+  const dipGts = Math.min(40, R(kg * 0.8, 0)); // 500 mg/mL (20 gts/mL = 25 mg/gt) -> 20 mg/kg = 0,8 gt/kg (máx 40 gts = 1g)
+  // Paracetamol 200 mg/mL no Brasil: 1 mL ≈ 15 gotas (~13,33 mg/gota) -> 1 gota/kg = ~13,3 mg/kg (RN: 10 mg/kg ≈ 0,75 gt/kg)
+  const paraMgKg = neo ? 10 : 13.3;
+  const paraGts = Math.max(1, Math.min(55, neo ? R((kg * 10) / 13.333, 0) : R(kg * 1.0, 0)));
+  const paraDoseMg = Math.min(750, R(paraGts * 13.333, 0));
 
-  // Correção crítica da auditoria: apresentação do Ibuprofeno explícita e consistente!
-  let ibuApresTxt = 'IBUPROFENO GOTAS 100 MG/ML (5 mg/gt)', ibuPosoCurta = '', ibuDoseStr = '';
+  // Calibração auditada Anvisa de Ibuprofeno:
+  // - 100 mg/mL (Alivium® e genéricos em suspensão): 1 mL = 10 gotas (10 mg/gota) -> 10 mg/kg = 1 gota/kg (máx 40 gts = 400 mg; bula <12a cita 20 gts = 200 mg)
+  // - 50 mg/mL padrão bula (10 gotas/mL = 5 mg/gota): 10 mg/kg = 2 gotas/kg (máx 80 gts = 400 mg; bula <12a cita 40 gts = 200 mg)
+  // - 50 mg/mL frasco 20 gotas/mL (2,5 mg/gota): 10 mg/kg = 4 gotas/kg (máx 160 gts = 400 mg)
+  let ibuApresTxt = 'IBUPROFENO GOTAS 100 MG/ML (10 mg/gt • 10 gts/mL)', ibuPosoCurta = '', ibuDoseStr = '';
   const ibuMg = Math.min(400, R(kg * 10, 0));
+  const ibuBulaNote = (ibuMg > 200 && id < 12) ? ' [Nota: teto bula <12a = 200 mg; SBP permite 10 mg/kg até 400 mg]' : '';
   if (P.ibuApres === '50') {
-    const gts50 = Math.min(160, R(ibuMg / 2.5, 0));
-    ibuApresTxt = 'IBUPROFENO GOTAS 50 MG/ML (2,5 mg/gt — SUS)';
-    ibuPosoCurta = `${gts50} gotas (50mg/mL)`;
-    ibuDoseStr = `DAR ${gts50} GOTAS (FRASCO 50 MG/ML = 2,5 MG/GT), VIA ORAL, DE 8/8 HORAS`;
+    const gts50_10 = Math.max(1, Math.min(80, R(ibuMg / 5, 0)));
+    ibuApresTxt = 'IBUPROFENO GOTAS 50 MG/ML (5 mg/gt — frasco 10 gts/mL • SUS/$)';
+    ibuPosoCurta = `${gts50_10} gotas (50mg/mL • 10gts/mL)`;
+    ibuDoseStr = `DAR ${gts50_10} GOTAS (${ibuMg} MG — FRASCO 50 MG/ML DE 10 GOTAS/ML = 5 MG/GOTA; CONFERIR CONTA-GOTAS NA BULA!), VIA ORAL, DE 8/8 HORAS${ibuBulaNote}`;
+  } else if (P.ibuApres === '50_20') {
+    const gts50_20 = Math.max(1, Math.min(160, R(ibuMg / 2.5, 0)));
+    ibuApresTxt = 'IBUPROFENO GOTAS 50 MG/ML (2,5 mg/gt — frasco 20 gts/mL • SUS)';
+    ibuPosoCurta = `${gts50_20} gotas (50mg/mL • 20gts/mL)`;
+    ibuDoseStr = `DAR ${gts50_20} GOTAS (${ibuMg} MG — APENAS P/ FRASCO 50 MG/ML DE 20 GOTAS/ML = 2,5 MG/GOTA; SE O FRASCO FOR DE 10 GOTAS/ML, DAR METADE!), VIA ORAL, DE 8/8 HORAS${ibuBulaNote}`;
   } else if (P.ibuApres === 'susp30') {
-    const ml30 = F(Math.min(13.5, ibuMg / 30), 1);
+    const ml30 = F(Math.min(13.3, ibuMg / 30), 1);
     ibuApresTxt = 'IBUPROFENO SUSPENSÃO 30 MG/ML ($)';
     ibuPosoCurta = `${ml30} mL (30mg/mL)`;
-    ibuDoseStr = `DAR ${ml30} ML (SUSP. 30 MG/ML), VIA ORAL, DE 8/8 HORAS`;
+    ibuDoseStr = `DAR ${ml30} ML (${ibuMg} MG — SUSP. 30 MG/ML), VIA ORAL, DE 8/8 HORAS${ibuBulaNote}`;
   } else {
-    const gts100 = Math.min(80, R(ibuMg / 5, 0));
-    ibuApresTxt = 'IBUPROFENO GOTAS 100 MG/ML (5 mg/gt — SUS/$)';
-    ibuPosoCurta = `${gts100} gotas (100mg/mL)`;
-    ibuDoseStr = `DAR ${gts100} GOTAS (FRASCO 100 MG/ML = 5 MG/GT), VIA ORAL, DE 8/8 HORAS`;
+    const gts100 = Math.max(1, Math.min(40, R(ibuMg / 10, 0)));
+    ibuApresTxt = 'IBUPROFENO GOTAS 100 MG/ML (10 mg/gt — 10 gts/mL • SUS/$)';
+    ibuPosoCurta = `${gts100} gotas (100mg/mL • 1gt/kg)`;
+    ibuDoseStr = `DAR ${gts100} GOTAS (${ibuMg} MG — FRASCO 100 MG/ML DE 10 GOTAS/ML = 10 MG/GOTA = 1 GOTA/KG), VIA ORAL, DE 8/8 HORAS${ibuBulaNote}`;
   }
 
-  const amox90 = Math.min(20, R((kg * 45) / 50, 1));
-  const amox50 = Math.min(10, R((kg * 25) / 50, 1));
+  // Tetos unificados de Amoxicilina em mg:
+  // - Dose alta 90 mg/kg/d (45 mg/kg/dose 12/12h): teto 1.500 mg/dose (3 g/dia) -> 30 mL na 250/5mL e 18,8 mL na 400/5mL
+  // - Dose padrão 50 mg/kg/d: Faringoamigdalite 12/12h teto 500 mg/dose (1 g/dia) -> 10 mL na 250/5mL e 6,3 mL na 400/5mL
+  const amox90Mg = Math.min(1500, R(kg * 45, 0));
+  const amox50Mg = Math.min(500, R(kg * 25, 0));
+  const amox90 = R(amox90Mg / 50, 1);
+  const amox90_400 = R(amox90Mg / 80, 1);
+  const amox50 = R(amox50Mg / 50, 1);
+  const amox50_400 = R(amox50Mg / 80, 1);
   const clav = Math.min(11, R((kg * 45) / 80, 1));
   const azit = Math.min(12.5, R((kg * 10) / 40, 1));
   const cefa = Math.min(10, R((kg * 12.5) / 50, 1));
@@ -128,8 +147,8 @@ function calcAuditedPedPorta(P){
   const ferroGts = R(ferroMg / 1.25, 0);
 
   return {
-    dipBlock, dipGts, paraMgKg, paraGts, ibuBlock, ibuMg, ibuApresTxt, ibuPosoCurta, ibuDoseStr,
-    amox90, amox50, clav, azit, cefa, smx, pred, onda, lora, hidr, iver, salb, sro, ferroMg, ferroGts
+    dipBlock, dipGts, paraMgKg, paraGts, paraDoseMg, ibuBlock, ibuMg, ibuApresTxt, ibuPosoCurta, ibuDoseStr,
+    amox90, amox90_400, amox90Mg, amox50, amox50_400, amox50Mg, clav, azit, cefa, smx, pred, onda, lora, hidr, iver, salb, sro, ferroMg, ferroGts
   };
 }
 
@@ -138,8 +157,8 @@ function buildAuditedPedRxTemplates(P){
   const S = calcAuditedPedPorta(P);
   const wLabel = `${F(P.kg, P.kg < 5 ? 2 : 1)} kg`;
   const dipTxt = S.dipBlock
-    ? `1) PARACETAMOL GOTAS 200 MG/ML (SUS) --------------------------------------- 01 FRASCO\nDAR ${S.paraGts} GOTAS (${S.paraMgKg} mg/kg), VIA ORAL, DE 6/6 HORAS, SE DOR OU FEBRE (MÁX. 4–5 DOSES/DIA). [Dipirona evitada <3m/<5kg]`
-    : `1) DIPIRONA GOTAS 500 MG/ML (SUS) ------------------------------------------ 01 FRASCO\nDAR ${S.dipGts} GOTAS, VIA ORAL, DE 6/6 HORAS, SE DOR OU FEBRE (>= 37,8°C).\nOU\n1) PARACETAMOL GOTAS 200 MG/ML (SUS) --------------------------------------- 01 FRASCO\nDAR ${S.paraGts} GOTAS, VIA ORAL, DE 6/6 HORAS, SE DOR OU FEBRE (MÁX. 5 DOSES/DIA).`;
+    ? `1) PARACETAMOL GOTAS 200 MG/ML (15 GTS/ML ≈ 13,3 MG/GT — SUS) -------------- 01 FRASCO\nDAR ${S.paraGts} GOTAS (~${S.paraDoseMg} MG), VIA ORAL, DE 6/6 HORAS, SE DOR OU FEBRE (MÁX. 4 DOSES/DIA NO RN OU 75 MG/KG/DIA). [Dipirona evitada <3m/<5kg]`
+    : `1) DIPIRONA GOTAS 500 MG/ML (20 GTS/ML = 25 MG/GT — SUS) ------------------- 01 FRASCO\nDAR ${S.dipGts} GOTAS, VIA ORAL, DE 6/6 HORAS, SE DOR OU FEBRE (>= 37,8°C).\nOU\n1) PARACETAMOL GOTAS 200 MG/ML (15 GTS/ML ≈ 13,3 MG/GT — SUS) -------------- 01 FRASCO\nDAR ${S.paraGts} GOTAS (1 GOTA/KG ≈ ${S.paraDoseMg} MG), VIA ORAL, DE 6/6 HORAS, SE DOR OU FEBRE (MÁX. 5 DOSES/DIA; TETO 75 MG/KG/DIA).`;
   const ibuLine = S.ibuBlock
     ? `2) PARACETAMOL GOTAS 200 MG/ML (SUS) --------------------------------------- 01 FRASCO\nDAR ${S.paraGts} GOTAS, VIA ORAL, DE 6/6 HORAS, SE DOR OU FEBRE. [Ibuprofeno evitado <6 meses]`
     : `2) DIPIRONA GOTAS 500 MG/ML (SUS) ------------------------------------------ 01 FRASCO\nDAR ${S.dipGts} GOTAS, VIA ORAL, DE 6/6 HORAS, SE DOR OU FEBRE.\nOU\n2) ${S.ibuApresTxt} ------------------------ 01 FRASCO\n${S.ibuDoseStr}, POR ATÉ 3 A 5 DIAS (APÓS ALIMENTAÇÃO — NÃO USAR SE SUSPEITA DE DENGUE!).`;
@@ -147,8 +166,8 @@ function buildAuditedPedRxTemplates(P){
 
   return [
     { title:`IVAS / RESFRIADO COMUM (PEDIATRIA — ${wLabel})`, text:`IVAS / RESFRIADO COMUM (PEDIATRIA — ${wLabel}):\nUSO INTERNO:\n${dipTxt}\nUSO NASAL:\n2) SORO FISIOLÓGICO 0,9% (SUS) --------------------------------------------- 01 FRASCO\nREALIZAR LAVAGEM NASAL FREQUENTE COM SERINGA SEM AGULHA.\nORIENTAÇÕES:\n- NÃO USAR DESCONGESTIONANTES OU ANTITUSSÍGENOS EM CRIANÇAS PEQUENAS.\n- HIDRATAÇÃO E RETORNO SE FEBRE > 72H, TIRAGEM/CANSAÇO OU PROSTRAÇÃO.` },
-    { title:`OTITE MÉDIA AGUDA — OMA (PEDIATRIA — ${wLabel})`, text:`OTITE MÉDIA AGUDA — OMA (PEDIATRIA — ${wLabel}):\nUSO INTERNO:\n1) AMOXICILINA SUSP. 250 MG/5 ML — 90 MG/KG/DIA (SUS) ---------------------- 01 FRASCO\nDAR ${F(S.amox90,1)} ML, VIA ORAL, DE 12/12 HORAS, POR 7 A 10 DIAS.\nOU (SE FALHA EM 48-72H / ATB <30D / CONJUNTIVITE PURULENTA ASSOCIADA):\n1) AMOXI + CLAVULANATO 400+57 MG/5 ML ($ / REMUME) ------------------------- 01 FRASCO\nDAR ${F(S.clav,1)} ML, VIA ORAL, DE 12/12 HORAS, POR 10 DIAS.\n${ibuLine}\nORIENTAÇÕES:\n- REAVALIAR SE PERSISTÊNCIA DE FEBRE/OTALGIA APÓS 48-72H.` },
-    { title:`RINOSSINUSITE BACTERIANA (PEDIATRIA — ${wLabel})`, text:`RINOSSINUSITE BACTERIANA (PEDIATRIA — ${wLabel}):\nUSO INTERNO:\n1) AMOXICILINA SUSP. 250 MG/5 ML — 90 MG/KG/DIA (SUS) ---------------------- 01 FRASCO\nDAR ${F(S.amox90,1)} ML, VIA ORAL, DE 12/12 HORAS, POR 10 DIAS.\nOU\n1) AMOXI + CLAVULANATO 400+57 MG/5 ML ($ / REMUME) ------------------------- 01 FRASCO\nDAR ${F(S.clav,1)} ML, VIA ORAL, DE 12/12 HORAS, POR 10 DIAS.\n2) SORO FISIOLÓGICO 0,9% (SUS) — LAVAGEM NASAL 4-6X/DIA.\nORIENTAÇÕES: RETORNO IMEDIATO SE EDEMA PERIORBITÁRIO OU CEFALEIA INTENSA.` },
+    { title:`OTITE MÉDIA AGUDA — OMA (PEDIATRIA — ${wLabel})`, text:`OTITE MÉDIA AGUDA — OMA (PEDIATRIA — ${wLabel}):\nUSO INTERNO:\n1) AMOXICILINA SUSP. 250 MG/5 ML — 90 MG/KG/DIA (SUS) ---------------------- ${S.amox90>15?'02 A 03 FRASCOS':'01 A 02 FRASCOS'}\nDAR ${F(S.amox90,1)} ML (${S.amox90Mg} MG/DOSE${S.amox90>18?` — OU ${F(S.amox90_400,1)} ML DA SUSP. 400 MG/5 ML`:''}), VIA ORAL, DE 12/12 HORAS, POR 7 A 10 DIAS.\nOU (SE FALHA EM 48-72H / ATB <30D / CONJUNTIVITE PURULENTA ASSOCIADA):\n1) AMOXI + CLAVULANATO 400+57 MG/5 ML ($ / REMUME) ------------------------- 01 FRASCO\nDAR ${F(S.clav,1)} ML, VIA ORAL, DE 12/12 HORAS, POR 10 DIAS.\n${ibuLine}\nORIENTAÇÕES:\n- REAVALIAR SE PERSISTÊNCIA DE FEBRE/OTALGIA APÓS 48-72H.` },
+    { title:`RINOSSINUSITE BACTERIANA (PEDIATRIA — ${wLabel})`, text:`RINOSSINUSITE BACTERIANA (PEDIATRIA — ${wLabel}):\nUSO INTERNO:\n1) AMOXICILINA SUSP. 250 MG/5 ML — 90 MG/KG/DIA (SUS) ---------------------- ${S.amox90>15?'02 A 03 FRASCOS':'01 A 02 FRASCOS'}\nDAR ${F(S.amox90,1)} ML (${S.amox90Mg} MG/DOSE${S.amox90>18?` — OU ${F(S.amox90_400,1)} ML DA SUSP. 400 MG/5 ML`:''}), VIA ORAL, DE 12/12 HORAS, POR 10 DIAS.\nOU\n1) AMOXI + CLAVULANATO 400+57 MG/5 ML ($ / REMUME) ------------------------- 01 FRASCO\nDAR ${F(S.clav,1)} ML, VIA ORAL, DE 12/12 HORAS, POR 10 DIAS.\n2) SORO FISIOLÓGICO 0,9% (SUS) — LAVAGEM NASAL 4-6X/DIA.\nORIENTAÇÕES: RETORNO IMEDIATO SE EDEMA PERIORBITÁRIO OU CEFALEIA INTENSA.` },
     { title:`FARINGOAMIGDALITE ESTREPTOCÓCICA (PEDIATRIA — ${wLabel})`, text:`FARINGOAMIGDALITE BACTERIANA (PEDIATRIA — ${wLabel}):\nUSO INTERNO:\n1) AMOXICILINA SUSP. 250 MG/5 ML — 50 MG/KG/DIA (SUS) ---------------------- 01 FRASCO\nDAR ${F(S.amox50,1)} ML, VIA ORAL, DE 12/12 HORAS, POR 10 DIAS COMPLETOS.\nOU (SE ALERGIA A PENICILINA):\n1) AZITROMICINA SUSP. 200 MG/5 ML (SUS) ------------------------------------ 01 FRASCO\nDAR ${F(S.azit,1)} ML, VIA ORAL, 1 VEZ AO DIA, POR 05 DIAS.\nORIENTAÇÕES: COMPLETAR OS 10 DIAS DE AMOXICILINA (PREVINE FEBRE REUMÁTICA).` },
     { title:`ASMA — CRISE E MANUTENÇÃO (PEDIATRIA — ${wLabel})`, text:`ASMA — CRISE E CONTROLE (PEDIATRIA — ${wLabel}):\nUSO INALATÓRIO (OBRIGATÓRIO ESPAÇADOR!):\n1) SALBUTAMOL SPRAY 100 MCG/JATO (SUS - RESGATE) --------------------------- 01 FRASCO\nAPLICAR ${S.salb} JATOS COM ESPAÇADOR (1 JATO POR VEZ) DE 4/4H A 6/6H SE FALTA DE AR/CHIADO.\n2) BECLOMETASONA SPRAY (SUS - CONTROLE DIÁRIO) ----------------------------- CONT\nUSO CONTÍNUO DE 12/12H COM ESPAÇADOR + HIGIENE ORAL APÓS.\nUSO INTERNO (CRISE):\n3) PREDNISOLONA SOL. ORAL 3 MG/ML (SUS) ------------------------------------ 01 FRASCO\nDAR ${F(S.pred,1)} ML, VIA ORAL, 1X/DIA PELA MANHÃ, POR 3 A 5 DIAS.` },
     { title:`GASTROENTERITE AGUDA — GECA (PEDIATRIA — ${wLabel})`, text:`GASTROENTERITE AGUDA — GECA (PEDIATRIA — ${wLabel}):\nUSO INTERNO:\n1) SAIS DE REIDRATAÇÃO ORAL — SRO (SUS) ------------------------------------ 06 SACHÊS\nDISSOLVER 01 SACHÊ EM 1 L DE ÁGUA FILTRADA/FERVIDA FRIA. DAR ${S.sro}.\n2) ONDANSETRONA 4 MG ORODISPERSÍVEL ($ UBS / SUS UPA) ---------------------- 01 CX\nDAR ${ondaTxt}, VIA ORAL, ATÉ DE 8/8 HORAS, SE VÔMITOS (AGUARDAR 20 MIN P/ SRO).\n3) ZINCO SOLUÇÃO ORAL ($) -------------------------------------------------- 01 FRASCO\nDAR ${P.idadeAnos < 0.5 ? '10 MG' : '20 MG'}/DIA, VIA ORAL, POR 10 A 14 DIAS.` },
@@ -173,7 +192,7 @@ const BLOCKS = [
       { id:'u6_catalogo_ex', ico:'🧬', t:'3. Dicionário & Lista de Exames (+440 Exames)', s:'Busca por grupo (Lab, Hormônios, Culturas, Citologia/LCR) + Sacola de Pedido A4', c:'blue', kw:'lista exames dicionario tuss loinc culturas citologia liquor hormônios pedido solicitacao' },
       { id:'u6_escores', ico:'📊', t:'4. Central de Escores Clínicos (15 • MDCalc Offline)', s:'NEWS2, qSOFA, SOFA, CURB-65, HEART, CHA₂DS₂-VA, Wells, Pádua, Alvarado, Child-Pugh', c:'purple', kw:'escores calculadoras news2 qsofa sofa curb65 gina centor glasgow heart cha2ds2 hasbled wells tep tvp padua alvarado child pugh' },
       { id:'u6_diluicoes', ico:'💉', t:'5. Diluições Parenterais & Compatibilidade em Y', s:'Preparo passo a passo Adulto/Ped/Neo, soluções compatíveis e incompatibilidades fatais', c:'blue', kw:'diluicoes compatibilidade y gluconato calcio adrenalina noradrenalina fenitoina amiodarona bicarbonato kcl vancomicina ceftriaxona' },
-      { id:'u6_prescricoes', ico:'📝', t:'6. Central de Prescrições Prontas (Adulto & Ped)', s:'Receitas SUS/RENAME, Pediatria Ao Vivo (Ibuprofeno 50 vs 100 auditado) e Paloma', c:'green', kw:'prescricoes receitas prontas copia e cola imprimir sus rename paloma pediatria' },
+      { id:'u6_prescricoes', ico:'📝', t:'6. Central de Prescrições Prontas (Ped & Adulto)', s:'Receitas auditadas prontas p/ A4: Pediatria Ao Vivo, Resp/PAC, Clínica, ISTs/PEP e Parasitoses', c:'green', kw:'prescricoes prontas receitas sus rename pediatria adulto ist sifilis pep esquistossomose imprimir' },
       { id:'u6_atalhos', ico:'☁️', t:'7. Prontuários, Sync Google Drive & Atalhos', s:'Acesso rápido ao Sync Drive, Encerrar PC, Devolutiva Visual e Calculadoras de Plantão', c:'amber', kw:'sincronizacao google drive prontuario encerrar pc atalhos' }
     ]
   }
@@ -183,7 +202,7 @@ const BLOCKS = [
 function renderAuditor(ctx){
   const tab = ctx.subTab.u6_auditor || 'vo';
   const P = ctx.getPed();
-  const defKg = P.kg || 12;
+  const defKg = P.hasKg ? P.kg : '';
   const defAgeM = Math.round(P.idadeDias / 30.4375);
 
   return `
@@ -197,8 +216,8 @@ function renderAuditor(ctx){
       <h3>🔍 Auditoria Reversa de Prescrição — Conferência de Segurança por Peso &amp; Idade</h3>
       <p class="muted" style="margin-bottom:10px;">Insira o peso/idade do paciente e exatamente o que foi prescrito para auditar a dose real em mg/kg, travas neonatais, concentração e teto adulto.</p>
       <div class="form-grid-3">
-        <div class="field"><label>Peso do Paciente (kg)</label><input type="number" step="0.05" id="aud_kg" value="${defKg}"></div>
-        <div class="field"><label>OU Peso em Gramas (se RN)</label><input type="number" step="10" id="aud_g" value="${P.isNeo ? Math.round(P.kg*1000) : ''}" placeholder="Opcional (sobrescreve kg)"></div>
+        <div class="field"><label>Peso do Paciente (kg)</label><input type="number" step="0.05" id="aud_kg" value="${defKg}" placeholder="Ex: 12"></div>
+        <div class="field"><label>OU Peso em Gramas (se RN)</label><input type="number" step="10" id="aud_g" value="${(P.hasKg && P.isNeo) ? Math.round(P.kg*1000) : ''}" placeholder="Ex: 3100" placeholder="Opcional (sobrescreve kg)"></div>
         <div class="field"><label>Faixa Etária / Idade</label>
           <select id="aud_faixa">
             <option value="rn7" ${P.isNeo && P.idadeDias<=7 ? 'selected':''}>RN ≤ 7 dias de vida</option>
@@ -230,7 +249,7 @@ function renderAuditor(ctx){
               <option value="comp">Comprimido(s)</option>
             </select>
           </div>
-          <div class="field"><label>Quantidade por Dose Prescrita</label><input type="number" step="0.1" id="aud_vo_qty" value="15" placeholder="Ex.: 15 gotas ou 5 mL"></div>
+          <div class="field"><label>Quantidade por Dose Prescrita</label><input type="number" step="0.1" id="aud_vo_qty" value="" placeholder="Ex.: 15 gotas ou 5 mL"></div>
           <div class="field"><label>Intervalo / Frequência</label>
             <select id="aud_vo_int">
               <option value="24">24/24h (1x/dia)</option>
@@ -261,7 +280,7 @@ function renderAuditor(ctx){
               <option value="mL">Em mL da apresentação listada</option>
             </select>
           </div>
-          <div class="field"><label>Valor da Dose Prescrita</label><input type="number" step="0.01" id="aud_ev_qty" value="250"></div>
+          <div class="field"><label>Valor da Dose Prescrita</label><input type="number" step="0.01" id="aud_ev_qty" value="" placeholder="Ex: 250"></div>
           <div class="field"><label>Intervalo Prescrito</label>
             <select id="aud_ev_int">
               <option value="du">Bolus / Dose Única / ACM</option>
@@ -283,9 +302,9 @@ function renderAuditor(ctx){
               ${REV_BIC_DB.map(d => `<option value="${d.id}">${ctx.esc(d.nome)} (${d.outUnit})</option>`).join('')}
             </select>
           </div>
-          <div class="field"><label>Total de Droga na Bolsa/Seringa (ou % Glicose se TIG)</label><input type="number" step="0.1" id="aud_bic_amt" value="16" placeholder="Ex: 16 mg (4 amp Nora) ou 10 (% SG)"></div>
-          <div class="field"><label>Volume Total da Solução (mL)</label><input type="number" step="1" id="aud_bic_vol" value="250" placeholder="Ex: 50 mL ou 250 mL"></div>
-          <div class="field"><label>Vazão Atual / Prescrita na Bomba (mL/h)</label><input type="number" step="0.1" id="aud_bic_mlh" value="5"></div>
+          <div class="field"><label>Total de Droga na Bolsa/Seringa (ou % Glicose se TIG)</label><input type="number" step="0.1" id="aud_bic_amt" value="" placeholder="Ex: 16 mg (4 amp Nora) ou 10 (% SG)"></div>
+          <div class="field"><label>Volume Total da Solução (mL)</label><input type="number" step="1" id="aud_bic_vol" value="" placeholder="Ex: 50 mL ou 250 mL"></div>
+          <div class="field"><label>Vazão Atual / Prescrita na Bomba (mL/h)</label><input type="number" step="0.1" id="aud_bic_mlh" value="" placeholder="Ex: 5"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u6-run-audit-bic">🔍 Auditar Bomba de Infusão (BIC)</button>
       `}
@@ -353,13 +372,13 @@ function renderLeitorHub(ctx){
       <div class="card">
         <h3>🫁 Interpretador Completo de Gasometria, Winter, Ânion Gap &amp; Cálcio Corrigido</h3>
         <div class="form-grid-3">
-          <div class="field"><label>pH</label><input type="number" step="0.01" id="u6_g_ph" value="7.28"></div>
-          <div class="field"><label>pCO₂ (mmHg)</label><input type="number" step="0.1" id="u6_g_pco2" value="28"></div>
-          <div class="field"><label>HCO₃⁻ (mEq/L)</label><input type="number" step="0.1" id="u6_g_bic" value="13"></div>
-          <div class="field"><label>Na⁺ (mEq/L)</label><input type="number" step="1" id="u6_g_na" value="138"></div>
-          <div class="field"><label>Cl⁻ (mEq/L)</label><input type="number" step="1" id="u6_g_cl" value="103"></div>
-          <div class="field"><label>Lactato (mmol/L)</label><input type="number" step="0.1" id="u6_g_lac" value="2.6"></div>
-          <div class="field"><label>Albumina (g/dL — corrige AG e Ca)</label><input type="number" step="0.1" id="u6_g_alb" value="4.0"></div>
+          <div class="field"><label>pH</label><input type="number" step="0.01" id="u6_g_ph" value="" placeholder="Ex: 7.28"></div>
+          <div class="field"><label>pCO₂ (mmHg)</label><input type="number" step="0.1" id="u6_g_pco2" value="" placeholder="Ex: 28"></div>
+          <div class="field"><label>HCO₃⁻ (mEq/L)</label><input type="number" step="0.1" id="u6_g_bic" value="" placeholder="Ex: 13"></div>
+          <div class="field"><label>Na⁺ (mEq/L)</label><input type="number" step="1" id="u6_g_na" value="" placeholder="Ex: 138"></div>
+          <div class="field"><label>Cl⁻ (mEq/L)</label><input type="number" step="1" id="u6_g_cl" value="" placeholder="Ex: 103"></div>
+          <div class="field"><label>Lactato (mmol/L)</label><input type="number" step="0.1" id="u6_g_lac" value="" placeholder="Ex: 2.6"></div>
+          <div class="field"><label>Albumina (g/dL — corrige AG e Ca)</label><input type="number" step="0.1" id="u6_g_alb" value="" placeholder="Padrão: 4.0"></div>
           <div class="field"><label>Cálcio Total (mg/dL — opcional)</label><input type="number" step="0.1" id="u6_g_ca" placeholder="Ex: 7.8"></div>
           <div class="field"><label>PaO₂ / FiO₂% (ex: 85 / 40 — opc.)</label><input type="text" id="u6_g_pf" placeholder="85/40"></div>
         </div>
@@ -591,8 +610,8 @@ function renderDiluicoes(ctx){
       <input type="search" id="u6_dil_q" value="${ctx.esc(ctx.STATE.dilFilter)}" placeholder="Buscar droga ou incompatibilidade (ex.: ceftriaxona, cálcio, bicarbonato, fenitoína, vanco)...">
     </div>
     ${filtered.length ? filtered.map((d, idx) => {
-      const pedTxt = d.ped_fn ? d.ped_fn(P) : '';
-      const copyStr = `${d.nome}\nAdulto: ${d.dil_ad}\nTempo: ${d.tempo}\nPediatria (${ctx.F(P.kg,1)} kg): ${pedTxt}\nCompatível: ${d.usar}\nINCOMPATÍVEL: ${d.nao_usar}`;
+      const pedTxt = d.ped_fn ? (P.hasKg ? d.ped_fn(P) : 'Informe o peso na barra pediátrica acima para calcular a diluição/dose pediátrica.') : '';
+      const copyStr = `${d.nome}\nAdulto: ${d.dil_ad}\nTempo: ${d.tempo}${P.hasKg ? `\nPediatria (${ctx.F(P.kg,1)} kg): ${pedTxt}` : ''}\nCompatível: ${d.usar}\nINCOMPATÍVEL: ${d.nao_usar}`;
       return `<div class="dil-card ${d.cat}" id="u6-dil-${idx}">
         <div class="dil-head">
           <div>
@@ -605,7 +624,7 @@ function renderDiluicoes(ctx){
         <div class="kv-row kv-grid"><span class="kv-lbl">Diluição Adulto:</span><span class="kv-val">${ctx.esc(d.dil_ad)}</span></div>
         <div class="kv-row kv-grid"><span class="kv-lbl">Tempo / Bolus:</span><span class="kv-val"><b>${ctx.esc(d.bolus)}</b> — ${ctx.esc(d.tempo)}</span></div>
         <div class="dil-row">
-          <div class="dil-box live"><b class="db-t">Ajuste Ped/Neo (${ctx.F(P.kg, P.kg<5?2:1)} kg • ${P.faixa})</b>${ctx.esc(pedTxt)}</div>
+          <div class="dil-box live"><b class="db-t">Ajuste Ped/Neo${P.hasKg ? ` (${ctx.F(P.kg, P.kg<5?2:1)} kg • ${P.faixa})` : ""}</b>${ctx.esc(pedTxt)}</div>
           <div class="dil-box ok"><b class="db-t">✅ Diluentes Compatíveis</b>${ctx.esc(d.usar)}</div>
           <div class="dil-box no"><b class="db-t">🚫 Incompatibilidades / Proibido</b>${ctx.esc(d.nao_usar)}</div>
         </div>
@@ -613,51 +632,63 @@ function renderDiluicoes(ctx){
     }).join('') : '<div class="card">Nenhuma substância encontrada.</div>'}`;
 }
 
-// ===== 6. CENTRAL DE PRESCRIÇÕES PRONTAS =====
+// ===== 6. CENTRAL DE PRESCRIÇÕES PRONTAS (AUDITADAS) =====
 function renderPrescricoes(ctx){
   const K = window.KIT || {};
-  const s = ctx.subTab.u6_rx || 'all';
+  const validTabs = ['all', 'ped', 'resp', 'clin', 'ist', 'verm'];
+  const rawS = ctx.subTab.u6_rx || 'all';
+  const s = validTabs.includes(rawS) ? rawS : 'all';
   const P = ctx.getPed();
-  const pedList = buildAuditedPedRxTemplates(P);
+  const pedList = P.hasKg ? buildAuditedPedRxTemplates(P) : [];
   const susList = K.g1_rx_adulto || [];
-  const palList = K.paloma_rx || [];
   const q = (ctx.STATE.filterText || '').toLowerCase();
 
+  const catLabel = {
+    resp: 'Adulto • Resp / ORL / PAC',
+    clin: 'Adulto • Clínica / ITU / Dor',
+    ist:  'Adulto • ISTs & PEP (PCDT)',
+    verm: 'Adulto • Parasitoses (MS)'
+  };
+
   const combined = [];
-  if (s === 'all' || s === 'ped') pedList.forEach((x,i) => combined.push({ title:x.title, text:x.text, src:'Pediatria SUS • Ao Vivo', cat:'ped', id:'u6-rx-ped-'+i }));
-  if (s === 'all' || s === 'sus') susList.forEach((x,i) => combined.push({ title:x.title, text:x.text, src:'Adulto SUS / RENAME', cat:'sus', id:'u6-rx-sus-'+i }));
-  if (s !== 'ped' && s !== 'sus') {
-    palList.forEach((x,i) => {
-      if (s === 'all' || x.cat === s) combined.push({ title:x.title, text:x.text, src:'Modelo Paloma', cat:x.cat, id:'u6-rx-pal-'+i });
+  if (s === 'all' || s === 'ped') {
+    pedList.forEach((x, i) => combined.push({ title: x.title, text: x.text, nota: '', src: 'Pediatria SUS • Ao Vivo', cat: 'ped', id: 'u6-rx-ped-' + i }));
+  }
+  if (s !== 'ped') {
+    susList.forEach((x, i) => {
+      const c = x.cat || 'clin';
+      if (s === 'all' || s === c) {
+        combined.push({ title: x.title, text: x.text, nota: x.nota || '', src: catLabel[c] || 'Adulto SUS / RENAME', cat: 'sus', id: 'u6-rx-sus-' + i });
+      }
     });
   }
-  const list = combined.filter(x => !q || x.title.toLowerCase().includes(q) || x.text.toLowerCase().includes(q));
+  const list = combined.filter(x => !q || x.title.toLowerCase().includes(q) || x.text.toLowerCase().includes(q) || (x.nota && x.nota.toLowerCase().includes(q)));
 
   return `
     <div class="subtabs">
-      <button class="subtab ${s==='all'?'active':''}" data-subtab="u6_rx:all">Todas (${pedList.length + susList.length + palList.length})</button>
+      <button class="subtab ${s==='all'?'active':''}" data-subtab="u6_rx:all">Todas (${pedList.length + susList.length})</button>
       <button class="subtab ${s==='ped'?'active':''}" data-subtab="u6_rx:ped">🧸 Pediatria Ao Vivo (${pedList.length})</button>
-      <button class="subtab ${s==='sus'?'active':''}" data-subtab="u6_rx:sus">🏥 Adulto SUS / RENAME (${susList.length})</button>
-      <button class="subtab ${s==='paloma'?'active':''}" data-subtab="u6_rx:paloma">Clínica Geral (${palList.filter(x=>x.cat==='paloma').length})</button>
-      <button class="subtab ${s==='ist'?'active':''}" data-subtab="u6_rx:ist">ISTs &amp; PEP</button>
-      <button class="subtab ${s==='verm'?'active':''}" data-subtab="u6_rx:verm">Verminoses</button>
-      <button class="subtab ${s==='aco'?'active':''}" data-subtab="u6_rx:aco">Anticoncepcionais</button>
+      <button class="subtab ${s==='resp'?'active':''}" data-subtab="u6_rx:resp">🫁 Adulto: Resp &amp; PAC (${susList.filter(x=>x.cat==='resp').length})</button>
+      <button class="subtab ${s==='clin'?'active':''}" data-subtab="u6_rx:clin">🩺 Adulto: Clínica &amp; ITU (${susList.filter(x=>(x.cat||'clin')==='clin').length})</button>
+      <button class="subtab ${s==='ist'?'active':''}" data-subtab="u6_rx:ist">🛡️ Adulto: ISTs &amp; PEP (${susList.filter(x=>x.cat==='ist').length})</button>
+      <button class="subtab ${s==='verm'?'active':''}" data-subtab="u6_rx:verm">🔬 Adulto: Parasitoses (${susList.filter(x=>x.cat==='verm').length})</button>
     </div>
-    ${(s === 'all' || s === 'ped') ? ctx.renderPedBar(true) : ''}
+    ${(s === 'all' || s === 'ped') ? (ctx.renderPedBar(true) + (!P.hasKg ? `<div class="alert amber" style="margin-top:0;"><strong>🧸 Receitas Pediátricas Ao Vivo:</strong> Informe o <b>Peso</b> e a <b>Idade</b> da criança na barra acima para liberar as 11 receitas pediátricas calculadas em gotas/mL.</div>` : '')) : ''}
     <div class="filter-bar">
-      <input type="search" id="u6_rx_q" value="${ctx.esc(ctx.STATE.filterText)}" placeholder="Filtrar receita por condição ou fármaco (ex.: oma, asma, itu, dengue, sífilis, enxaqueca)...">
+      <input type="search" id="u6_rx_q" value="${ctx.esc(ctx.STATE.filterText)}" placeholder="Filtrar receita auditada por condição ou fármaco (ex.: oma, asma, pac, itu, dengue, sífilis, gonorreia, pep, esquistossomose)...">
     </div>
     <div class="rx-grid">
       ${list.length ? list.map(x => `
         <div class="tpl-box" id="${x.id}">
-          <div class="tpl-head">
-            <b>${ctx.esc(x.title)} <span class="${(x.cat==='sus'||x.cat==='ped')?'tag-sus':'tag-priv'}">${ctx.esc(x.src)}</span></b>
+          <div class="tpl-head" style="flex-wrap:wrap;">
+            <b>${ctx.esc(x.title)} <span class="tag-sus">${ctx.esc(x.src)}</span></b>
             <div class="tpl-acts">
               <button class="btn-copy" onclick="doCopy(${ctx.regCopy(x.text, x.title + ' copiada!')})">Copiar</button>
-              <button class="btn-copy" onclick="doPrintRx(${ctx.regPrint(x.title, x.text)})">Imprimir</button>
+              <button class="btn-copy" onclick="doPrintRx(${ctx.regPrint('RECEITUÁRIO MÉDICO', x.text)})">Imprimir</button>
               <button class="btn-outline btn-sm" data-action="send-rx-json" data-src="${ctx.esc(x.title)}" data-items="${ctx.esc(JSON.stringify([x.text]))}">+ Ficha</button>
             </div>
           </div>
+          ${x.nota ? `<div class="muted" style="background:var(--zebra);border-left:3px solid var(--banner-bd);padding:6px 9px;border-radius:6px;margin-bottom:8px;font-size:12px;"><strong>💡 Nota Clínica (não sai na impressão):</strong> ${ctx.esc(x.nota)}</div>` : ''}
           <div class="tpl-pre">${ctx.badgeText(x.text)}</div>
         </div>`).join('') : '<div class="card">Nenhuma prescrição encontrada para este filtro.</div>'}
     </div>`;
@@ -785,8 +816,9 @@ function handleAction(action, target, ctx){
 
   // --- AUDITOR REVERSO: 1. VO ---
   if (action === 'u6-run-audit-vo') {
-    const gIn = valN('aud_g');
-    const kg = gIn > 0 ? gIn / 1000 : Math.max(0.4, valN('aud_kg'));
+    const gIn = valN('aud_g'), kgIn = valN('aud_kg');
+    if (gIn <= 0 && kgIn <= 0) { ctx.toast('Informe o Peso do paciente (kg ou gramas) no topo do Auditor.'); return true; }
+    const kg = gIn > 0 ? gIn / 1000 : kgIn;
     const faixa = valS('aud_faixa');
     const ageMonthsMap = { rn7:0.1, rn28:0.5, lact2:1.5, lact5:4, lact23:12, pre4:36, cri12:96, adol:180 };
     const ageM = ageMonthsMap[faixa] ?? 24;
@@ -878,8 +910,9 @@ function handleAction(action, target, ctx){
 
   // --- AUDITOR REVERSO: 2. EV / IM ---
   if (action === 'u6-run-audit-ev') {
-    const gIn = valN('aud_g');
-    const kg = gIn > 0 ? gIn / 1000 : Math.max(0.4, valN('aud_kg'));
+    const gIn = valN('aud_g'), kgIn = valN('aud_kg');
+    if (gIn <= 0 && kgIn <= 0) { ctx.toast('Informe o Peso do paciente (kg ou gramas) no topo do Auditor.'); return true; }
+    const kg = gIn > 0 ? gIn / 1000 : kgIn;
     const faixa = valS('aud_faixa');
     const isRN7 = faixa === 'rn7';
     const isRN = isRN7 || faixa === 'rn28';
@@ -952,8 +985,9 @@ function handleAction(action, target, ctx){
 
   // --- AUDITOR REVERSO: 3. BOMBAS DE INFUSÃO (BIC) ---
   if (action === 'u6-run-audit-bic') {
-    const gIn = valN('aud_g');
-    const kg = gIn > 0 ? gIn / 1000 : Math.max(0.4, valN('aud_kg'));
+    const gIn = valN('aud_g'), kgIn = valN('aud_kg');
+    if (gIn <= 0 && kgIn <= 0) { ctx.toast('Informe o Peso do paciente (kg ou gramas) no topo do Auditor.'); return true; }
+    const kg = gIn > 0 ? gIn / 1000 : kgIn;
     const d = REV_BIC_DB.find(x => x.id === valS('aud_bic_drug'));
     const amt = valN('aud_bic_amt');
     const vol = Math.max(1, valN('aud_bic_vol'));
@@ -1078,6 +1112,7 @@ function handleAction(action, target, ctx){
   }
 
   if (action === 'u6-calc-gaso') {
+    if (!valN('u6_g_ph') || !valN('u6_g_pco2') || !valN('u6_g_bic')) { ctx.toast('Informe pH, pCO₂ e HCO₃⁻ para interpretar a gasometria.'); return true; }
     const ph = valN('u6_g_ph'), pco2 = valN('u6_g_pco2'), bic = valN('u6_g_bic');
     const na = valN('u6_g_na'), cl = valN('u6_g_cl'), lac = valN('u6_g_lac'), alb = valN('u6_g_alb') || 4.0;
     const ca = valN('u6_g_ca'), pfRaw = valS('u6_g_pf');

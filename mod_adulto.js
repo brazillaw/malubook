@@ -11,7 +11,7 @@
         destacando a coluna exata do ClCr atual + Guia de Switch EV -> VO
    - 6. Psiquiatria de Emergência, PEP HIV, Violência Sexual, Mordeduras,
         Raiva (4 doses), Tétano & Animais Peçonhentos (Butantan / CIATox)
-   - 7. Central de Prescrições Prontas Adulto (92 Receitas: SUS/RENAME + Paloma)
+   - 7. Central de Prescrições Prontas Adulto (37 Receitas Auditadas SUS/PCDT-MS)
    ========================================================================= */
 (function(){
 'use strict';
@@ -26,7 +26,7 @@ const BLOCKS = [
       { id:'u3_enf_uti', ico:'🛏️', t:'4. Enfermaria, UTI, Insulina & FAST-HUG (18 Prot.)', s:'Prescrição Basal-Bolus NPH/Regular, FAST-HUG, IC, Cirrose/PBE, EH, LRA, TEV, Delirium e Dor', c:'purple', kw:'enfermaria uti adulto insulina hospitalar basal bolus nph regular fast hug soap evolucao cirurgica ic stevenson cirrose ascite pbe albumina encefalopatia hepatica lra kdigo aeiou anticoagulacao clostridioides delirium abstinencia paliativos morfina' },
       { id:'u3_atb_renal', ico:'🦠', t:'5. Antibióticos: Ajuste Renal Ao Vivo (ClCr) & Switch', s:'22 antimicrobianos/anticoagulantes com destaque automático pela faixa de ClCr atual', c:'amber', kw:'antibioticos ajuste renal clcr cockcroft gault creatinina vancomicina meropenem cefepime piperacilina tazobactam ciprofloxacino levofloxacino aciclovir enoxaparina switch vo' },
       { id:'u3_psiq_pep', ico:'🧠', t:'6. Psiquiatria, PEP, Mordeduras, Raiva & Peçonhentos', s:'Contenção química segura, risco suicídio, PEP 28d, Violência Sexual, Raiva/Tétano e Soros', c:'red', kw:'psiquiatria agitacao psicomotora haloperidol prometazina olanzapina suicidio panico pep hiv violencia sexual mordedura cao gato raiva tetano escorpiao aranha loxosceles jararaca cascavel coral' },
-      { id:'u3_rx_adulto', ico:'📝', t:'7. Prescrições Prontas Adulto (92 Receitas)', s:'Receitas SUS/RENAME + Clínica Geral/Paloma, ISTs, Verminoses e Anticoncepcionais p/ A4', c:'green', kw:'prescricoes prontas receitas adulto sus rename paloma covid ist verminoses anticoncepcional imprimir copiar' }
+      { id:'u3_rx_adulto', ico:'📝', t:'7. Prescrições Prontas Adulto (37 Auditadas)', s:'Receitas limpas p/ impressão: Respiratório/PAC, Clínica/ITU/Dengue, ISTs/PEP e Parasitoses MS', c:'green', kw:'prescricoes prontas receitas adulto sus rename pcdt ist sifilis gonorreia pep esquistossomose verminoses pac imprimir copiar' }
     ]
   }
 ];
@@ -105,24 +105,38 @@ function renderPortaAmb(ctx){
 
 // ===== 2. EMERGÊNCIAS PS & UPA ADULTO (22 PROTOCOLOS + DOSES AO VIVO PELO PESO!) =====
 function getAdultPsLiveDose(cond, A, ctx){
+  if (!A.hasKg) return '';
   const { F, R } = ctx;
   const kg = A.kg;
   if (cond.includes('Coronariana')) {
-    const tnk = kg < 60 ? '30 mg (6 mL)' : (kg < 70 ? '35 mg (7 mL)' : (kg < 80 ? '40 mg (8 mL)' : (kg < 90 ? '45 mg (9 mL)' : '50 mg (10 mL — teto)')));
-    const enoxSc = A.idade < 75 ? `30 mg EV bolus + ${R(Math.min(100,kg*1),0)} mg SC 12/12h` : `Sem bolus (≥75a): ${R(Math.min(75,kg*0.75),0)} mg SC 12/12h`;
-    return `Tenecteplase bolus p/ ${F(kg,0)} kg: ${tnk} | Enoxaparina (${A.clcr<30?'ClCr <30: 1 mg/kg 24/24h ou preferir HNF!':enoxSc})`;
+    const tnkBaseMg = kg < 60 ? 30 : (kg < 70 ? 35 : (kg < 80 ? 40 : (kg < 90 ? 45 : 50)));
+    if (!A.hasAge) {
+      return `Tenecteplase IAM p/ ${F(kg,0)} kg: <75a = ${tnkBaseMg} mg (${tnkBaseMg/5} mL) | ≥75a (50% STREAM!) = ${F(tnkBaseMg/2,1)} mg (${F(tnkBaseMg/10,1)} mL) — informe a IDADE acima p/ travar dose exata, Clopidogrel e Enoxaparina!`;
+    }
+    const is75 = A.idade >= 75;
+    const tnkMg = is75 ? (tnkBaseMg / 2) : tnkBaseMg;
+    const tnkMl = tnkMg / 5;
+    const tnkLbl = is75
+      ? `${F(tnkMg,1)} mg (${F(tnkMl,1)} mL — REDUZIDA 50% p/ ≥75a STREAM/SBC!)`
+      : `${tnkMg} mg (${tnkMl} mL)`;
+    const clopLbl = is75 ? 'Clopidogrel c/ lítico ≥75a: 75 mg s/ ataque' : 'Clopidogrel c/ lítico <75a: 300 mg VO';
+    const enoxSc = !is75
+      ? `30 mg EV bolus + ${R(Math.min(100,kg*1),0)} mg SC 12/12h (teto 100mg nas 2 1ªs)`
+      : `Sem bolus (≥75a): ${R(Math.min(75,kg*0.75),0)} mg SC 12/12h (teto 75mg nas 2 1ªs)`;
+    return `Tenecteplase IAM (${F(kg,0)} kg, ${A.idade}a): ${tnkLbl} | ${clopLbl} | Enoxaparina (${(A.hasClcr && A.clcr<30)?'ClCr <30: 1 mg/kg 24/24h s/ bolus ou preferir HNF!':enoxSc})`;
   }
   if (cond.includes('AVC Isquêmico')) {
     const altTot = Math.min(90, R(kg * 0.9, 1));
     const altBol = R(altTot * 0.1, 1);
     const altInf = R(altTot - altBol, 1);
-    return `Alteplase 0,9 mg/kg (teto 90 mg) p/ ${F(kg,0)} kg: Total ${F(altTot,1)} mg ➜ Bolus 10% = ${F(altBol,1)} mg EV em 1 min + Infusão 90% = ${F(altInf,1)} mg em 60 min`;
+    const tnkAvc = Math.min(25, R(kg * 0.25, 1));
+    return `Alteplase 0,9 mg/kg (teto 90 mg): Total ${F(altTot,1)} mg ➜ Bolus 10% (${F(altBol,1)} mg em 1m) + BIC 90% (${F(altInf,1)} mg em 60m) | OU Tenecteplase AVCi 0,25 mg/kg (TETO 25 mg!): ${F(tnkAvc,1)} mg (${F(tnkAvc/5,2)} mL) bolus EV`;
   }
   if (cond.includes('Sepse')) {
     return `Cristaloide 30 mL/kg = ${R(kg*30,0)} mL | Nora padrão (64 mcg/mL) 0,1 mcg/kg/min = ${F(0.1*kg*60/64,1)} mL/h | Vanco ataque 20 mg/kg = ${Math.min(2000,R(kg*20,0))} mg`;
   }
   if (cond.includes('Cetoacidose')) {
-    return `Hidratação 1ªh (15–20 mL/kg): ${R(kg*15,0)}–${R(kg*20,0)} mL SF 0,9% | Insulina Regular BIC (1 UI/mL) a 0,1 UI/kg/h = ${F(kg*0.1,1)} mL/h (${F(kg*0.1,1)} UI/h — checar K⁺ ≥3,3 antes!)`;
+    return `Hidratação 1ªh (15–20 mL/kg): ${R(kg*15,0)}–${R(kg*20,0)} mL SF 0,9% | Insulina Regular BIC (1 UI/mL) a 0,1 UI/kg/h = ${F(kg*0.1,1)} mL/h (SÓ iniciar se K⁺ ≥3,3! Se K⁺ <3,3: adiar insulina e repor KCl máx 10 mEq/h por veia periférica [≤40 mEq/L] ou 10–20 mEq/h em CVC c/ monitor ECG)`;
   }
   if (cond.includes('Convulsiva')) {
     const fenMg = Math.min(1500, R(kg * 20, 0));
@@ -167,7 +181,7 @@ function renderPsUpa(ctx){
           <div class="card-title">${ctx.esc(it.condicao)}</div>
           <button class="btn-copy" onclick="doCopy(${ctx.regCopy(copyStr, it.condicao + ' copiado!')})">📋 Copiar</button>
         </div>
-        ${live ? `<div class="kv-dose-live"><span class="kv-val">⚡ ${ctx.doseList(live)}</span><small>Calculado automaticamente para ${ctx.F(A.kg,1)} kg • ClCr ${ctx.F(A.clcr,1)} mL/min</small></div>` : ''}
+        ${live ? `<div class="kv-dose-live"><span class="kv-val">⚡ ${ctx.doseList(live)}</span><small>Calculado para ${ctx.F(A.kg,1)} kg${A.hasAge ? ' • '+A.idade+'a' : ''}${A.hasClcr ? ' • ClCr '+ctx.F(A.clcr,1)+' mL/min' : ''}</small></div>` : ''}
         <div class="kv-row kv-grid"><span class="kv-lbl">Critérios / Diagnóstico:</span><span class="kv-val">${ctx.esc(it.criterios)}</span></div>
         <div class="kv-row kv-grid"><span class="kv-lbl">Conduta Imediata:</span><span class="kv-val">${ctx.esc(it.conduta)}</span></div>
         <div class="kv-row kv-grid"><span class="kv-lbl">Medicações &amp; Doses:</span><span class="kv-val">${ctx.badgeText(it.meds)}</span></div>
@@ -194,17 +208,17 @@ function renderFluidosNa(ctx){
 
     ${tab === 'na' ? `
       <div class="card">
-        <h3>🧂 Calculadora de Correção Segura do Sódio — Fórmula de Adrogué-Madias (${F(A.kg,1)} kg)</h3>
+        <h3>🧂 Calculadora de Correção Segura do Sódio — Fórmula de Adrogué-Madias${A.hasKg ? ` (${F(A.kg,1)} kg)` : ''}</h3>
         <div class="form-grid-3">
           <div class="field"><label>Perfil Corporal (Água Corporal Total)</label>
             <select id="ad_na_act">
-              <option value="0.6">Homem Adulto (ACT = 0,6 × peso = ${F(A.kg*0.6,1)} L)</option>
-              <option value="0.5">Mulher Adulta / Homem Idoso (0,5 × peso = ${F(A.kg*0.5,1)} L)</option>
-              <option value="0.45">Mulher Idosa (0,45 × peso = ${F(A.kg*0.45,1)} L)</option>
+              <option value="0.6">Homem Adulto (ACT = 0,6 × peso${A.hasKg?` = ${F(A.kg*0.6,1)} L`:''})</option>
+              <option value="0.5">Mulher Adulta / Homem Idoso (0,5 × peso${A.hasKg?` = ${F(A.kg*0.5,1)} L`:''})</option>
+              <option value="0.45">Mulher Idosa (0,45 × peso${A.hasKg?` = ${F(A.kg*0.45,1)} L`:''})</option>
             </select>
           </div>
-          <div class="field"><label>Sódio Sérico Atual (mEq/L)</label><input type="number" step="1" id="ad_na_cur" value="118"></div>
-          <div class="field"><label>Variação Alvo em 24h (mEq/L — Seguro: 6 a 8!)</label><input type="number" step="1" min="2" max="10" id="ad_na_delta" value="6"></div>
+          <div class="field"><label>Sódio Sérico Atual (mEq/L)</label><input type="number" step="1" id="ad_na_cur" placeholder="Ex: 118"></div>
+          <div class="field"><label>Variação Alvo em 24h (mEq/L — Seguro: 6 a 8!)</label><input type="number" step="1" min="2" max="10" id="ad_na_delta" placeholder="Ex: 6"></div>
           <div class="field"><label>Solução Infundida</label>
             <select id="ad_na_sol">
               <option value="513">Salina Hipertônica NaCl 3% (513 mEq/L — Hiponatremia sintomática/SIADH)</option>
@@ -214,23 +228,23 @@ function renderFluidosNa(ctx){
               <option value="0">Soro Glicosado 5% / Água Livre (0 mEq/L — Hipernatremia pura)</option>
             </select>
           </div>
-          <div class="field"><label>KCl Adicionado por Litro da Solução (mEq/L — opc.)</label><input type="number" step="5" id="ad_na_k" value="0" placeholder="K+ conta osmoticamente!"></div>
+          <div class="field"><label>KCl Adicionado por Litro da Solução (mEq/L — opc.)</label><input type="number" step="5" id="ad_na_k" placeholder="0 (K+ conta osmoticamente!)"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u3-calc-adrogue">⚡ Calcular ΔNa por Litro, Volume 24h &amp; Vazão em Bomba (mL/h)</button>
         <div id="ad_na_out"></div>
       </div>
     ` : `
       <div class="card">
-        <h3>💧 Hidratação Basal Venosa Adulto (${F(A.kg,1)} kg) &amp; Conversor de Gotejamento</h3>
-        <div class="alert blue" style="margin-top:0;">
+        <h3>💧 Hidratação Basal Venosa Adulto &amp; Conversor de Gotejamento</h3>
+        ${A.hasKg ? `<div class="alert blue" style="margin-top:0;">
           <strong>Necessidade Basal Diária (${F(A.kg,1)} kg):</strong><br>
           • <b>Idoso / IC / DRC não oligúrica (25 mL/kg/d):</b> <b>${vol25} mL/24h</b> (~${F(vol25/24,1)} mL/h)<br>
           • <b>Adulto Padrão em Jejum (30 mL/kg/d):</b> <b>${vol30} mL/24h</b> (~${F(vol30/24,1)} mL/h) + ~1 mEq/kg/d de Na⁺ e 0,5–1 mEq/kg/d de K⁺<br>
           • <b>Febre / Perdas aumentadas (35 mL/kg/d):</b> <b>${vol35} mL/24h</b> (~${F(vol35/24,1)} mL/h)
-        </div>
+        </div>` : `<div class="alert amber" style="margin-top:0;"><strong>⚠️ Informe o Peso Real (kg) na barra acima</strong> para calcular o volume basal de 24 horas (25–35 mL/kg/dia).</div>`}
         <div class="form-grid-3">
-          <div class="field"><label>Volume do Frasco / Esquema (mL)</label><input type="number" step="50" id="gt_vol" value="1000"></div>
-          <div class="field"><label>Tempo de Infusão (horas)</label><input type="number" step="0.5" id="gt_h" value="8"></div>
+          <div class="field"><label>Volume do Frasco / Esquema (mL)</label><input type="number" step="50" id="gt_vol" placeholder="Ex: 1000"></div>
+          <div class="field"><label>Tempo de Infusão (horas)</label><input type="number" step="0.5" id="gt_h" placeholder="Ex: 8"></div>
           <div class="field" style="justify-content:flex-end;"><button class="btn-primary" data-action="u3-calc-gotejo">⏱️ Converter Gotas/min</button></div>
         </div>
         <div id="gt_out"></div>
@@ -282,7 +296,7 @@ function renderEnfUti(ctx){
     </div>
 
     ${tab === 'ins' ? `
-      <div class="tpl-box">
+      ${A.hasKg ? `<div class="tpl-box">
         <div class="tpl-head">
           <b>🩸 Prescrição Pronta — Insulinoterapia Hospitalar Basal-Bolus (SBD / ADA)</b>
           <div class="tpl-acts">
@@ -291,7 +305,7 @@ function renderEnfUti(ctx){
           </div>
         </div>
         <div class="tpl-pre">${esc(rxInsulina)}</div>
-      </div>
+      </div>` : `<div class="alert amber" style="margin-top:0;"><strong>⚠️ Preencha o Peso Real (kg) na barra acima</strong> para gerar a prescrição hospitalar Basal-Bolus (NPH/Glargina + Regular + Escala de Correção) sem doses fictícias.</div>`}
 
       <div class="card">
         <h3>📋 Checklist Sistemático de Prescrição Diária (FAST-HUG Adaptado Enfermaria &amp; UTI)</h3>
@@ -317,12 +331,14 @@ function renderEnfUti(ctx){
       </div>
       ${g3.filter(x => !q || JSON.stringify(x).toLowerCase().includes(q)).map((it, idx) => {
         let live = '';
-        if (it.condicao.includes('Ascite & PBE')) {
+        if (A.hasKg && it.condicao.includes('Ascite & PBE')) {
           live = `Albumina Humana 20% (frasco 50 mL = 10 g) na PBE p/ ${F(A.kg,0)} kg: D1 (1,5 g/kg, teto 100g) = ${Math.min(100,R(A.kg*1.5,0))} g (${Math.ceil(Math.min(100,A.kg*1.5)/10)} frascos) | D3 (1,0 g/kg, teto 100g) = ${Math.min(100,R(A.kg*1.0,0))} g (${Math.ceil(Math.min(100,A.kg*1.0)/10)} frascos)`;
-        } else if (it.condicao.includes('Anticoagulação Plena')) {
-          live = A.clcr >= 30
-            ? `Enoxaparina Plena (ClCr ${F(A.clcr,0)} ≥30): ${R(A.kg*1,0)} mg SC de 12/12h`
-            : `⚠️ ClCr ${F(A.clcr,1)} <30 mL/min: EVITAR Enoxaparina plena 12/12h! Preferir HNF em BIC (ataque 80 UI/kg = ${R(A.kg*80,0)} UI + 18 UI/kg/h = ${R(A.kg*18,0)} UI/h guiada por TTPa 6/6h) + Varfarina`;
+        } else if (A.hasKg && it.condicao.includes('Anticoagulação Plena')) {
+          live = !A.hasClcr
+            ? `Enoxaparina p/ ${F(A.kg,0)} kg (se ClCr ≥30): ${R(A.kg*1,0)} mg SC 12/12h (informe Idade + Creatinina acima p/ checar trava renal!)`
+            : (A.clcr >= 30
+                ? `Enoxaparina Plena (ClCr ${F(A.clcr,0)} ≥30): ${R(A.kg*1,0)} mg SC de 12/12h`
+                : `⚠️ ClCr ${F(A.clcr,1)} <30 mL/min: EVITAR Enoxaparina plena 12/12h! Preferir HNF em BIC (ataque 80 UI/kg = ${R(A.kg*80,0)} UI + 18 UI/kg/h = ${R(A.kg*18,0)} UI/h guiada por TTPa 6/6h) + Varfarina`);
         }
         const copyStr = `${it.condicao}\n${live ? '• Dose ('+A.kg+'kg): '+live+'\n' : ''}• Critérios: ${it.criterios}\n• Conduta SUS: ${it.sus}\n• Particular/Avançado: ${it.particular}\n• Cuidados/Alta: ${it.cuidados}\n• Exames: ${it.exames}`;
         return `<div class="card" id="u3-g3-${idx}">
@@ -345,18 +361,18 @@ function renderEnfUti(ctx){
 function renderAtbRenal(ctx){
   const A = ctx.getAd();
   const q = (ctx.STATE.filterText || '').toLowerCase();
+  const hasClcr = Boolean(A.hasClcr);
   const clcr = A.clcr;
-  // Determina qual coluna destacar para o ClCr atual: 1 (>50), 2 (30-50), 3 (10-29), 4 (<10/HD)
-  const activeCol = clcr > 50 ? 1 : (clcr >= 30 ? 2 : (clcr >= 10 ? 3 : 4));
-  const faixaLbl = clcr > 50 ? 'ClCr > 50 mL/min (Função preservada/leve)' : (clcr >= 30 ? 'ClCr 30–50 mL/min (Disfunção moderada)' : (clcr >= 10 ? 'ClCr 10–29 mL/min (Disfunção grave!)' : 'ClCr < 10 mL/min ou Hemodiálise'));
+  const activeCol = !hasClcr ? 0 : (clcr > 50 ? 1 : (clcr >= 30 ? 2 : (clcr >= 10 ? 3 : 4)));
+  const faixaLbl = !hasClcr ? '' : (clcr > 50 ? 'ClCr > 50 mL/min (Função preservada/leve)' : (clcr >= 30 ? 'ClCr 30–50 mL/min (Disfunção moderada)' : (clcr >= 10 ? 'ClCr 10–29 mL/min (Disfunção grave!)' : 'ClCr < 10 mL/min ou Hemodiálise')));
 
   const filtered = ATB_RENAL_DB.filter(r => !q || r.join(' ').toLowerCase().includes(q));
 
   return `
     ${ctx.renderAdBar('compact')}
-    <div class="alert ${activeCol >= 3 ? 'red' : (activeCol === 2 ? 'amber' : 'green')}" style="margin-top:0;">
+    ${hasClcr ? `<div class="alert ${activeCol >= 3 ? 'red' : (activeCol === 2 ? 'amber' : 'green')}" style="margin-top:0;">
       <strong>🎯 Faixa Renal Atual do Paciente (Cockcroft-Gault: ${ctx.F(clcr, 1)} mL/min):</strong> <strong>${faixaLbl}</strong> — A coluna correspondente está destacada automaticamente na tabela abaixo!
-    </div>
+    </div>` : `<div class="alert blue" style="margin-top:0;"><strong>💡 Destaque Automático por ClCr:</strong> Preencha <b>Peso + Idade + Creatinina</b> na barra acima para calcular o Cockcroft-Gault e destacar automaticamente a coluna de dose do paciente.</div>`}
     <div class="filter-bar">
       <input type="search" id="u3_atb_q" value="${ctx.esc(ctx.STATE.filterText)}" placeholder="Filtrar fármaco (ex.: meropenem, cefepime, vancomicina, piperacilina, ciprofloxacino, aciclovir, enoxaparina)...">
     </div>
@@ -435,49 +451,60 @@ function renderPsiqPep(ctx){
     ${renderAnexoSec(sec)}`;
 }
 
-// ===== 7. PRESCRIÇÕES PRONTAS ADULTO (92 RECEITAS) =====
+// ===== 7. PRESCRIÇÕES PRONTAS ADULTO (AUDITADAS SUS / RENAME / PCDT-MS) =====
 function renderRxAdulto(ctx){
   const K = window.KIT || {};
-  const susList = K.g1_rx_adulto || [];
-  const palList = K.paloma_rx || [];
-  const s = ctx.subTab.u3_rx_adulto || 'all';
+  const rxAll = K.g1_rx_adulto || [];
+  const validCats = ['all', 'resp', 'clin', 'ist', 'verm'];
+  const rawS = ctx.subTab.u3_rx_adulto || 'all';
+  const s = validCats.includes(rawS) ? rawS : 'all';
   const q = (ctx.STATE.filterText || '').toLowerCase();
 
-  const combined = [];
-  if (s === 'all' || s === 'sus') susList.forEach((x,i) => combined.push({ title:x.title, text:x.text, src:'SUS / RENAME', cat:'sus', id:'u3-rx-sus-'+i }));
-  if (s !== 'sus') {
-    palList.forEach((x,i) => {
-      if (s === 'all' || x.cat === s) combined.push({ title:x.title, text:x.text, src:'Clínica / Paloma', cat:x.cat, id:'u3-rx-pal-'+i });
-    });
-  }
-  const list = combined.filter(x => !q || x.title.toLowerCase().includes(q) || x.text.toLowerCase().includes(q));
+  const catLabel = {
+    resp: 'Resp / ORL / PAC',
+    clin: 'Clínica / ITU / Dor',
+    ist:  'ISTs & PEP (PCDT-MS)',
+    verm: 'Parasitoses (MS)'
+  };
+  const countCat = (c) => rxAll.filter(x => (x.cat || 'clin') === c).length;
+
+  const list = rxAll.map((x, i) => ({
+    title: x.title,
+    text: x.text,
+    nota: x.nota || '',
+    cat: x.cat || 'clin',
+    src: catLabel[x.cat] || 'SUS / RENAME',
+    id: 'u3-rx-sus-' + i
+  })).filter(x => (s === 'all' || x.cat === s) && (!q || x.title.toLowerCase().includes(q) || x.text.toLowerCase().includes(q) || x.nota.toLowerCase().includes(q)));
 
   return `
+    <div class="alert green" style="margin-top:0;">
+      <strong>✅ Receitas Auditadas &amp; Prontas para Entregar:</strong> Cada modelo contém <strong>um único esquema terapêutico limpo</strong> (sem medicamentos duplicados e sem notas médicas internas na folha impressa). As observações clínicas aparecem apenas na tela para apoio à decisão.
+    </div>
     <div class="subtabs">
-      <button class="subtab ${s==='all'?'active':''}" data-subtab="u3_rx_adulto:all">Todas (${susList.length + palList.length})</button>
-      <button class="subtab ${s==='sus'?'active':''}" data-subtab="u3_rx_adulto:sus">🏥 SUS / RENAME (${susList.length})</button>
-      <button class="subtab ${s==='paloma'?'active':''}" data-subtab="u3_rx_adulto:paloma">Clínica Geral (${palList.filter(x=>x.cat==='paloma').length})</button>
-      <button class="subtab ${s==='covid'?'active':''}" data-subtab="u3_rx_adulto:covid">Sínd. Gripal / EF (${palList.filter(x=>x.cat==='covid').length})</button>
-      <button class="subtab ${s==='ist'?'active':''}" data-subtab="u3_rx_adulto:ist">ISTs &amp; PEP (${palList.filter(x=>x.cat==='ist').length})</button>
-      <button class="subtab ${s==='verm'?'active':''}" data-subtab="u3_rx_adulto:verm">Verminoses (${palList.filter(x=>x.cat==='verm').length})</button>
-      <button class="subtab ${s==='aco'?'active':''}" data-subtab="u3_rx_adulto:aco">Anticoncepcionais</button>
+      <button class="subtab ${s==='all'?'active':''}" data-subtab="u3_rx_adulto:all">Todas (${rxAll.length})</button>
+      <button class="subtab ${s==='resp'?'active':''}" data-subtab="u3_rx_adulto:resp">🫁 Resp, ORL &amp; PAC (${countCat('resp')})</button>
+      <button class="subtab ${s==='clin'?'active':''}" data-subtab="u3_rx_adulto:clin">🩺 Clínica, Dor, ITU &amp; Pele (${countCat('clin')})</button>
+      <button class="subtab ${s==='ist'?'active':''}" data-subtab="u3_rx_adulto:ist">🛡️ ISTs &amp; PEP (${countCat('ist')})</button>
+      <button class="subtab ${s==='verm'?'active':''}" data-subtab="u3_rx_adulto:verm">🔬 Parasitoses &amp; Esquistossomose (${countCat('verm')})</button>
     </div>
     <div class="filter-bar">
-      <input type="search" id="u3_rx_q" value="${ctx.esc(ctx.STATE.filterText)}" placeholder="Filtrar receita (ex.: has, dm2, sinusite, cistite, dengue, enxaqueca, herpes, gota, hemorroida, sífilis)...">
+      <input type="search" id="u3_rx_q" value="${ctx.esc(ctx.STATE.filterText)}" placeholder="Filtrar receita auditada (ex.: pac, alergia, sinusite, cistite, dengue, enxaqueca, zoster, sífilis, gonorreia, pep, esquistossomose)...">
     </div>
     <div class="rx-grid">
       ${list.length ? list.map(x => `
         <div class="tpl-box" id="${x.id}">
-          <div class="tpl-head">
-            <b>${ctx.esc(x.title)} <span class="${x.cat==='sus'?'tag-sus':'tag-priv'}">${ctx.esc(x.src)}</span></b>
+          <div class="tpl-head" style="flex-wrap:wrap;">
+            <b>${ctx.esc(x.title)} <span class="tag-sus">${ctx.esc(x.src)}</span></b>
             <div class="tpl-acts">
               <button class="btn-copy" onclick="doCopy(${ctx.regCopy(x.text, x.title+' copiada!')})">Copiar</button>
-              <button class="btn-copy" onclick="doPrintRx(${ctx.regPrint(x.title, x.text)})">Imprimir</button>
+              <button class="btn-copy" onclick="doPrintRx(${ctx.regPrint('RECEITUÁRIO MÉDICO', x.text)})">Imprimir</button>
               <button class="btn-outline btn-sm" data-action="send-rx-json" data-src="${ctx.esc(x.title)}" data-items="${ctx.esc(JSON.stringify([x.text]))}">+ Ficha</button>
             </div>
           </div>
+          ${x.nota ? `<div class="muted" style="background:var(--zebra);border-left:3px solid var(--banner-bd);padding:6px 9px;border-radius:6px;margin-bottom:8px;font-size:12px;"><strong>💡 Nota Clínica (não sai na impressão):</strong> ${ctx.esc(x.nota)}</div>` : ''}
           <div class="tpl-pre">${ctx.badgeText(x.text)}</div>
-        </div>`).join('') : '<div class="card">Nenhuma receita encontrada.</div>'}
+        </div>`).join('') : '<div class="card">Nenhuma receita encontrada para este filtro.</div>'}
     </div>`;
 }
 
@@ -516,9 +543,11 @@ function handleAction(action, target, ctx){
   // --- ADROGUÉ-MADIAS COMPLETA ---
   if (action === 'u3-calc-adrogue') {
     const A = ctx.getAd();
+    if (!A.hasKg) { ctx.toast('Informe o Peso Real (kg) na barra acima antes de calcular Adrogué-Madias.'); return true; }
+    const naCur = valN('ad_na_cur');
+    if (!naCur || naCur < 90 || naCur > 210) { ctx.toast('Informe o Sódio Sérico Atual (mEq/L).'); return true; }
     const actFrac = parseFloat(valS('ad_na_act')) || 0.6;
     const act = A.kg * actFrac;
-    const naCur = valN('ad_na_cur') || 118;
     const meta24 = Math.max(1, valN('ad_na_delta') || 6);
     const naInf = parseFloat(valS('ad_na_sol'));
     const kInf = valN('ad_na_k') || 0;
@@ -556,8 +585,8 @@ function handleAction(action, target, ctx){
 
   // --- CONVERSOR DE GOTEJAMENTO ---
   if (action === 'u3-calc-gotejo') {
-    const vol = Math.max(10, valN('gt_vol'));
-    const h = Math.max(0.25, valN('gt_h'));
+    const vol = valN('gt_vol'), h = valN('gt_h');
+    if (vol <= 0 || h <= 0) { ctx.toast('Informe o Volume (mL) e o Tempo de Infusão (horas).'); return true; }
     const mlh = vol / h;
     const macroGtsMin = vol / (h * 3);
     const microGtsMin = mlh;
@@ -599,6 +628,15 @@ function searchItems(){
       snip:it.criterios.slice(0, 110),
       kw:`enfermaria uti adulto ${it.condicao} ${it.sus}`.toLowerCase(),
       onSelect(c){ c.subTab.u3_enf_uti = 'prot'; c.STATE.filterText = ''; c.openModule('u3','u3_enf_uti'); }
+    });
+  });
+  (K.g1_rx_adulto || []).forEach((rx, i) => {
+    items.push({
+      kind:'mod', modId:'u3_rx_adulto', anchor:'u3-rx-sus-'+i,
+      title:`Receita Adulto — ${rx.title}`,
+      snip:(rx.nota || rx.text).slice(0, 110),
+      kw:`receita prescricao adulto ${rx.title} ${rx.cat||''} ${rx.nota||''}`.toLowerCase(),
+      onSelect(c){ c.subTab.u3_rx_adulto = 'all'; c.STATE.filterText = ''; c.openModule('u3','u3_rx_adulto'); }
     });
   });
   items.push(

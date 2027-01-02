@@ -187,13 +187,20 @@ function neoQuickHeader(ctx){
   const ageH = ctx.ptAgeHours();
   const ageD = Math.floor(ageH / 24);
   const p = ctx.activePt();
+  const hasDiasIn = Boolean(p && p.dob) || String(ctx.STATE.ped.dias).trim() !== '';
+  const summaryParts = [p ? ctx.esc(p.name) : 'Modo Avulso'];
+  if (wG > 0) summaryParts.push(`<strong>${wG} g (${ctx.F(wKg,2)} kg)</strong>`);
+  if (ig > 0) summaryParts.push(`<strong>IG ${ig} sem</strong>`);
+  if (hasDiasIn) summaryParts.push(`<strong>Idade: ${ageD}d (${ageH}h)</strong>`);
+  if (wG <= 0) summaryParts.push('<span style="color:#FDE68A;font-weight:700;">⚠️ Digite Peso (g) e IG ao lado p/ calcular doses</span>');
+
   return `<div class="patient-bar ped" style="padding:10px 14px;margin-bottom:12px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div><strong>👶 RN Base:</strong> ${p ? ctx.esc(p.name) : 'Modo Avulso'} • <strong>${wG} g (${ctx.F(wKg,2)} kg)</strong> • <strong>IG ${ig} sem</strong> • <strong>Idade: ${ageD}d (${ageH}h)</strong></div>
+      <div><strong>👶 RN Base:</strong> ${summaryParts.join(' • ')}</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <label style="font-size:12px;font-weight:700;color:var(--muted);">Peso (g): <input type="number" step="20" data-live="ped.g" value="${wG}" style="width:84px;height:32px;padding:0 7px;border:1px solid var(--border);border-radius:6px;font-weight:800;"></label>
-        <label style="font-size:12px;font-weight:700;color:var(--muted);">IG (s): <input type="number" min="22" max="42" data-live="ped.igSem" value="${ig}" style="width:62px;height:32px;padding:0 7px;border:1px solid var(--border);border-radius:6px;font-weight:800;"></label>
-        <label style="font-size:12px;font-weight:700;color:var(--muted);">Dias: <input type="number" min="0" max="28" data-live="ped.dias" value="${Math.min(28,ageD)}" style="width:58px;height:32px;padding:0 7px;border:1px solid var(--border);border-radius:6px;font-weight:800;"></label>
+        <label style="font-size:12px;font-weight:700;color:#E2E8F0;">Peso (g): <input type="number" step="20" placeholder="Ex: 3100" data-live="ped.g" value="${wG > 0 ? wG : ''}" style="width:88px;height:32px;padding:0 7px;border:1px solid var(--border);border-radius:6px;font-weight:800;"></label>
+        <label style="font-size:12px;font-weight:700;color:#E2E8F0;">IG (s): <input type="number" min="22" max="42" placeholder="39" data-live="ped.igSem" value="${ig > 0 ? ig : ''}" style="width:64px;height:32px;padding:0 7px;border:1px solid var(--border);border-radius:6px;font-weight:800;"></label>
+        <label style="font-size:12px;font-weight:700;color:#E2E8F0;">Dias: <input type="number" min="0" max="28" placeholder="0–28" data-live="ped.dias" value="${hasDiasIn ? Math.min(28,ageD) : ''}" style="width:62px;height:32px;padding:0 7px;border:1px solid var(--border);border-radius:6px;font-weight:800;"></label>
       </div>
     </div>
   </div>`;
@@ -203,24 +210,31 @@ function neoQuickHeader(ctx){
 function render(modId, ctx){
   const { F, R, esc, valN, valS } = ctx;
   const wG = ctx.ptWeightG();
+  const hasNeoW = wG > 0;
   const kg = wG / 1000;
   const ig = ctx.ptIgW();
+  const hasNeoIg = ig > 0;
   const ageH = ctx.ptAgeHours();
   const ageD = Math.floor(ageH / 24);
   const hdr = neoQuickHeader(ctx);
+  const needNeoWeightCard = `<div class="alert amber" style="margin-top:0;"><strong>🛡️ Segurança Neonatal (Modo Avulso):</strong> Preencha o <b>Peso (g)</b>${!hasNeoIg ? ' e a <b>IG (semanas)</b>' : ''} na barra neonatal acima para exibir doses, volumes e parâmetros calculados.</div>`;
+  const weightRequiredMods = ['neo_pcr_cvu','neo_torchs','neo_atb','neo_glicemia','neo_surfactante_cafeina','neo_vm_hppn','neo_ehi_hipotermia'];
+  if (!hasNeoW && weightRequiredMods.includes(modId)) {
+    return hdr + needNeoWeightCard;
+  }
 
   // 1. RECEPÇÃO & PROFILAXIAS EM SALA DE PARTO
   if (modId === 'neo_recepcao') {
-    const vitKMg = wG > 1500 ? '1,0 mg (0,1 mL da ampola 10 mg/mL)' : '0,5 mg (0,05 mL da ampola 10 mg/mL)';
+    const vitKMg = !hasNeoW ? '(≤1.500 g: 0,5 mg = 0,05 mL | >1.500 g: 1,0 mg = 0,1 mL da amp 10 mg/mL)' : (wG > 1500 ? '1,0 mg (0,1 mL da ampola 10 mg/mL)' : '0,5 mg (0,05 mL da ampola 10 mg/mL)');
     return hdr + ctx.renderChecklist('sala', [
       'Briefing pré-parto concluído: idade gestacional, líquido amniótico, sorologias maternas (HIV, VDRL, HBsAg, GBS), temperatura da sala 23–25°C e material de VPP testado',
       'Avaliação rápida da vitalidade ao nascer (3 perguntas PRN-SBP 2026): Gestação ≥ 34 sem? Respira ou chora? Tônus muscular em flexão?',
       'Clampeamento oportuno do cordão umbilical ≥ 60 SEGUNDOS em TODO RN com boa vitalidade (termo e pré-termo — PRN-SBP Junho/2026!) + contato pele-a-pele imediato e estímulo à amamentação na 1ª hora',
-      `Vitamina K1 (Fitomenadiona 10 mg/mL) IM no vasto lateral: para ${wG} g ➜ aplicar ${vitKMg} (previne Doença Hemorrágica do RN precoce, clássica e tardia!)`,
+      `Vitamina K1 (Fitomenadiona 10 mg/mL) IM no vasto lateral: ${hasNeoW ? 'para '+wG+' g ➜ aplicar ' : ''}${vitKMg} (previne Doença Hemorrágica do RN precoce, clássica e tardia!)`,
       'Profilaxia da Oftalmia Neonatal (em até 1–4h): Iodopovidona 2,5% colírio (1 gota em cada saco conjuntival) OU Eritromicina 0,5% pomada (ou Nitrato de Prata 1% se único disponível)',
       'Vacina Hepatite B recombinante (0,5 mL IM no vasto lateral contralateral) nas primeiras 12 a 24 horas (se mãe HBsAg+: aplicar também IGHAHB 0,5 mL IM até 12h!)',
       'Identificação pulseira dupla (mãe e RN), antropometria completa (PN, Comprimento, PC, PT), exame físico sumário (palato, clavículas, ânus pérvio, coluna, pulsos femorais) e tipagem sanguínea/Coombs de cordão se mãe O ou Rh negativo'
-    ], `Recepção & Profilaxias em Sala de Parto (${wG} g • IG ${ig}s)`);
+    ], `Recepção & Profilaxias em Sala de Parto${hasNeoW ? ` (${wG} g${hasNeoIg?' • IG '+ig+'s':''})` : ''}`);
   }
 
   // 2. BOLETIM DE APGAR
@@ -250,12 +264,12 @@ function render(modId, ctx){
       <div class="card-head" style="flex-wrap:wrap;">
         <h3>Reanimação Neonatal — Diretriz Oficial PRN-SBP (Junho de 2026)</h3>
       </div>
-      <div class="alert ${isLt34 ? 'red' : 'blue'}" style="margin-top:0;">
+      ${(hasNeoW && hasNeoIg) ? `<div class="alert ${isLt34 ? 'red' : 'blue'}" style="margin-top:0;">
         <strong>🎯 PARÂMETROS CALCULADOS PARA IG ${ig} SEMANAS E ${wG} g (CORTE OFICIAL 2026 = 34 SEMANAS!):</strong><br>
         • <strong>FiO₂ Inicial na VPP:</strong> <strong><u>${isLt34 ? '60% (todo RN < 34 semanas inicia VPP com FiO₂ 60%!)' : '21% — Ar ambiente (RN ≥ 34 semanas inicia VPP com 21%; se intubado, considerar 60% e titular!)'}</u></strong><br>
         • <strong>Aquecimento inicial:</strong> ${isLt34 ? `Saco plástico transparente de polietileno <b>SEM SECAR</b> + touca dupla${wG<1000?' + <b>COLCHÃO TÉRMICO QUÍMICO</b>':''} + sala 23–25°C!` : 'Recepcionar em campos aquecidos, secar corpo e cabeça e desprezar campos úmidos.'}<br>
         • <strong>TOT sem cuff:</strong> <b>${tot}</b> (fixação labial ~<b>${fix} cm</b>) • <strong>Lâmina reta:</strong> <b>nº ${wG<1500?'00 ou 0':'0 ou 1'}</b> • <strong>PIP/PEEP iniciais no ventilador em T:</strong> PIP 20–25 cmH₂O / PEEP 5 cmH₂O (40–60 vent/min).
-      </div>
+      </div>` : needNeoWeightCard}
 
       <div class="tbl-wrap"><table class="med-tbl">
         <thead><tr><th>Etapa PRN-SBP Junho/2026</th><th>Conduta Prática Auditada</th></tr></thead>
@@ -307,7 +321,7 @@ function render(modId, ctx){
         <div class="field"><label>Sexo &amp; Comprimento ao Nascer (cm — p/ Rohrer)</label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
             <select id="u1_cls_sex"><option value="M">Masculino</option><option value="F">Feminino</option></select>
-            <input type="number" step="0.5" id="u1_cls_comp" value="49" placeholder="Comp cm">
+            <input type="number" step="0.5" id="u1_cls_comp" value="" placeholder="Ex: 49 cm">
           </div>
         </div>
       </div>
@@ -335,8 +349,8 @@ function render(modId, ctx){
             <option value="alto" selected>ALTO RISCO (Sem pré-natal/TARV, TARV só na 2ª metade, CV ≥50 ou desconhecida no 3º trim, TR+ no parto, IST aguda ou má adesão)</option>
           </select>
         </div>
-        <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" min="22" max="42" id="hiv_ig" value="${ig}"></div>
-        <div class="field"><label>Peso ao Nascer (gramas)</label><input type="number" step="20" id="hiv_g" value="${wG}"></div>
+        <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" min="22" max="42" id="hiv_ig" value="${hasNeoIg ? ig : ''}" placeholder="Ex: 39"></div>
+        <div class="field"><label>Peso ao Nascer (gramas)</label><input type="number" step="20" id="hiv_g" value="${hasNeoW ? wG : ''}" placeholder="Ex: 3100"></div>
       </div>
       <div class="field"><label>Tolerância à Via Oral / Enteral</label>
         <select id="hiv_vo"><option value="sim">Aceita VO / Sonda (Soluções Orais — iniciar idealmente &le; 2–4h de vida!)</option><option value="nao">Dieta Zero / Instável grave (AZT Endovenoso 75% da dose oral!)</option></select>
@@ -490,11 +504,11 @@ function render(modId, ctx){
     return hdr + `<div class="card">
       <h3>☀️ Calculadora de Icterícia Neonatal — Curvas Oficiais AAP 2022 &amp; SBP (≥ 35s e Prematuros &lt; 35s)</h3>
       <div class="form-grid-3">
-        <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" min="24" max="42" id="ic_ig" value="${ig}"></div>
-        <div class="field"><label>Horas Exatas de Vida</label><input type="number" min="1" max="336" id="ic_h" value="${Math.max(24, Math.min(168, ageH))}"></div>
-        <div class="field"><label>Peso Atual / Nascimento (g)</label><input type="number" step="50" id="ic_g" value="${wG}"></div>
-        <div class="field"><label>Bilirrubina Total Sérica — BT (mg/dL)</label><input type="number" step="0.1" id="ic_bt" value="13.8"></div>
-        <div class="field"><label>Bilirrubina Direta — BD (mg/dL — opc.)</label><input type="number" step="0.1" id="ic_bd" value="0.4"></div>
+        <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" min="24" max="42" id="ic_ig" value="${hasNeoIg ? ig : ''}" placeholder="Ex: 38"></div>
+        <div class="field"><label>Horas Exatas de Vida</label><input type="number" min="1" max="336" id="ic_h" value="${ageH > 0 ? Math.min(336, ageH) : ''}" placeholder="Ex: 48"></div>
+        <div class="field"><label>Peso Atual / Nascimento (g)</label><input type="number" step="50" id="ic_g" value="${hasNeoW ? wG : ''}" placeholder="Ex: 3100"></div>
+        <div class="field"><label>Bilirrubina Total Sérica — BT (mg/dL)</label><input type="number" step="0.1" id="ic_bt" value="" placeholder="Ex: 13.8"></div>
+        <div class="field"><label>Bilirrubina Direta — BD (mg/dL — opc.)</label><input type="number" step="0.1" id="ic_bd" value="" placeholder="Ex: 0.4"></div>
         <div class="field"><label>Fator de Risco de Neurotoxicidade?</label>
           <select id="ic_risk">
             <option value="nao">NÃO (Coombs−, sem G6PD, Alb ≥3,0, estável)</option>
@@ -557,9 +571,9 @@ function render(modId, ctx){
       <h3>🧪 Policitemia Neonatal — Calculadora de Exsanguineotransfusão Parcial (Ht Venoso ≥ 65%)</h3>
       <p class="muted" style="margin-bottom:8px;">Confirmar sempre com <strong>Hematócrito VENOSO periférico</strong> (Ht capilar de calcanhar é 5–15% mais alto!). Indicar EST parcial com SF 0,9% se <strong>Ht venoso ≥ 65% COM sintomas</strong> (hipoglicemia, pletora/cianose, desconforto resp., letargia/tremor) ou <strong>Ht venoso ≥ 70% mesmo assintomático</strong>.</p>
       <div class="form-grid-3">
-        <div class="field"><label>Peso do RN (kg)</label><input type="number" step="0.05" id="pol_kg" value="${F(kg,2).replace(',','.')}"></div>
-        <div class="field"><label>Hematócrito Venoso Observado (%)</label><input type="number" step="1" id="pol_hto" value="71"></div>
-        <div class="field"><label>Hematócrito Alvo Desejado (%)</label><input type="number" step="1" id="pol_htd" value="55"></div>
+        <div class="field"><label>Peso do RN (kg)</label><input type="number" step="0.05" id="pol_kg" value="${hasNeoW ? F(kg,2).replace(',','.') : ''}" placeholder="Ex: 3.2"></div>
+        <div class="field"><label>Hematócrito Venoso Observado (%)</label><input type="number" step="1" id="pol_hto" value="" placeholder="Ex: 71"></div>
+        <div class="field"><label>Hematócrito Alvo Desejado (%)</label><input type="number" step="1" id="pol_htd" value="55" placeholder="Alvo: 55"></div>
       </div>
       <button class="btn-primary btn-block" data-action="u1-calc-policitemia">🧪 Calcular Volume de Troca com SF 0,9% (Alíquotas de 5 mL/kg)</button>
       <div id="u1_pol_out"></div>
@@ -635,9 +649,9 @@ function render(modId, ctx){
 
       <h4>Calculadora do Índice de Oxigenação — IO = (MAP × FiO₂%) ÷ PaO₂</h4>
       <div class="form-grid-3">
-        <div class="field"><label>Pressão Média de Vias Aéreas — MAP (cmH₂O)</label><input type="number" step="0.5" id="io_map" value="12"></div>
-        <div class="field"><label>FiO₂ Atual (% — ex: 80)</label><input type="number" step="1" min="21" max="100" id="io_fio2" value="80"></div>
-        <div class="field"><label>PaO₂ Arterial Pós-Ductal (mmHg)</label><input type="number" step="1" id="io_pao2" value="52"></div>
+        <div class="field"><label>Pressão Média de Vias Aéreas — MAP (cmH₂O)</label><input type="number" step="0.5" id="io_map" value="" placeholder="Ex: 12"></div>
+        <div class="field"><label>FiO₂ Atual (% — ex: 80)</label><input type="number" step="1" min="21" max="100" id="io_fio2" value="" placeholder="Ex: 80"></div>
+        <div class="field"><label>PaO₂ Arterial Pós-Ductal (mmHg)</label><input type="number" step="1" id="io_pao2" value="" placeholder="Ex: 52"></div>
       </div>
       <button class="btn-primary btn-block" data-action="u1-calc-io">📊 Calcular Índice de Oxigenação (Indicação de Óxido Nítrico / ECMO)</button>
       <div id="u1_io_out"></div>
@@ -646,13 +660,13 @@ function render(modId, ctx){
 
   // 18. TESTE DO CORAÇÃOZINHO, PGE1 & PCA
   if (modId === 'neo_cardio_pca') {
-    const pgeRate05 = F((0.05 * kg * 60) / 10, 2); // sol 10 mcg/mL (500 mcg em 50 mL)
-    const pgeRate01 = F((0.01 * kg * 60) / 10, 2);
+    const pgeRate05 = hasNeoW ? F((0.05 * kg * 60) / 10, 2) : '--';
+    const pgeRate01 = hasNeoW ? F((0.01 * kg * 60) / 10, 2) : '--';
     return hdr + `<div class="card">
       <h3>❤️ Triagem de Cardiopatias Críticas (Teste do Coraçãozinho 24–48h), PGE1 &amp; PCA</h3>
       <div class="form-grid">
-        <div class="field"><label>SpO₂ Membro Superior Direito — MSD (Pré-Ductal %)</label><input type="number" min="50" max="100" id="tc_msd" value="97"></div>
-        <div class="field"><label>SpO₂ Membro Inferior — MI (Pós-Ductal %)</label><input type="number" min="50" max="100" id="tc_mi" value="96"></div>
+        <div class="field"><label>SpO₂ Membro Superior Direito — MSD (Pré-Ductal %)</label><input type="number" min="50" max="100" id="tc_msd" value="" placeholder="Ex: 98"></div>
+        <div class="field"><label>SpO₂ Membro Inferior — MI (Pós-Ductal %)</label><input type="number" min="50" max="100" id="tc_mi" value="" placeholder="Ex: 96"></div>
       </div>
       <button class="btn-primary btn-block" data-action="u1-calc-coracao">❤️ Interpretar Teste do Coraçãozinho (Norma SBP / MS)</button>
       <div id="u1_tc_out"></div>
@@ -711,10 +725,10 @@ function render(modId, ctx){
       <h3>📊 Escore CRIB-II Oficial (Parry et al., Lancet 2003 — Prematuros ≤ 32 Semanas na 1ª Hora de UTIN)</h3>
       <div class="form-grid-3">
         <div class="field"><label>Sexo</label><select id="cb_sex"><option value="M">Masculino</option><option value="F">Feminino</option></select></div>
-        <div class="field"><label>IG ao Nascer (22 a 32 semanas)</label><input type="number" min="22" max="32" id="cb_ig" value="${Math.min(32, Math.max(22, ig))}"></div>
-        <div class="field"><label>Peso ao Nascer (gramas)</label><input type="number" step="10" id="cb_g" value="${Math.min(2200, wG)}"></div>
-        <div class="field"><label>Temperatura na Admissão à UTIN (°C)</label><input type="number" step="0.1" id="cb_temp" value="36.3"></div>
-        <div class="field"><label>Pior Base Excess na 1ª hora (mmol/L)</label><input type="number" step="0.5" id="cb_be" value="-5.0"></div>
+        <div class="field"><label>IG ao Nascer (22 a 32 semanas)</label><input type="number" min="22" max="32" id="cb_ig" value="${(hasNeoIg && ig<=32) ? Math.max(22, ig) : ''}" placeholder="22–32"></div>
+        <div class="field"><label>Peso ao Nascer (gramas)</label><input type="number" step="10" id="cb_g" value="${hasNeoW ? Math.min(2200, wG) : ''}" placeholder="Ex: 1100"></div>
+        <div class="field"><label>Temperatura na Admissão à UTIN (°C)</label><input type="number" step="0.1" id="cb_temp" value="" placeholder="Ex: 36.3"></div>
+        <div class="field"><label>Pior Base Excess na 1ª hora (mmol/L)</label><input type="number" step="0.5" id="cb_be" value="" placeholder="Ex: -5.0"></div>
       </div>
       <button class="btn-primary btn-block" data-action="u1-calc-crib2">📊 Calcular CRIB-II Oficial &amp; Risco Logístico de Mortalidade</button>
       <div id="u1_crib_out"></div>
@@ -726,8 +740,8 @@ function render(modId, ctx){
     return hdr + `<div class="card">
       <h3>🍼 Calculadora de Dieta Enteral do RN, Leite Humano Fortificado (FM85) &amp; Metas de NPT</h3>
       <div class="form-grid-3">
-        <div class="field"><label>Peso para Cálculo (kg)</label><input type="number" step="0.02" id="de_kg" value="${F(kg,2).replace(',','.')}"></div>
-        <div class="field"><label>Fase / Meta Enteral Atual (mL/kg/dia)</label><input type="number" step="5" id="de_mlkg" value="${wG<1500?20:80}"></div>
+        <div class="field"><label>Peso para Cálculo (kg)</label><input type="number" step="0.02" id="de_kg" value="${hasNeoW ? F(kg,2).replace(',','.') : ''}" placeholder="Ex: 1.45"></div>
+        <div class="field"><label>Fase / Meta Enteral Atual (mL/kg/dia)</label><input type="number" step="5" id="de_mlkg" value="" placeholder="Ex: 20 ou 80"></div>
         <div class="field"><label>Fracionamento das Dietas</label>
           <select id="de_freq">
             <option value="12" ${wG<1250?'selected':''}>De 2/2 horas (12× ao dia — &lt;1.250 g)</option>
@@ -926,12 +940,13 @@ function handleAction(action, target, ctx){
     const igDias = totalDays % 7;
 
     const sex = valS('u1_cls_sex') || 'M';
-    const comp = valN('u1_cls_comp') || 49;
+    const comp = valN('u1_cls_comp');
     const wG = ctx.ptWeightG();
+    if (wG <= 0) { ctx.toast('Informe o Peso do RN (g) na barra acima para classificar PIG/AIG/GIG.'); return true; }
     const refRow = IG21_P10_P90[sex][Math.max(24, Math.min(42, igSem))] || [2600, 3800];
     const clsPeso = wG < refRow[0] ? `PIG — Pequeno p/ IG (< P10: ${refRow[0]} g — vigiar hipoglicemia e policitemia!)` : (wG > refRow[1] ? `GIG — Grande p/ IG (> P90: ${refRow[1]} g — vigiar hipoglicemia e tocotraumatismo!)` : `AIG — Adequado p/ IG (entre P10 ${refRow[0]} g e P90 ${refRow[1]} g)`);
-    const rohrer = (wG * 100) / Math.pow(comp, 3);
-    const rohrerTxt = wG < refRow[0] ? ` • Índice Ponderal de Rohrer: ${F(rohrer,2)} (${rohrer < 2.25 ? 'PIG Assimétrico / Tardio — insuficiência placentária' : 'PIG Simétrico / Precoce — investigar TORCHS/genética!'})` : '';
+    const rohrer = comp > 0 ? (wG * 100) / Math.pow(comp, 3) : 0;
+    const rohrerTxt = (comp > 0 && wG < refRow[0]) ? ` • Índice Ponderal de Rohrer: ${F(rohrer,2)} (${rohrer < 2.25 ? 'PIG Assimétrico / Tardio — insuficiência placentária' : 'PIG Simétrico / Precoce — investigar TORCHS/genética!'})` : '';
 
     document.getElementById('u1_cap_out').innerHTML = `
       <div class="res-box" style="margin-top:12px;">
@@ -944,8 +959,8 @@ function handleAction(action, target, ctx){
   // 6. HIV NEONATAL AUDITADO (PCDT-MS)
   if (action === 'u1-calc-hiv') {
     const risco = valS('hiv_risco');
-    const ig = valN('hiv_ig') || 39;
-    const g = valN('hiv_g') || 3100;
+    const ig = valN('hiv_ig'), g = valN('hiv_g');
+    if (!ig || !g) { ctx.toast('Informe IG ao nascer (semanas) e Peso (gramas) para gerar a profilaxia HIV.'); return true; }
     const kg = g / 1000;
     const aceitaVo = valS('hiv_vo') === 'sim';
 
@@ -1013,7 +1028,9 @@ function handleAction(action, target, ctx){
     const mae = valS('sif_mae');
     const vdrl = valS('sif_vdrl');
     const ex = valS('sif_ex');
-    const wG = ctx.ptWeightG(), kg = wG / 1000, ageD = Math.floor(ctx.ptAgeHours() / 24);
+    const wG = ctx.ptWeightG();
+    if (wG <= 0) { ctx.toast('Informe o Peso do RN (g) no cabeçalho acima para calcular a dose de Penicilina.'); return true; }
+    const kg = wG / 1000, ageD = Math.floor(ctx.ptAgeHours() / 24);
     const dose50k = R(kg * 50000, 0);
 
     let tit = '', body = '', cls = 'amber';
@@ -1052,9 +1069,10 @@ function handleAction(action, target, ctx){
 
   // 11. ICTERÍCIA AAP 2022 / SBP
   if (action === 'u1-calc-bili') {
-    const ig = Math.max(24, Math.min(42, Math.round(valN('ic_ig') || 38)));
-    const h = Math.max(1, valN('ic_h') || 36);
-    const g = Math.max(400, valN('ic_g') || 3100);
+    if (!valN('ic_ig') || !valN('ic_h') || !valN('ic_g') || !valN('ic_bt')) { ctx.toast('Informe IG, Horas de vida, Peso (g) e Bilirrubina Total (mg/dL).'); return true; }
+    const ig = Math.max(24, Math.min(42, Math.round(valN('ic_ig'))));
+    const h = Math.max(1, valN('ic_h'));
+    const g = Math.max(400, valN('ic_g'));
     const kg = g / 1000;
     const bt = valN('ic_bt');
     const bd = valN('ic_bd');
@@ -1109,8 +1127,9 @@ function handleAction(action, target, ctx){
 
   // 14. POLICITEMIA — EST PARCIAL
   if (action === 'u1-calc-policitemia') {
+    if (!valN('pol_kg') || !valN('pol_hto') || !valN('pol_htd')) { ctx.toast('Informe Peso (kg), Hematócrito observado e Hematócrito alvo.'); return true; }
     const kg = Math.max(0.4, valN('pol_kg'));
-    const hto = valN('pol_hto'), htd = valN('pol_htd') || 55;
+    const hto = valN('pol_hto'), htd = valN('pol_htd');
     if (hto <= htd) { ctx.toast('O Ht observado deve ser maior que o Ht desejado.'); return true; }
     const volemia = kg < 2 ? 90 : 80;
     const volTroca = (kg * volemia * (hto - htd)) / hto;
@@ -1125,6 +1144,7 @@ function handleAction(action, target, ctx){
 
   // 17. ÍNDICE DE OXIGENAÇÃO
   if (action === 'u1-calc-io') {
+    if (!valN('io_map') || !valN('io_fio2') || !valN('io_pao2')) { ctx.toast('Informe MAP, FiO₂ (%) e PaO₂ (mmHg).'); return true; }
     const map = valN('io_map'), fio2 = valN('io_fio2'), pao2 = Math.max(1, valN('io_pao2'));
     const io = (map * fio2) / pao2;
     let cls = 'green', interp = 'Hipoxemia leve / moderada (IO < 15): otimizar recrutamento alveolar (surfactante se SDR, sedação, PAM sistêmica adequada).';
@@ -1137,6 +1157,7 @@ function handleAction(action, target, ctx){
 
   // 18. TESTE DO CORAÇÃOZINHO
   if (action === 'u1-calc-coracao') {
+    if (!valN('tc_msd') || !valN('tc_mi')) { ctx.toast('Informe a SpO₂ no MSD e no Membro Inferior.'); return true; }
     const msd = valN('tc_msd'), mi = valN('tc_mi');
     const diff = Math.abs(msd - mi);
     let cls = 'green', res = '🟢 TESTE DO CORAÇÃOZINHO NORMAL (NEGATIVO)';
@@ -1156,6 +1177,7 @@ function handleAction(action, target, ctx){
 
   // 20. CRIB-II OFICIAL (PARRY 2003)
   if (action === 'u1-calc-crib2') {
+    if (!valN('cb_ig') || !valN('cb_g') || !valN('cb_temp') || valS('cb_be')==='') { ctx.toast('Preencha IG, Peso, Temperatura e Base Excess na 1ª hora.'); return true; }
     const sex = valS('cb_sex') || 'M';
     const ig = valN('cb_ig') || 28;
     const g = valN('cb_g') || 1050;
@@ -1174,6 +1196,7 @@ function handleAction(action, target, ctx){
 
   // 21. DIETA ENTERAL DO RN
   if (action === 'u1-calc-dieta-rn') {
+    if (!valN('de_kg') || !valN('de_mlkg')) { ctx.toast('Informe o Peso (kg) e a Meta Enteral (mL/kg/dia).'); return true; }
     const kg = Math.max(0.35, valN('de_kg'));
     const mlKg = Math.max(5, valN('de_mlkg'));
     const freq = Number(valS('de_freq')) || 8;

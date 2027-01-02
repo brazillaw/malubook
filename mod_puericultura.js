@@ -491,13 +491,17 @@ const BLOCKS = [
 function renderCurvas(ctx){
   const mode = ctx.subTab.puer_curvas || 'oms';
   const p = ctx.activePt();
+  const P = ctx.getPed();
   const defSex = (p && p.sex) ? p.sex : 'M';
-  const defAgeM = ctx.R(ctx.ptAgeMonths() || 12, 1);
-  const defKg = ctx.R(ctx.ptWeightKg() || 9.6, 2);
-  const defCm = (p && p.lengthCm) ? Number(p.lengthCm) : (defAgeM <= 1 ? 51 : 75);
-  const defPc = (p && p.hcCm) ? Number(p.hcCm) : (defAgeM <= 1 ? 35 : 46);
-  const defIgW = (p && p.igW) ? Number(p.igW) : 32;
-  const defIgD = (p && p.igD) ? Number(p.igD) : 0;
+  const hasPtAge = Boolean((p && p.dob) || P.hasAge);
+  const rawAgeM = hasPtAge ? ctx.R(ctx.ptAgeMonths(), 1) : '';
+  const defAnosVal = hasPtAge ? Math.floor(rawAgeM / 12) : '';
+  const defMesesVal = hasPtAge ? ctx.R(rawAgeM % 12, 1) : '';
+  const defKg = (p && (p.weightKg || p.birthWeight)) ? ctx.R(ctx.ptWeightKg(), 2) : (P.hasKg ? ctx.R(P.kg, 2) : '');
+  const defCm = (p && p.lengthCm) ? Number(p.lengthCm) : '';
+  const defPc = (p && p.hcCm) ? Number(p.hcCm) : '';
+  const defIgW = (p && p.igW) ? Number(p.igW) : (P.hasIg ? P.igSem : '');
+  const defIgD = (p && p.igD !== undefined && p.igD !== '') ? Number(p.igD) : '';
 
   return `
     <div class="pills">
@@ -512,11 +516,11 @@ function renderCurvas(ctx){
         <h3>📈 Antropometria OMS (Tabelas LMS Oficiais 0–19 anos + Gráfico SVG)</h3>
         <div class="form-grid-3">
           <div class="field"><label>Sexo</label><select id="c_sex"><option value="M" ${defSex==='M'?'selected':''}>Masculino</option><option value="F" ${defSex==='F'?'selected':''}>Feminino</option></select></div>
-          <div class="field"><label>Idade — Anos</label><input type="number" step="1" min="0" max="19" id="c_anos" value="${Math.floor(defAgeM/12)}"></div>
-          <div class="field"><label>Idade — Meses adicionais (0–11,9)</label><input type="number" step="0.1" min="0" max="228" id="c_meses" value="${ctx.R(defAgeM%12,1)}"></div>
-          <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.01" id="c_peso" value="${defKg}"></div>
-          <div class="field"><label>Estatura / Comprimento (cm)</label><input type="number" step="0.1" id="c_est" value="${defCm}"></div>
-          <div class="field"><label>Perímetro Cefálico (cm — até 5a)</label><input type="number" step="0.1" id="c_pc" value="${defPc}"></div>
+          <div class="field"><label>Idade — Anos</label><input type="number" step="1" min="0" max="19" id="c_anos" value="${defAnosVal}" placeholder="Anos"></div>
+          <div class="field"><label>Idade — Meses adicionais (0–11,9)</label><input type="number" step="0.1" min="0" max="228" id="c_meses" value="${defMesesVal}" placeholder="Meses"></div>
+          <div class="field"><label>Peso Atual (kg)</label><input type="number" step="0.01" id="c_peso" value="${defKg}" placeholder="Ex: 9.6"></div>
+          <div class="field"><label>Estatura / Comprimento (cm)</label><input type="number" step="0.1" id="c_est" value="${defCm}" placeholder="Ex: 75"></div>
+          <div class="field"><label>Perímetro Cefálico (cm — até 5a)</label><input type="number" step="0.1" id="c_pc" value="${defPc}" placeholder="Ex: 46"></div>
         </div>
         <div class="field"><label>Gráfico SVG para exibir</label>
           <select id="c_chart_sel">
@@ -535,13 +539,13 @@ function renderCurvas(ctx){
         <p class="muted" style="margin-bottom:10px;">Até 40–44 semanas de IG pós-menstrual avalia na curva neonatal de prematuros; após 40 semanas avalia nas curvas da OMS usando a <strong>Idade Corrigida</strong> até 24 meses (ou 36 meses se &lt;28s / &lt;1.000 g).</p>
         <div class="form-grid-3">
           <div class="field"><label>Sexo</label><select id="pr_sex"><option value="M" ${defSex==='M'?'selected':''}>Masculino</option><option value="F" ${defSex==='F'?'selected':''}>Feminino</option></select></div>
-          <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" min="22" max="36" id="pr_igw" value="${Math.min(36,defIgW)}"></div>
-          <div class="field"><label>IG ao Nascer (dias 0–6)</label><input type="number" min="0" max="6" id="pr_igd" value="${defIgD}"></div>
-          <div class="field"><label>Idade Cronológica Atual (dias OU meses)</label><input type="number" step="1" id="pr_dias" value="${Math.max(1, Math.round(defAgeM*30.4375))}"></div>
+          <div class="field"><label>IG ao Nascer (semanas)</label><input type="number" min="22" max="36" id="pr_igw" value="${defIgW ? Math.min(36,defIgW) : ''}" placeholder="22–36"></div>
+          <div class="field"><label>IG ao Nascer (dias 0–6)</label><input type="number" min="0" max="6" id="pr_igd" value="${defIgD}" placeholder="0–6"></div>
+          <div class="field"><label>Idade Cronológica Atual (dias OU meses)</label><input type="number" step="1" id="pr_dias" value="${hasPtAge ? Math.max(1, Math.round(rawAgeM*30.4375)) : ''}" placeholder="Ex: 25"></div>
           <div class="field"><label>Unidade da Idade Informada</label><select id="pr_unid"><option value="dias" selected>Dias de vida</option><option value="meses">Meses de vida</option></select></div>
-          <div class="field"><label>Peso Atual (gramas ou kg)</label><input type="number" step="0.01" id="pr_peso" value="${defKg < 10 ? Math.round(defKg*1000) : defKg}" placeholder="Ex: 1850 (g) ou 6.4 (kg)"></div>
-          <div class="field"><label>Comprimento (cm)</label><input type="number" step="0.1" id="pr_comp" value="${defCm}"></div>
-          <div class="field"><label>Perímetro Cefálico (cm)</label><input type="number" step="0.1" id="pr_pc" value="${defPc}"></div>
+          <div class="field"><label>Peso Atual (gramas ou kg)</label><input type="number" step="0.01" id="pr_peso" value="${defKg !== '' ? (defKg < 10 ? Math.round(defKg*1000) : defKg) : ''}" placeholder="Ex: 1850 (g) ou 6.4 (kg)"></div>
+          <div class="field"><label>Comprimento (cm)</label><input type="number" step="0.1" id="pr_comp" value="${defCm}" placeholder="Ex: 44"></div>
+          <div class="field"><label>Perímetro Cefálico (cm)</label><input type="number" step="0.1" id="pr_pc" value="${defPc}" placeholder="Ex: 31"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u5-calc-prem">📊 Calcular IGC + Avaliar Curva Prematuro / OMS Corrigida</button>
         <div id="c_prem_out"></div>
@@ -551,10 +555,10 @@ function renderCurvas(ctx){
         <h3>🧬 Curvas Específicas para Síndrome de Down — Zemel et al. (Pediatrics 2015 / AAP / SBP)</h3>
         <div class="form-grid-3">
           <div class="field"><label>Sexo</label><select id="dw_sex"><option value="M" ${defSex==='M'?'selected':''}>Masculino</option><option value="F" ${defSex==='F'?'selected':''}>Feminino</option></select></div>
-          <div class="field"><label>Idade Total (meses — 0 a 216m / 18a)</label><input type="number" step="0.5" min="0" max="216" id="dw_meses" value="${defAgeM}"></div>
-          <div class="field"><label>Peso (kg)</label><input type="number" step="0.05" id="dw_peso" value="${defKg}"></div>
-          <div class="field"><label>Estatura / Comprimento (cm)</label><input type="number" step="0.1" id="dw_est" value="${defCm}"></div>
-          <div class="field"><label>Perímetro Cefálico (cm)</label><input type="number" step="0.1" id="dw_pc" value="${defPc}"></div>
+          <div class="field"><label>Idade Total (meses — 0 a 216m / 18a)</label><input type="number" step="0.5" min="0" max="216" id="dw_meses" value="${rawAgeM}" placeholder="Ex: 12"></div>
+          <div class="field"><label>Peso (kg)</label><input type="number" step="0.05" id="dw_peso" value="${defKg}" placeholder="Ex: 8.5"></div>
+          <div class="field"><label>Estatura / Comprimento (cm)</label><input type="number" step="0.1" id="dw_est" value="${defCm}" placeholder="Ex: 71"></div>
+          <div class="field"><label>Perímetro Cefálico (cm)</label><input type="number" step="0.1" id="dw_pc" value="${defPc}" placeholder="Ex: 44"></div>
         </div>
         <button class="btn-primary btn-block" data-action="u5-calc-down">📊 Avaliar nas Curvas de Zemel (T21) + Plotar SVG</button>
         <div id="c_down_out"></div>
@@ -564,8 +568,8 @@ function renderCurvas(ctx){
         <h3>👨‍👩‍👧 Estatura-Alvo Familiar (Tanner) &amp; Velocidade de Crescimento</h3>
         <div class="form-grid-3">
           <div class="field"><label>Sexo da Criança</label><select id="ag_sex"><option value="M" ${defSex==='M'?'selected':''}>Masculino (+13 cm)</option><option value="F" ${defSex==='F'?'selected':''}>Feminino (−13 cm)</option></select></div>
-          <div class="field"><label>Estatura do Pai (cm)</label><input type="number" step="0.5" id="ag_pai" value="175"></div>
-          <div class="field"><label>Estatura da Mãe (cm)</label><input type="number" step="0.5" id="ag_mae" value="163"></div>
+          <div class="field"><label>Estatura do Pai (cm)</label><input type="number" step="0.5" id="ag_pai" value="" placeholder="Ex: 175"></div>
+          <div class="field"><label>Estatura da Mãe (cm)</label><input type="number" step="0.5" id="ag_mae" value="" placeholder="Ex: 163"></div>
           <div class="field"><label>Estatura Anterior (cm — opcional)</label><input type="number" step="0.1" id="ag_e1" placeholder="Ex: 102.0"></div>
           <div class="field"><label>Estatura Atual (cm — opcional)</label><input type="number" step="0.1" id="ag_e2" placeholder="Ex: 105.5"></div>
           <div class="field"><label>Intervalo entre medidas (meses)</label><input type="number" step="0.5" id="ag_intm" value="6" placeholder="Mín ideal: 4–6 meses"></div>
@@ -580,8 +584,9 @@ function renderPA(ctx){
   const p = ctx.activePt();
   const P = ctx.getPed();
   const defSex = (p && p.sex) ? p.sex : 'M';
-  const defAnos = Math.max(0, Math.min(17, Math.floor(P.idadeAnos || 6)));
-  const defEst = (p && p.lengthCm) ? Number(p.lengthCm) : (defAnos < 1 ? 62 : Math.round(77 + defAnos * 6));
+  const hasPtAge = Boolean((p && p.dob) || P.hasAge);
+  const defAnos = hasPtAge ? Math.max(0, Math.min(17, Math.floor(P.idadeAnos))) : '';
+  const defEst = (p && p.lengthCm) ? Number(p.lengthCm) : '';
 
   return `
     <div class="card">
@@ -589,10 +594,10 @@ function renderPA(ctx){
       <p class="muted" style="margin-bottom:10px;">Calcula automaticamente o <strong>Percentil de Estatura OMS</strong> pela altura informada e cruza na matriz normativa AAP 2017 (crianças normoponderais). Para &lt;1 ano usa parâmetros neonatais/lactentes (Zubrow/Dionne).</p>
       <div class="form-grid-3">
         <div class="field"><label>Sexo</label><select id="pa_sex"><option value="M" ${defSex==='M'?'selected':''}>Masculino</option><option value="F" ${defSex==='F'?'selected':''}>Feminino</option></select></div>
-        <div class="field"><label>Idade (anos — 0 para &lt;1 ano)</label><input type="number" min="0" max="17" step="1" id="pa_anos" value="${defAnos}"></div>
-        <div class="field"><label>Estatura Atual (cm)</label><input type="number" step="0.5" id="pa_est" value="${defEst}"></div>
-        <div class="field"><label>PA Sistólica Medida (mmHg)</label><input type="number" step="1" id="pa_pas" value="104"></div>
-        <div class="field"><label>PA Diastólica Medida (mmHg)</label><input type="number" step="1" id="pa_pad" value="64"></div>
+        <div class="field"><label>Idade (anos — 0 para &lt;1 ano)</label><input type="number" min="0" max="17" step="1" id="pa_anos" value="${defAnos}" placeholder="0 a 17"></div>
+        <div class="field"><label>Estatura Atual (cm)</label><input type="number" step="0.5" id="pa_est" value="${defEst}" placeholder="Ex: 115"></div>
+        <div class="field"><label>PA Sistólica Medida (mmHg)</label><input type="number" step="1" id="pa_pas" value="" placeholder="Ex: 104"></div>
+        <div class="field"><label>PA Diastólica Medida (mmHg)</label><input type="number" step="1" id="pa_pad" value="" placeholder="Ex: 64"></div>
         <div class="field"><label>Circunferência do Braço (cm — opc.)</label><input type="number" step="0.5" id="pa_cb" placeholder="Calcula manguito ideal"></div>
       </div>
       <button class="btn-primary btn-block" data-action="u5-calc-pa">🩺 Classificar PA Pediátrica (AAP 2017)</button>
@@ -919,6 +924,8 @@ function handleAction(action, target, ctx){
 
   // --- 1A. CURVAS OMS (LMS) ---
   if (action === 'u5-calc-oms') {
+    if (valS('c_anos')==='' && valS('c_meses')==='') { ctx.toast('Informe a Idade (anos e/ou meses).'); return true; }
+    if (!valN('c_peso') && !valN('c_est') && !valN('c_pc')) { ctx.toast('Informe ao menos Peso, Estatura ou Perímetro Cefálico.'); return true; }
     const sex = valS('c_sex') || 'M';
     const ageM = Math.max(0, valN('c_anos') * 12 + valN('c_meses'));
     const peso = valN('c_peso'), est = valN('c_est'), pc = valN('c_pc');
@@ -971,6 +978,7 @@ function handleAction(action, target, ctx){
 
   // --- 1B. PREMATURO (IDADE CORRIGIDA & INTERGROWTH/FENTON) ---
   if (action === 'u5-calc-prem') {
+    if (!valN('pr_igw') || !valN('pr_dias') || !valN('pr_peso')) { ctx.toast('Informe IG ao nascer, Idade atual e Peso.'); return true; }
     const sex = valS('pr_sex') || 'M';
     const igW = valN('pr_igw') || 32, igD = valN('pr_igd') || 0;
     const rawAge = valN('pr_dias');
@@ -1029,6 +1037,7 @@ function handleAction(action, target, ctx){
 
   // --- 1C. SÍNDROME DE DOWN (ZEMEL 2015) ---
   if (action === 'u5-calc-down') {
+    if (valS('dw_meses')==='' || (!valN('dw_peso') && !valN('dw_est'))) { ctx.toast('Informe a Idade (meses) e o Peso/Estatura.'); return true; }
     const sex = valS('dw_sex') || 'M';
     const ageM = Math.max(0, Math.min(216, valN('dw_meses')));
     const peso = valN('dw_peso'), est = valN('dw_est'), pc = valN('dw_pc');
@@ -1056,6 +1065,7 @@ function handleAction(action, target, ctx){
 
   // --- 1D. ALVO GENÉTICO & VELOCIDADE DE CRESCIMENTO ---
   if (action === 'u5-calc-alvo') {
+    if (!valN('ag_pai') || !valN('ag_mae')) { ctx.toast('Informe a Estatura do Pai e da Mãe (cm).'); return true; }
     const sex = valS('ag_sex') || 'M';
     const pai = valN('ag_pai'), mae = valN('ag_mae');
     const alvo = sex === 'M' ? (pai + mae + 13) / 2 : (pai + mae - 13) / 2;
@@ -1080,6 +1090,7 @@ function handleAction(action, target, ctx){
 
   // --- 2. PRESSÃO ARTERIAL PEDIÁTRICA AAP 2017 ---
   if (action === 'u5-calc-pa') {
+    if (valS('pa_anos')==='' || !valN('pa_est') || !valN('pa_pas') || !valN('pa_pad')) { ctx.toast('Informe Idade, Estatura, PA Sistólica e PA Diastólica.'); return true; }
     const sex = valS('pa_sex') || 'M';
     const anos = Math.max(0, Math.min(17, Math.floor(valN('pa_anos'))));
     const est = valN('pa_est');
