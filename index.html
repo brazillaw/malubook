@@ -1220,6 +1220,7 @@ function defaultBrand(){
     stripAlign: 'center',
     compactPopup: true,
     pdfSigner: 'a1_local', // 'a1_local' | 'iti' | 'vidaas' | 'birdid'
+    a1StampStyle: 'rodape_dir', // 'rodape_dir' | 'linha_dir' | 'rodape_esq' | 'acima_rodape' | 'invisivel'
     memedPrescriberId: CFG.MEMED_PRESCRIBER_DEFAULT || '',
     links: {
       pedbook: 'https://pedbook.com.br',
@@ -3273,7 +3274,20 @@ function toWinAnsiSafe(s){
   return String(s || '').replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
 }
 
-async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualStamp=true){
+function formatCertSubjectForVisualStamp(rawCn){
+  const s = String(rawCn || '').trim();
+  const m = s.match(/^(.+?)\s*:\s*(\d{11})$/);
+  if (m) {
+    const d = m[2];
+    return {
+      name: m[1].trim(),
+      maskedCpf: `CPF ***.${d.slice(3, 6)}.${d.slice(6, 9)}-**`
+    };
+  }
+  return { name: s || 'Titular ICP-Brasil', maskedCpf: '' };
+}
+
+async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle='rodape_dir'){
   await ensureLocalA1CryptoLibs();
   const PDFLib = window.PDFLib;
   const forge = window.forge;
@@ -3288,26 +3302,53 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualSt
   if (!pages.length) throw new Error('O arquivo PDF selecionado não possui páginas.');
   const lastPage = pages[pages.length - 1];
   const now = new Date();
-  const dtBR = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+  const pad2s = n => String(n).padStart(2, '0');
+  const dtShort = `${pad2s(now.getDate())}/${pad2s(now.getMonth()+1)}/${now.getFullYear()} ${pad2s(now.getHours())}:${pad2s(now.getMinutes())}`;
 
-  if (addVisualStamp) {
+  const effStyle = (stampStyle === false || stampStyle === 'invisivel') ? 'invisivel' : (typeof stampStyle === 'string' ? stampStyle : 'rodape_dir');
+
+  if (effStyle !== 'invisivel') {
     const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
     const fontReg = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
     const { width } = lastPage.getSize();
-    const boxW = 245, boxH = 40;
-    const boxX = Math.max(24, width - boxW - 28);
-    const boxY = 18;
-    lastPage.drawRectangle({
-      x: boxX, y: boxY, width: boxW, height: boxH,
-      color: PDFLib.rgb(0.98, 0.98, 0.99),
-      borderColor: PDFLib.rgb(0.43, 0.11, 0.20),
-      borderWidth: 0.8
-    });
-    const cleanCn = toWinAnsiSafe(certInfo.cn).slice(0, 44);
+    const subj = formatCertSubjectForVisualStamp(certInfo.cn);
+    const cleanName = toWinAnsiSafe(subj.name).slice(0, 40);
     const docCrm = toWinAnsiSafe([CFG.DOCTOR?.crm, formatDoctorRqe(CFG.DOCTOR?.rqe)].filter(Boolean).join(' - '));
-    lastPage.drawText('ASSINADO DIGITALMENTE (ICP-Brasil A1)', { x: boxX + 7, y: boxY + 28, size: 7.2, font: fontBold, color: PDFLib.rgb(0.32, 0.06, 0.14) });
-    lastPage.drawText(cleanCn, { x: boxX + 7, y: boxY + 18, size: 6.8, font: fontBold, color: PDFLib.rgb(0.12, 0.16, 0.23) });
-    lastPage.drawText(toWinAnsiSafe(`${docCrm ? docCrm + ' | ' : ''}Data: ${dtBR}`), { x: boxX + 7, y: boxY + 8, size: 6.3, font: fontReg, color: PDFLib.rgb(0.28, 0.33, 0.41) });
+
+    if (effStyle === 'linha_dir') {
+      // Linha única minimalista sem caixa na margem branca inferior direita (y = 6.2 pt da borda inferior)
+      const oneLine = toWinAnsiSafe(`Assinado digitalmente (ICP-Brasil A1): ${cleanName}${docCrm ? ' | ' + docCrm : ''}${subj.maskedCpf ? ' | ' + subj.maskedCpf : ''} | ${dtShort}`);
+      const sz = 5.1;
+      const tw = fontReg.widthOfTextAtSize(oneLine, sz);
+      const tx = Math.max(14, width - tw - 14);
+      lastPage.drawText(oneLine, { x: tx, y: 6.2, size: sz, font: fontReg, color: PDFLib.rgb(0.30, 0.34, 0.40) });
+    } else {
+      // Faixa micro-compacta de largura ajustada ao texto (altura 13.0 pt em y = 3.6..16.6 pt: 100% abaixo do texto do rodapé!)
+      const line1 = toWinAnsiSafe(`ASSINADO DIGITALMENTE (ICP-Brasil A1)  |  ${dtShort}`);
+      const line2 = toWinAnsiSafe([cleanName, docCrm, subj.maskedCpf].filter(Boolean).join('  |  '));
+      const sz1 = 5.3, sz2 = 5.1;
+      const w1 = fontBold.widthOfTextAtSize(line1, sz1);
+      const w2 = fontReg.widthOfTextAtSize(line2, sz2);
+      const boxW = Math.ceil(Math.max(w1, w2)) + 13;
+      const boxH = 13.0;
+      const boxX = (effStyle === 'rodape_esq') ? 14 : Math.max(14, width - boxW - 14);
+      const boxY = (effStyle === 'acima_rodape') ? 98 : 3.6;
+
+      lastPage.drawRectangle({
+        x: boxX, y: boxY, width: boxW, height: boxH,
+        color: PDFLib.rgb(0.992, 0.988, 0.990),
+        borderColor: PDFLib.rgb(0.76, 0.58, 0.63),
+        borderWidth: 0.45
+      });
+      // Filete lateral bordô discreto
+      lastPage.drawRectangle({
+        x: boxX, y: boxY, width: 2.0, height: boxH,
+        color: PDFLib.rgb(0.43, 0.11, 0.20),
+        borderWidth: 0
+      });
+      lastPage.drawText(line1, { x: boxX + 5.5, y: boxY + 7.4, size: sz1, font: fontBold, color: PDFLib.rgb(0.32, 0.06, 0.14) });
+      lastPage.drawText(line2, { x: boxX + 5.5, y: boxY + 2.3, size: sz2, font: fontReg, color: PDFLib.rgb(0.22, 0.27, 0.34) });
+    }
   }
 
   // Reserva dicionário /Sig PAdES Baseline-B (ETSI.CAdES.detached • DOC-ICP-15) com ByteRange fixo
@@ -3519,11 +3560,18 @@ function openLocalA1SignerModal(){
       <input type="file" id="a1_pdf_file" accept=".pdf,application/pdf">
     </div>
 
-    <div style="display:grid;gap:4px;margin:6px 0 10px;">
-      <label class="chk-item" style="padding:4px 0;border:none;">
-        <input type="checkbox" id="a1_visual_stamp" checked>
-        <span>Estampar selo visual discreto de assinatura ICP-Brasil no rodapé da última página (além da assinatura criptográfica PAdES no arquivo)</span>
-      </label>
+    <div class="field" style="margin-top:6px;">
+      <label>4. Estilo &amp; Posição do Selo Visual na Última Página</label>
+      <select id="a1_stamp_style">
+        <option value="rodape_dir" ${(customBrand.a1StampStyle||'rodape_dir')==='rodape_dir'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Canto Inferior Direito (Padrão Timbrado)</option>
+        <option value="linha_dir" ${customBrand.a1StampStyle==='linha_dir'?'selected':''}>Linha Única Minimalista s/ Borda — Canto Inferior Direito</option>
+        <option value="rodape_esq" ${customBrand.a1StampStyle==='rodape_esq'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Canto Inferior Esquerdo</option>
+        <option value="acima_rodape" ${customBrand.a1StampStyle==='acima_rodape'?'selected':''}>Acima da Barra do Rodapé — Direita</option>
+        <option value="invisivel" ${customBrand.a1StampStyle==='invisivel'?'selected':''}>Sem Selo Visual (Apenas Assinatura Criptográfica Invisível PAdES)</option>
+      </select>
+    </div>
+
+    <div style="display:grid;gap:4px;margin:4px 0 10px;">
       <label class="chk-item" style="padding:4px 0;border:none;">
         <input type="checkbox" id="a1_keep_session" checked>
         <span>Manter certificado A1 carregado na memória apenas enquanto esta aba estiver aberta (apaga ao clicar em 🔒 Bloquear ou 🚪 Encerrar PC)</span>
@@ -6658,7 +6706,9 @@ async function handleAction(action, target){
     const pass = document.getElementById('a1_pfx_pass')?.value || '';
     const pfxFile = document.getElementById('a1_pfx_file')?.files?.[0];
     const pdfFile = document.getElementById('a1_pdf_file')?.files?.[0];
-    const addStamp = !!document.getElementById('a1_visual_stamp')?.checked;
+    const stampStyle = document.getElementById('a1_stamp_style')?.value || 'rodape_dir';
+    customBrand.a1StampStyle = stampStyle;
+    saveBrand();
     const keepSess = !!document.getElementById('a1_keep_session')?.checked;
 
     if (!_a1Session.pfxBytes && !pfxFile) {
@@ -6678,7 +6728,7 @@ async function handleAction(action, target){
     try {
       const pfxBytes = pfxFile ? new Uint8Array(await pfxFile.arrayBuffer()) : _a1Session.pfxBytes;
       const pdfBytes = new Uint8Array(await pdfFile.arrayBuffer());
-      const { signedBytes, certInfo } = await signPdfBytesWithLocalA1(pdfBytes, pfxBytes, pass, addStamp);
+      const { signedBytes, certInfo } = await signPdfBytesWithLocalA1(pdfBytes, pfxBytes, pass, stampStyle);
 
       if (keepSess) {
         _a1Session = {
