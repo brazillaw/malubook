@@ -385,7 +385,7 @@ function renderInteractiveCausesSection(isPed, ctx, selectedId, actionName, logS
 
   return `
     <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
-      <div style="font-weight:800;font-size:13.8px;color:var(--navy);margin-bottom:6px;">
+      <div style="font-weight:800;font-size:13.8px;color:var(--heading);margin-bottom:6px;">
         ${isPed ? 'Causas Reversíveis Pediátricas — 6H (inclui Hipoglicemia!) e 5T' : 'Causas Reversíveis — 5H e 5T'} <span class="muted" style="font-weight:600;">(Toque na hipótese suspeita p/ abrir investigação e conduta calculada)</span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
@@ -397,7 +397,7 @@ function renderInteractiveCausesSection(isPed, ctx, selectedId, actionName, logS
       ${sel ? `
         <div class="res-box" style="margin-top:10px;border-left:4px solid var(--banner-bd);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-            <strong style="font-size:14.8px;color:var(--navy);">${esc(sel.grp)} — ${esc(sel.lbl)}: Algoritmo de Investigação &amp; Conduta</strong>
+            <strong style="font-size:14.8px;color:var(--heading);">${esc(sel.grp)} — ${esc(sel.lbl)}: Algoritmo de Investigação &amp; Conduta</strong>
             <div style="display:flex;gap:6px;">
               ${logScope ? `<button class="btn-primary btn-sm" data-action="u4-ldr-log-cause" data-scope="${logScope}" data-lbl="${esc(sel.lbl)}">+ Registrar na Folha RCP</button>` : ''}
               <button class="btn-outline btn-sm" data-action="${actionName}" data-cid="">Fechar</button>
@@ -426,7 +426,7 @@ function updateLeaderLiveDom(snap){
   const dispCyc = snap.cycleDue ? snap.cycleSec : (snap.cycleSec % 120);
   if (elCyc) {
     elCyc.textContent = `Ciclo #${snap.cycleNum} • ${fmt(dispCyc)} / 02:00`;
-    elCyc.style.color = (snap.cycleDue || dispCyc >= 105) ? 'var(--red)' : 'var(--navy)';
+    elCyc.style.color = (snap.cycleDue || dispCyc >= 105) ? 'var(--red)' : 'var(--heading)';
   }
   const elBar = document.getElementById('rcpLdrBarFill');
   if (elBar) {
@@ -746,7 +746,7 @@ function renderDynamicCodeLeader(scope, ctx){
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 11px;background:var(--zebra);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;">
         <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;">
           <div><span class="muted" style="font-weight:700;">Tempo Total:</span> <strong id="rcpLdrTotal" data-scope="${scope}" style="font-size:21px;color:var(--primary);font-variant-numeric:tabular-nums;">${fmt(tSnap.sec)}</strong></div>
-          <div id="rcpLdrCycle" style="font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--navy);">Ciclo #${tSnap.cycleNum} • ${fmt(dispCyc)} / 02:00</div>
+          <div id="rcpLdrCycle" style="font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--heading);">Ciclo #${tSnap.cycleNum} • ${fmt(dispCyc)} / 02:00</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           <span class="badge gray" id="rcpLdrEpiClock">Adrenalina: ${st.epiCount ? `#${st.epiCount}` : 'nenhuma'}</span>
@@ -788,7 +788,7 @@ function renderDynamicCodeLeader(scope, ctx){
 
       <!-- CHECKLIST DO LÍDER NA EQUIPE & PARÂMETROS DE INTUBAÇÃO / SRI -->
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
-        <div style="font-weight:800;font-size:13.8px;color:var(--navy);margin-bottom:6px;">Checagem do Líder na Equipe &amp; Via Aérea (SRI / Tubo / Laringo / Fluxo O₂)</div>
+        <div style="font-weight:800;font-size:13.8px;color:var(--heading);margin-bottom:6px;">Checagem do Líder na Equipe &amp; Via Aérea (SRI / Tubo / Laringo / Fluxo O₂)</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
           <button class="pill ${st.ivIoReady?'active':''}" style="min-height:31px;font-size:12.2px;" data-action="u4-ldr-toggle-chk" data-scope="${scope}" data-k="ivIoReady">${st.ivIoReady ? '✓ ' : ''}Acesso EV / IO Garantido</button>
           <button class="pill ${st.o2HighFlow?'active':''}" style="min-height:31px;font-size:12.2px;" data-action="u4-ldr-toggle-chk" data-scope="${scope}" data-k="o2HighFlow">${st.o2HighFlow ? '✓ ' : ''}O₂ 15 L/min + Reservatório</button>
@@ -805,7 +805,7 @@ function renderDynamicCodeLeader(scope, ctx){
       <!-- FOLHA CRONOMETRADA AUTOMÁTICA DA RCP -->
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong style="font-size:13.6px;color:var(--navy);">Registro Cronometrado Automático (${st.log.length} evento(s))</strong>
+          <strong style="font-size:13.6px;color:var(--heading);">Registro Cronometrado Automático (${st.log.length} evento(s))</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-copy" onclick="doCopy(${ctx.regCopy(logTextPlain, 'Folha de RCP copiada!')})">📋 Copiar Folha RCP</button>
             <button class="btn-outline btn-sm" data-action="save-note" data-title="Folha de Atendimento RCP (${isPed ? 'PALS' : 'ACLS'})" data-detail="${esc(logTextPlain)}">💾 Salvar no Prontuário</button>
@@ -868,7 +868,7 @@ function renderAcls(ctx){
       <div class="card">
         <h3>Taquiarritmias, Cardioversão Sincronizada (5 Ds) &amp; Bradiarritmias (ACLS)</h3>
         ${sec2 ? (sec2.blocks || []).map(b => {
-          if (b.type === 'card_title') return `<h4 style="margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-size:14.5px;color:var(--navy);">${ctx.esc(b.text)}</h4>`;
+          if (b.type === 'card_title') return `<h4 style="margin-top:14px;padding-top:8px;border-top:1px solid var(--line);font-size:14.5px;color:var(--heading);">${ctx.esc(b.text)}</h4>`;
           if (b.type === 'field') return `<div class="kv-row ${b.isExam?'kv-exam':''}">${ctx.renderRichRuns(b.runs)}</div>`;
           if (b.type === 'box') return `<div class="alert-box ${b.kind}"><div class="ab-t">${ctx.esc(b.title)}</div><ul>${b.lines.map(ln=>'<li>'+ctx.renderRichRuns(ln)+'</li>').join('')}</ul></div>`;
           if (b.type === 'table') return `<div class="tbl-wrap"><table class="med-tbl"><thead><tr>${b.headers.map(h=>`<th>${ctx.esc(h)}</th>`).join('')}</tr></thead><tbody>${b.rows.map(r=>`<tr>${r.map((c,ci)=>`<td>${ci===0?'<b>'+ctx.esc(c)+'</b>':ctx.esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -1462,7 +1462,7 @@ function renderXabcdeInteractive(ctx){
               ${chk ? `
                 <div class="res-box" style="margin:4px 0 10px 0;border-left:4px solid ${it.sev==='red'?'var(--red-bd)':'var(--amber-bd)'};">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:5px;">
-                    <strong style="color:${it.sev==='red'?'var(--red)':'var(--navy)'};font-size:13.8px;">
+                    <strong style="color:${it.sev==='red'?'var(--red)':'var(--heading)'};font-size:13.8px;">
                       ${it.sev==='red'?'🚨 CONDUTA SALVADORA IMEDIATA:':'⚡ ALGORITMO DE MANEJO:'} ${esc(it.lbl.split('(')[0].trim())}
                     </strong>
                     ${it.hasTqBtn ? `<button class="btn-danger btn-sm" data-action="u4-xabcde-stamp-tq">${XABCDE_STATE.tqTime ? '⏱️ Torniquete: ' + esc(XABCDE_STATE.tqTime) : '⏱️ Carimbar Hora do Torniquete'}</button>` : ''}

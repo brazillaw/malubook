@@ -369,7 +369,7 @@ function renderGo2Metade(ctx){
       <div class="card">
         <h3>🚨 Pré-Eclâmpsia Grave, Eclâmpsia (Zuspan &amp; Pritchard), HELLP, Hiperêmese, ITU &amp; Fármacos</h3>
         ${sec1 ? (sec1.blocks || []).map(b => {
-          if (b.type === 'card_title' || b.type === 'subheading') return `<h4 style="margin-top:16px;padding-top:8px;border-top:1px solid var(--line);font-size:14.5px;color:var(--navy);">${ctx.esc(b.text)}</h4>`;
+          if (b.type === 'card_title' || b.type === 'subheading') return `<h4 style="margin-top:16px;padding-top:8px;border-top:1px solid var(--line);font-size:14.5px;color:var(--heading);">${ctx.esc(b.text)}</h4>`;
           if (b.type === 'field') return `<div class="kv-row ${b.isExam?'kv-exam':''}">${ctx.renderRichRuns(b.runs)}</div>`;
           if (b.type === 'box') return `<div class="alert-box ${b.kind}"><div class="ab-t">${ctx.esc(b.title)}</div><ul>${b.lines.map(ln=>'<li>'+ctx.renderRichRuns(ln)+'</li>').join('')}</ul></div>`;
           if (b.type === 'table') return `<div class="tbl-wrap"><table class="med-tbl">

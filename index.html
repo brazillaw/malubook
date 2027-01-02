@@ -21,6 +21,7 @@
 :root{
   --navy:#521024;
   --navy-dark:#380916;
+  --heading:#521024;
   --primary:#6E1D34;
   --primary-hover:#872441;
   --primary-soft:#F9ECEF;
@@ -57,6 +58,7 @@
   --gutter:16px;
 }
 body.dark{
+  --heading:#F8FAFC;
   --navy:#0F1E36;
   --navy-dark:#091324;
   --primary:#7DD3FC;
@@ -114,7 +116,7 @@ ul.tight li{margin-bottom:4px;font-size:13.6px;}
   text-align:center;box-shadow:0 16px 38px rgba(0,0,0,.36);border:1px solid #E2E8F0;
 }
 .pin-icon{display:block;width:58px;height:58px;border-radius:14px;margin:0 auto 12px;object-fit:contain;background:#fff;padding:2px;border:1px solid #CBD5E1;}
-.pin-card h1{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:3px;}
+.pin-card h1{font-size:20px;font-weight:800;color:var(--heading);margin-bottom:3px;}
 .pin-card p{font-size:12.8px;color:#64748B;margin-bottom:16px;}
 .pin-dots{display:flex;justify-content:center;gap:14px;margin-bottom:10px;}
 .pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid #CBD5E1;background:#FFFFFF;transition:background .15s,border-color .15s;}
@@ -124,7 +126,7 @@ ul.tight li{margin-bottom:4px;font-size:13.6px;}
 .pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
 .pin-btn{
   height:52px;border-radius:9px;border:1px solid #E2E8F0;background:#F8FAFC;
-  font-size:19px;font-weight:700;color:var(--navy);transition:background .12s;
+  font-size:19px;font-weight:700;color:var(--heading);transition:background .12s;
 }
 .pin-btn:hover{background:var(--primary-soft);}
 .pin-btn:active{background:var(--primary);color:#fff;}
@@ -179,7 +181,7 @@ ul.tight li{margin-bottom:4px;font-size:13.6px;}
 .sr-item:last-child{border-bottom:none;}
 .sr-item:hover{background:var(--zebra);}
 .sr-item .sr-mod{font-size:11px;font-weight:700;color:var(--primary);background:var(--primary-soft);padding:2px 7px;border-radius:999px;white-space:nowrap;flex-shrink:0;}
-.sr-item .sr-title{font-weight:700;font-size:13.5px;color:var(--navy);line-height:1.25;}
+.sr-item .sr-title{font-weight:700;font-size:13.5px;color:var(--heading);line-height:1.25;}
 body.dark .sr-item .sr-title{color:#F8FAFC;}
 .sr-item .sr-snip{font-size:12px;color:var(--muted);line-height:1.3;margin-top:1px;}
 
@@ -273,7 +275,7 @@ body.dark .pillar-tab.active i{color:#141417;}
   align-items:center;justify-content:center;gap:10px;font-size:13px;font-weight:600;
 }
 .sw-banner.show{display:flex;}
-.sw-banner button{background:#fff;color:var(--navy);border:none;border-radius:6px;padding:4px 11px;font-weight:800;font-size:12px;}
+.sw-banner button{background:#fff;color:var(--heading);border:none;border-radius:6px;padding:4px 11px;font-weight:800;font-size:12px;}
 
 /* BARRA DE PACIENTE VINCULADO / MODO AVULSO */
 .pt-strip-wrap{max-width:1380px;width:100%;margin:12px auto 0;padding:0 var(--gutter);}
@@ -284,7 +286,7 @@ body.dark .pillar-tab.active i{color:#141417;}
 }
 .pt-strip.linked{border-left-color:var(--banner-bd);}
 .pt-info{min-width:0;flex:1 1 240px;}
-.pt-name{font-weight:800;font-size:14px;color:var(--navy);display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.pt-name{font-weight:800;font-size:14px;color:var(--heading);display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
 body.dark .pt-name{color:#F8FAFC;}
 .pt-sub{font-size:12.3px;color:var(--muted);margin-top:1px;overflow-wrap:break-word;}
 .pt-actions{display:flex;align-items:center;gap:6px;flex-shrink:1;flex-wrap:wrap;max-width:100%;min-width:0;}
@@ -303,7 +305,7 @@ body.dark .pt-name{color:#F8FAFC;}
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
   margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line);
 }
-.mod-topbar-title{font-size:17px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px;}
+.mod-topbar-title{font-size:17px;font-weight:800;color:var(--heading);display:flex;align-items:center;gap:8px;}
 body.dark .mod-topbar-title{color:#F8FAFC;}
 
 /* BOTÕES SÓBRIOS E COMPONENTES CLÍNICOS */
@@ -340,7 +342,7 @@ body.dark .subtab.active,body.dark .pill.active{color:#141417;}
 
 /* GRADE DE MÓDULOS DA UNIDADE */
 .block-title{
-  font-size:13px;font-weight:800;letter-spacing:.25px;color:var(--navy);
+  font-size:13px;font-weight:800;letter-spacing:.25px;color:var(--heading);
   margin:18px 2px 9px;padding-bottom:5px;border-bottom:1px solid var(--line);
   display:flex;align-items:center;gap:6px;text-transform:uppercase;
 }
@@ -357,7 +359,7 @@ body.dark .block-title{color:var(--sand);}
 .mod-card:active{transform:scale(.99);}
 .mod-card.red,.mod-card.green,.mod-card.amber,.mod-card.blue,.mod-card.purple{border-left-color:var(--banner-bd);}
 .mod-ico{display:none !important;}
-.mod-t, .mod-card b{font-weight:800;font-size:13.8px;color:var(--navy);line-height:1.26;display:block;}
+.mod-t, .mod-card b{font-weight:800;font-size:13.8px;color:var(--heading);line-height:1.26;display:block;}
 body.dark .mod-t, body.dark .mod-card b{color:#F8FAFC;}
 .mod-s, .mod-card span{font-size:12.2px;color:var(--muted);line-height:1.35;display:block;}
 
@@ -367,7 +369,7 @@ body.dark .mod-t, body.dark .mod-card b{color:#F8FAFC;}
   padding:13px 15px;margin-bottom:13px;box-shadow:var(--shadow);
 }
 .pb-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
-.pb-title{font-weight:800;font-size:14.2px;color:var(--navy);}
+.pb-title{font-weight:800;font-size:14.2px;color:var(--heading);}
 body.dark .pb-title{color:#F8FAFC;}
 .pb-title small{font-size:12px;font-weight:500;color:var(--muted);margin-left:6px;}
 .pb-badge{font-size:12.2px;font-weight:700;padding:4px 10px;border-radius:7px;background:var(--primary-soft);color:var(--primary);}
@@ -378,7 +380,7 @@ body.dark .pb-title{color:#F8FAFC;}
 .field-box label,.field label{font-size:12px;font-weight:700;color:var(--muted);}
 .field-box input,.field-box select,.field input,.field select,.field textarea{
   height:38px;padding:0 10px;border:1px solid var(--border);border-radius:7px;background:var(--card);
-  font-size:14px;font-weight:700;color:var(--navy);outline:none;width:100%;
+  font-size:14px;font-weight:700;color:var(--heading);outline:none;width:100%;
 }
 body.dark .field-box input,body.dark .field-box select,body.dark .field input,body.dark .field select,body.dark .field textarea{
   color:var(--text);background:var(--bg);
@@ -391,7 +393,7 @@ body.dark .field-box input,body.dark .field-box select,body.dark .field input,bo
   margin-top:12px;padding-top:11px;border-top:1px solid var(--line);
   display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px 14px;font-size:13.2px;
 }
-.stat-chip{font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;}
+.stat-chip{font-weight:700;color:var(--heading);font-variant-numeric:tabular-nums;}
 body.dark .stat-chip{color:#E4E4E7;}
 .stat-chip b{display:block;font-size:11.8px;font-weight:600;color:var(--muted);}
 .stat-chip.warn{background:var(--red-bg);color:var(--red);border-radius:7px;padding:5px 9px;}
@@ -413,11 +415,11 @@ body.dark .stat-chip{color:#E4E4E7;}
   background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;
   margin-bottom:12px;box-shadow:var(--shadow);
 }
-.card h3{margin:0 0 10px;font-size:15.5px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.card h3{margin:0 0 10px;font-size:15.5px;font-weight:800;color:var(--heading);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 body.dark .card h3{color:#F8FAFC;}
 .card h4{margin:12px 0 6px;font-size:13.8px;font-weight:800;color:var(--primary);}
 .card-head,.tpl-head,.dil-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;}
-.card-title,.dil-title{font-size:15.5px;font-weight:800;color:var(--navy);line-height:1.3;}
+.card-title,.dil-title{font-size:15.5px;font-weight:800;color:var(--heading);line-height:1.3;}
 body.dark .card-title,body.dark .dil-title{color:#F8FAFC;}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
 .form-grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
@@ -429,7 +431,7 @@ body.dark .card-title,body.dark .dil-title{color:#F8FAFC;}
 .kv-exam{margin:10px -8px 0;padding:7px 9px;background:var(--red-bg);border-radius:7px;font-size:13.6px;line-height:1.48;}
 .kv-exam .kv-lbl{color:var(--red);}
 .kv-exam:not(.kv-grid){color:var(--red);font-weight:700;}
-.kv-dose-live{margin:0 -8px 9px;padding:8px 10px;background:var(--primary-soft);border-radius:7px;font-size:13.8px;line-height:1.5;color:var(--navy);}
+.kv-dose-live{margin:0 -8px 9px;padding:8px 10px;background:var(--primary-soft);border-radius:7px;font-size:13.8px;line-height:1.5;color:var(--heading);}
 body.dark .kv-dose-live{color:#F8FAFC;}
 .kv-dose-live .kv-val{font-weight:700;}
 .kv-dose-live small{display:block;font-size:11.8px;font-weight:500;color:var(--muted);}
@@ -441,19 +443,19 @@ body.dark .kv-dose-live{color:#F8FAFC;}
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--radius);border:1px solid var(--border);margin:10px 0 14px;background:var(--card);}
 table,table.med-tbl{width:100%;border-collapse:collapse;font-size:13px;}
 th,table.med-tbl th{
-  background:var(--sand-soft);color:var(--navy);text-align:left;padding:9px 11px;font-weight:800;font-size:12.4px;
+  background:var(--sand-soft);color:var(--heading);text-align:left;padding:9px 11px;font-weight:800;font-size:12.4px;
   border-bottom:1px solid var(--border);vertical-align:bottom;
 }
 body.dark th,body.dark table.med-tbl th{background:#222226;color:#FAFAFA;}
 td,table.med-tbl td{padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top;}
 tr:last-child td{border-bottom:none;}
 tbody tr:hover td{background:var(--zebra);}
-.td-calc{background:var(--primary-soft) !important;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;}
+.td-calc{background:var(--primary-soft) !important;font-weight:800;color:var(--heading);font-variant-numeric:tabular-nums;}
 body.dark .td-calc{color:#F8FAFC;}
 .td-red{color:var(--red) !important;font-weight:700 !important;}
 .td-warn{background:var(--red-bg) !important;color:var(--red) !important;font-weight:800 !important;}
 .sec-title{
-  color:var(--navy);font-weight:800;font-size:15.5px;line-height:1.3;
+  color:var(--heading);font-weight:800;font-size:15.5px;line-height:1.3;
   margin:20px 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
 }
 body.dark .sec-title{color:#F8FAFC;}
@@ -477,7 +479,7 @@ body.dark .sec-title{color:#F8FAFC;}
 
 .res-box{background:var(--primary-soft);border:1px solid #E5C5CD;border-radius:var(--radius);padding:12px 14px;margin-top:10px;}
 body.dark .res-box{border-color:var(--border);}
-.res-big{font-size:17px;font-weight:800;color:var(--navy);}
+.res-big{font-size:17px;font-weight:800;color:var(--heading);}
 body.dark .res-big{color:var(--primary);}
 .chk-item{display:flex;align-items:flex-start;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13.8px;}
 .chk-item:last-child{border-bottom:none;}
@@ -496,7 +498,7 @@ body.dark .res-big{color:var(--primary);}
 .tl-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;}
 .tl-meta{font-size:11.5px;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .tl-hint{font-size:11.3px;color:var(--primary);font-weight:700;opacity:.88;}
-.tl-title{font-size:14.2px;font-weight:800;color:var(--navy);line-height:1.3;}
+.tl-title{font-size:14.2px;font-weight:800;color:var(--heading);line-height:1.3;}
 body.dark .tl-title{color:#F8FAFC;}
 .tl-preview{
   font-size:13px;white-space:pre-line;margin-top:4px;color:var(--text);line-height:1.45;
@@ -507,7 +509,7 @@ body.dark .tl-title{color:#F8FAFC;}
 .modal.wide{max-width:740px;}
 .rx-item{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);}
 .rx-item:last-child{border-bottom:none;}
-.tpl-head b{color:var(--navy);font-size:14.5px;font-weight:800;}
+.tpl-head b{color:var(--heading);font-size:14.5px;font-weight:800;}
 body.dark .tpl-head b{color:#F8FAFC;}
 .tpl-acts{display:flex;gap:8px;flex-shrink:0;}
 .tpl-pre{white-space:pre-wrap;font-family:inherit;font-size:13.5px;color:var(--text);line-height:1.5;}
@@ -515,7 +517,7 @@ body.dark .tpl-head b{color:#F8FAFC;}
 /* ESCORES, BROSELOW, DILUIÇÕES, VM, LEITOR, DOC4 & INFOGRÁFICOS */
 .calc-card{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:24px;align-items:start;padding:18px;}
 .calc-row{display:grid;grid-template-columns:minmax(0,1fr) 260px;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);}
-.calc-row select,.calc-row input[type="number"],.sel-inp{width:100%;height:36px;padding:0 9px;border:1px solid var(--border);border-radius:7px;background:var(--card);font-size:13.5px;font-weight:700;color:var(--navy);}
+.calc-row select,.calc-row input[type="number"],.sel-inp{width:100%;height:36px;padding:0 9px;border:1px solid var(--border);border-radius:7px;background:var(--card);font-size:13.5px;font-weight:700;color:var(--heading);}
 body.dark .calc-row select,body.dark .calc-row input[type="number"],body.dark .sel-inp{color:var(--text);background:var(--bg);}
 .calc-check{display:flex;align-items:center;gap:10px;min-height:40px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.8px;cursor:pointer;}
 .calc-check input{width:18px;height:18px;accent-color:var(--primary);flex-shrink:0;}
@@ -525,7 +527,7 @@ body.dark .calc-row select,body.dark .calc-row input[type="number"],body.dark .s
 .calc-result.low{background:var(--green-bg);border-color:#A7F3D0;}
 .calc-result.mod{background:var(--amber-bg);border-color:#FCD34D;}
 .calc-result.high{background:var(--red-bg);border-color:#FCA5A5;}
-.calc-result .cr-score{font-size:20px;font-weight:800;color:var(--navy);}
+.calc-result .cr-score{font-size:20px;font-weight:800;color:var(--heading);}
 .calc-result.high .cr-score{color:var(--red);}
 .calc-result.mod .cr-score{color:var(--amber);}
 .calc-result.low .cr-score{color:var(--green);}
@@ -538,7 +540,7 @@ body.dark .calc-row select,body.dark .calc-row input[type="number"],body.dark .s
 .vm-out-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px;}
 .bros-kpi,.vm-kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px;box-shadow:var(--shadow);}
 .bros-kpi .bk-l,.vm-kpi .vk-l{font-size:12px;font-weight:600;color:var(--muted);}
-.bros-kpi .bk-v,.vm-kpi .vk-v{font-size:16.5px;font-weight:800;color:var(--navy);margin-top:2px;font-variant-numeric:tabular-nums;}
+.bros-kpi .bk-v,.vm-kpi .vk-v{font-size:16.5px;font-weight:800;color:var(--heading);margin-top:2px;font-variant-numeric:tabular-nums;}
 body.dark .bros-kpi .bk-v,body.dark .vm-kpi .vk-v{color:#F8FAFC;}
 .vm-kpi .vk-s{font-size:11.8px;color:var(--muted);margin-top:2px;}
 .vm-preset-grid{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
@@ -551,7 +553,7 @@ body.dark .bros-kpi .bk-v,body.dark .vm-kpi .vk-v{color:#F8FAFC;}
 .dil-box.live{background:var(--primary-soft);border:1px solid #E5C5CD;}
 .dil-box b.db-t{display:block;font-size:12.4px;font-weight:800;margin-bottom:3px;}
 
-.met-step h4{font-size:14.5px;font-weight:800;color:var(--navy);margin-bottom:6px;}
+.met-step h4{font-size:14.5px;font-weight:800;color:var(--heading);margin-bottom:6px;}
 .met-step.urgent h4{color:var(--red);}
 .met-step.shift h4{color:var(--amber);}
 .met-step.elim h4{color:var(--green);}
@@ -580,9 +582,9 @@ body.dark .bros-kpi .bk-v,body.dark .vm-kpi .vk-v{color:#F8FAFC;}
 .sheet-h{font-size:13.5px;font-weight:800;color:var(--primary);margin:10px 0 4px;}
 .sheet-p{font-size:13px;margin-bottom:4px;color:#1E293B;}
 .dd-combo{display:flex;flex-direction:column;gap:4px;}
-.dd-combo select{width:100%;padding:5px 7px;border:1.5px solid var(--rose);border-radius:6px;background:var(--teal-bg);color:var(--navy);font-weight:700;font-size:12.2px;}
+.dd-combo select{width:100%;padding:5px 7px;border:1.5px solid var(--rose);border-radius:6px;background:var(--teal-bg);color:var(--heading);font-weight:700;font-size:12.2px;}
 .dd-combo input.dd-edit{width:100%;padding:5px 7px;border:1px dashed var(--rose);border-radius:6px;background:#fff;color:#1E293B;font-weight:600;font-size:12.4px;}
-.dd-print-text{display:none;font-weight:700;color:var(--navy);font-size:12px;}
+.dd-print-text{display:none;font-weight:700;color:var(--heading);font-size:12px;}
 
 .infog-card{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#fff;color:#1E293B;box-shadow:0 2px 8px rgba(15,23,42,.08);margin-top:8px;}
 .infog-hd{padding:14px 16px;color:#fff;}
@@ -627,7 +629,7 @@ dialog.mod-menu::backdrop{background:rgba(15,23,42,.55);}
 .modal-bg.open{display:flex;}
 .modal{background:var(--card);color:var(--text);width:100%;max-width:640px;max-height:90vh;overflow-y:auto;border-radius:14px;padding:18px;box-shadow:0 16px 40px rgba(0,0,0,.3);}
 .modal-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-.modal-hd h3{margin:0;font-size:16.5px;font-weight:800;color:var(--navy);}
+.modal-hd h3{margin:0;font-size:16.5px;font-weight:800;color:var(--heading);}
 body.dark .modal-hd h3{color:#F8FAFC;}
 
 #toast{
@@ -690,7 +692,7 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   table.med-tbl.mob-cards td{display:grid;grid-template-columns:108px minmax(0,1fr);column-gap:10px;align-items:baseline;padding:8px 12px;border-bottom:1px solid var(--line);}
   table.med-tbl.mob-cards td:last-child{border-bottom:none;}
   table.med-tbl.mob-cards td::before{content:attr(data-label);font-size:12px;font-weight:700;color:var(--muted);}
-  table.med-tbl.mob-cards td:first-child{display:block;background:var(--sand-soft);border-bottom:1px solid var(--border);color:var(--navy);font-size:14.5px;font-weight:800;}
+  table.med-tbl.mob-cards td:first-child{display:block;background:var(--sand-soft);border-bottom:1px solid var(--border);color:var(--heading);font-size:14.5px;font-weight:800;}
   body.dark table.med-tbl.mob-cards td:first-child{background:#222226;color:#FAFAFA;}
   table.med-tbl.mob-cards td:first-child::before{content:none;}
 }
@@ -814,7 +816,7 @@ body.dark .modal-hd h3{color:#F8FAFC;}
   display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:9px;
   border:2px solid var(--border);background:var(--card);color:var(--text);font-weight:700;font-size:12.8px;
 }
-.theme-swatch.active{border-color:var(--primary);background:var(--primary-soft);color:var(--navy);}
+.theme-swatch.active{border-color:var(--primary);background:var(--primary-soft);color:var(--heading);}
 body.dark .theme-swatch.active{color:#F8FAFC;}
 .theme-dot{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.18);flex-shrink:0;}
 .a4-mini-preview{
@@ -837,6 +839,8 @@ body.dark .theme-swatch.active{color:#F8FAFC;}
   border-radius:8px;background:var(--zebra);color:var(--text);font-weight:600;
 }
 .research-inp:focus{outline:none;border-color:var(--primary);background:var(--card);}
+.research-inp::placeholder{color:var(--muted);opacity:.85;}
+body.dark select option{background:#18181B;color:#F4F4F5;}
 .res-ia-box{
   background:var(--primary-soft);border:1px solid var(--border);border-left:4px solid var(--primary);
   border-radius:9px;padding:10px 12px;font-size:13.2px;line-height:1.5;white-space:pre-wrap;
@@ -941,7 +945,7 @@ body.dark .theme-swatch.active{color:#F8FAFC;}
   <div class="research-bar" id="researchBar">
     <div class="research-shell">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-        <div style="font-size:12.5px;font-weight:800;color:var(--navy);">🔎 Suporte Clínico &amp; Literatura <span class="muted" style="font-weight:600;">(pesquisa discreta integrada à interface)</span></div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--heading);">🔎 Suporte Clínico &amp; Literatura <span class="muted" style="font-weight:600;">(pesquisa discreta integrada à interface)</span></div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
           <label style="font-size:11.8px;color:var(--muted);display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
             <input type="checkbox" id="resPopupMode" checked> Janela compacta discreta (PC)
@@ -950,12 +954,20 @@ body.dark .theme-swatch.active{color:#F8FAFC;}
         </div>
       </div>
       <div class="research-row">
-        <input type="text" class="research-inp" id="resQueryInp" placeholder="Digite conduta, interação, dose, síndrome ou escore e escolha a fonte..." autocomplete="off">
+        <input type="text" class="research-inp" id="resQueryInp" placeholder="Digite medicamento, interação, conduta, lactação ou escore e clique na fonte..." autocomplete="off">
         <button class="btn-primary btn-sm" data-action="res-ask-ia" title="Responde aqui dentro da própria tela sem abrir nenhuma aba externa!">✨ Consultar IA Interna</button>
         <button class="btn-outline btn-sm" data-action="res-ext" data-site="uptodate" title="Busca direta no UpToDate (usa seu login salvo no aparelho)">📘 UpToDate</button>
-        <button class="btn-outline btn-sm" data-action="res-ext" data-site="pedbook" title="Abre o Pedbook (copia o termo p/ busca rápida)">🧸 Pedbook</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="pedbook" title="Abre o Pedbook (copia o termo digitado)">🧸 Pedbook</button>
         <button class="btn-outline btn-sm" data-action="res-ext" data-site="mdcalc" title="Busca direta no MDCalc">🧮 MDCalc</button>
         <button class="btn-outline btn-sm" data-action="res-ext" data-site="gemini" title="Copia a pergunta e abre o Gemini">♊ Gemini</button>
+      </div>
+      <div class="research-row" style="padding-top:2px;">
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="elactancia" title="Compatibilidade na Amamentação — e-lactancia (copia o fármaco p/ busca imediata)">🤱 e-lactancia</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="drugs_inter" title="Checador de Interações Medicamentosas — Drugs.com Interactions">⚠️ Drugs (Interações)</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="drugs_info" title="Monografia e Doses do Fármaco — Drugs.com (busca direta)">💊 Drugs (Info)</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="bulario" title="Bulário Eletrônico Oficial da ANVISA (copia o fármaco p/ colar)">📄 Bulário ANVISA</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="rename" title="RENAME — Relação Nacional de Medicamentos Essenciais (SUS)">🏥 RENAME SUS</button>
+        <button class="btn-outline btn-sm" data-action="res-ext" data-site="remume_sp" title="REMUME São Paulo — Consulta de Medicamentos da Rede Municipal SMS-SP">🏛️ REMUME SP</button>
         <button class="btn-outline btn-sm" id="btnResExtra" data-action="res-ext" data-site="extra" style="display:none;">🔗 Favorito</button>
       </div>
       <div id="resIaOut" style="display:none;"></div>
@@ -1032,7 +1044,7 @@ body.dark .theme-swatch.active{color:#F8FAFC;}
 
 <dialog class="mod-menu" id="unitDialog">
   <div class="mod-menu-head">
-    <h3 style="color:var(--navy);font-weight:800;">Todas as Unidades &amp; Atalhos</h3>
+    <h3 style="color:var(--heading);font-weight:800;">Todas as Unidades &amp; Atalhos</h3>
     <button class="btn-outline btn-sm" data-action="close-unit-dialog">✕</button>
   </div>
   <div class="mod-menu-grid" id="unitDialogGrid"></div>
@@ -1207,10 +1219,16 @@ function defaultBrand(){
     timbBotPct: 9,
     stripAlign: 'center',
     compactPopup: true,
-    pdfSigner: 'iti', // 'iti' | 'vidaas' | 'birdid'
+    pdfSigner: 'a1_local', // 'a1_local' | 'iti' | 'vidaas' | 'birdid'
     memedPrescriberId: CFG.MEMED_PRESCRIBER_DEFAULT || '',
     links: {
       pedbook: 'https://pedbook.com.br',
+      elactancia: 'https://www.e-lactancia.org/',
+      drugsInter: 'https://www.drugs.com/drug_interactions.html',
+      drugsInfo: 'https://www.drugs.com/search.php?searchterm={q}',
+      bulario: 'https://consultas.anvisa.gov.br/#/bulario/',
+      rename: 'https://www.gov.br/saude/pt-br/composicao/sectics/daf/rename',
+      remumeSp: 'https://remume.prefeitura.sp.gov.br/',
       extraLabel: '',
       extraUrl: ''
     }
@@ -1243,8 +1261,8 @@ function applyBrandingToRuntime(){
   const L = pal.light, D = pal.dark;
   const stEl = document.getElementById('dynamicThemeStyle');
   if (stEl) {
-    stEl.textContent = `:root{--navy:${L.navy};--navy-dark:${L.navyDark};--primary:${L.primary};--primary-hover:${L.hover};--primary-soft:${L.soft};--banner-bd:${L.primary};--teal:${L.primary};--teal-light:${L.tealLight};--teal-bg:${L.tealBg};--rose:${L.rose};--sand:${L.sand};--sand-soft:${L.sandSoft};}` +
-      `body.dark{--navy:${D.navy};--navy-dark:${D.navyDark};--primary:${D.primary};--primary-hover:${D.hover};--primary-soft:${D.soft};--banner-bd:${D.bannerBd};--teal:${D.primary};--teal-light:${D.tealLight};--teal-bg:${D.tealBg};}`;
+    stEl.textContent = `:root{--navy:${L.navy};--navy-dark:${L.navyDark};--heading:${L.navy};--primary:${L.primary};--primary-hover:${L.hover};--primary-soft:${L.soft};--banner-bd:${L.primary};--teal:${L.primary};--teal-light:${L.tealLight};--teal-bg:${L.tealBg};--rose:${L.rose};--sand:${L.sand};--sand-soft:${L.sandSoft};}` +
+      `body.dark{--navy:${D.navy};--navy-dark:${D.navyDark};--heading:#F8FAFC;--primary:${D.primary};--primary-hover:${D.hover};--primary-soft:${D.soft};--banner-bd:${D.bannerBd};--teal:${D.primary};--teal-light:${D.tealLight};--teal-bg:${D.tealBg};}`;
   }
   const metaTc = document.getElementById('metaThemeColor');
   if (metaTc) metaTc.setAttribute('content', L.navy);
@@ -1463,7 +1481,8 @@ async function unlockApp(){
 }
 function lockApp(){
   sessionStorage.removeItem(CFG.UNLOCK_SESSION_KEY || 'medbook_unlocked');
-  // Limpa chave criptográfica da memória RAM imediatamente ao bloquear a tela!
+  // Limpa certificado A1 e chave criptográfica da memória RAM imediatamente ao bloquear a tela!
+  clearA1SessionCache();
   if (state.vaultMeta && state.vaultMeta.enabled) {
     _vaultKey = null;
     _vaultLocked = true;
@@ -3036,10 +3055,21 @@ function openDiscreetWindow(url, windowName='mb_clinical_aux'){
   window.open(url, '_blank', 'noopener');
 }
 
+function resolveLinkOrCopyTerm(rawUrl, fallbackUrl, queryTerm, copyToastMsg){
+  const base = String(rawUrl || fallbackUrl || '').trim() || fallbackUrl;
+  if (queryTerm && base.includes('{q}')) {
+    return base.replace(/\{q\}/g, encodeURIComponent(queryTerm));
+  }
+  const cleanBase = base.replace(/\{q\}/g, '');
+  if (queryTerm) copyText(queryTerm, copyToastMsg || '📋 Termo copiado p/ colar na busca!');
+  return cleanBase;
+}
+
 function openExternalResearchSite(site){
   const q = (document.getElementById('resQueryInp')?.value || '').trim();
   const popChk = document.getElementById('resPopupMode');
   if (popChk) { customBrand.compactPopup = !!popChk.checked; saveBrand(); }
+  const L = Object.assign(defaultBrand().links, customBrand.links || {});
 
   let url = '';
   if (site === 'uptodate') {
@@ -3047,21 +3077,31 @@ function openExternalResearchSite(site){
   } else if (site === 'mdcalc') {
     url = q ? ('https://www.mdcalc.com/#search=' + encodeURIComponent(q)) : 'https://www.mdcalc.com/';
   } else if (site === 'pedbook') {
-    const base = (customBrand.links && customBrand.links.pedbook) ? customBrand.links.pedbook.trim() : 'https://pedbook.com.br';
-    if (q && base.includes('{q}')) {
-      url = base.replace(/\{q\}/g, encodeURIComponent(q));
-    } else {
-      url = base || 'https://pedbook.com.br';
-      if (q) copyText(q, '📋 Termo copiado p/ colar na busca do Pedbook!');
-    }
+    url = resolveLinkOrCopyTerm(L.pedbook, 'https://pedbook.com.br', q, '📋 Termo copiado p/ colar na busca do Pedbook!');
   } else if (site === 'gemini') {
     if (q) copyText(q, '📋 Pergunta copiada! Cole (Ctrl+V) no Gemini.');
     url = 'https://gemini.google.com/app';
+  } else if (site === 'elactancia') {
+    url = resolveLinkOrCopyTerm(L.elactancia, 'https://www.e-lactancia.org/', q, '📋 Fármaco copiado! Cole (Ctrl+V) na busca do e-lactancia.');
+  } else if (site === 'drugs_inter') {
+    url = resolveLinkOrCopyTerm(L.drugsInter, 'https://www.drugs.com/drug_interactions.html', q, '📋 Fármaco copiado! Cole no verificador de interações do Drugs.com.');
+  } else if (site === 'drugs_info') {
+    if (q) {
+      const tpl = String(L.drugsInfo || 'https://www.drugs.com/search.php?searchterm={q}').trim();
+      url = tpl.includes('{q}') ? tpl.replace(/\{q\}/g, encodeURIComponent(q)) : ('https://www.drugs.com/search.php?searchterm=' + encodeURIComponent(q));
+    } else {
+      url = 'https://www.drugs.com/';
+    }
+  } else if (site === 'bulario') {
+    url = resolveLinkOrCopyTerm(L.bulario, 'https://consultas.anvisa.gov.br/#/bulario/', q, '📋 Medicamento copiado! Cole no campo do Bulário ANVISA.');
+  } else if (site === 'rename') {
+    url = resolveLinkOrCopyTerm(L.rename, 'https://www.gov.br/saude/pt-br/composicao/sectics/daf/rename', q, '📋 Fármaco copiado p/ localizar na RENAME SUS!');
+  } else if (site === 'remume_sp') {
+    url = resolveLinkOrCopyTerm(L.remumeSp, 'https://remume.prefeitura.sp.gov.br/', q, '📋 Fármaco copiado p/ consultar na REMUME São Paulo!');
   } else if (site === 'extra') {
-    const base = (customBrand.links && customBrand.links.extraUrl) ? customBrand.links.extraUrl.trim() : '';
+    const base = (L.extraUrl || '').trim();
     if (!base) { toast('Configure o link favorito em ⚙️ Personalizar.'); return; }
-    url = (q && base.includes('{q}')) ? base.replace(/\{q\}/g, encodeURIComponent(q)) : base;
-    if (q && !base.includes('{q}')) copyText(q, '📋 Termo copiado!');
+    url = resolveLinkOrCopyTerm(base, base, q, '📋 Termo copiado!');
   }
   if (url) openDiscreetWindow(url, 'mb_res_' + site);
 }
@@ -3100,7 +3140,7 @@ async function runInternalClinicalResearchIA(){
     window._lastResIaText = `PESQUISA CLÍNICA: ${q}\n\n${ans}`;
     out.innerHTML = `<div class="res-ia-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;border-bottom:1px solid var(--border);padding-bottom:4px;">
-        <strong style="color:var(--navy);">✨ Resposta da IA Clínica Integrada</strong>
+        <strong style="color:var(--heading);">✨ Resposta da IA Clínica Integrada</strong>
         <div style="display:flex;gap:6px;">
           <button class="btn-outline btn-sm" data-action="res-copy-ia" style="min-height:25px;padding:2px 8px;">📋 Copiar</button>
           <button class="btn-outline btn-sm" data-action="res-close-ia" style="min-height:25px;padding:2px 8px;">✕</button>
@@ -3137,8 +3177,309 @@ function openMemedWebBridge(rawText){
   openDiscreetWindow('https://prescricao.memed.com.br/', 'mb_memed_web');
 }
 
+// ===== ASSINADOR DIGITAL LOCAL ICP-BRASIL A1 (.PFX / .P12 • 100% NO NAVEGADOR SEM UPLOAD) =====
+let _a1Session = { pfxBytes: null, fileName: '', cn: '', validTo: '', password: '' };
+let _a1LibsPromise = null;
+
+function clearA1SessionCache(){
+  _a1Session = { pfxBytes: null, fileName: '', cn: '', validTo: '', password: '' };
+}
+
+function loadExternalScriptOnce(src, globalCheckFn){
+  if (globalCheckFn()) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => globalCheckFn() ? resolve() : reject(new Error('Biblioteca não inicializou: ' + src));
+    s.onerror = () => reject(new Error('Falha de rede ao carregar biblioteca criptográfica: ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+function ensureLocalA1CryptoLibs(){
+  if (window.PDFLib && window.forge) return Promise.resolve();
+  if (_a1LibsPromise) return _a1LibsPromise;
+  _a1LibsPromise = Promise.all([
+    loadExternalScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js', () => Boolean(window.PDFLib)),
+    loadExternalScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/forge/1.3.1/forge.min.js', () => Boolean(window.forge))
+  ]).catch(err => {
+    _a1LibsPromise = null;
+    throw err;
+  });
+  return _a1LibsPromise;
+}
+
+function parsePkcs12Certificate(pfxUint8, password){
+  const forge = window.forge;
+  let derStr = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < pfxUint8.length; i += chunk) {
+    derStr += String.fromCharCode.apply(null, pfxUint8.subarray(i, i + chunk));
+  }
+  let p12;
+  try {
+    const asn1 = forge.asn1.fromDer(derStr);
+    p12 = forge.pkcs12.pkcs12FromAsn1(asn1, false, String(password || ''));
+  } catch (e) {
+    throw new Error('Senha do Certificado A1 incorreta ou arquivo .pfx/.p12 inválido.');
+  }
+  const kBags1 = p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] || [];
+  const kBags2 = p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] || [];
+  const allKeys = kBags1.concat(kBags2).filter(b => b && b.key);
+  if (!allKeys.length) throw new Error('Chave privada não encontrada dentro deste arquivo .pfx/.p12.');
+  const privateKey = allKeys[0].key;
+
+  const certBags = (p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] || []).filter(b => b && b.cert);
+  if (!certBags.length) throw new Error('Certificado X.509 não encontrado no arquivo .pfx/.p12.');
+
+  // Localiza o certificado folha correspondente à chave privada (comparando o módulo RSA n)
+  let signerCert = null;
+  for (let i = 0; i < certBags.length; i++) {
+    const c = certBags[i].cert;
+    if (c && c.publicKey && c.publicKey.n && privateKey.n && c.publicKey.n.compareTo(privateKey.n) === 0) {
+      signerCert = c;
+      break;
+    }
+  }
+  if (!signerCert) signerCert = certBags[0].cert;
+
+  const cnField = signerCert.subject.getField('CN');
+  let rawCn = cnField ? String(cnField.value || '') : 'Titular ICP-Brasil';
+  try { rawCn = decodeURIComponent(escape(rawCn)); } catch(e){}
+  const notAfter = signerCert.validity && signerCert.validity.notAfter ? signerCert.validity.notAfter : null;
+  const expired = notAfter ? (Date.now() > notAfter.getTime()) : false;
+  return {
+    privateKey,
+    signerCert,
+    chainCerts: certBags.map(b => b.cert),
+    cn: rawCn,
+    notAfter,
+    expired
+  };
+}
+
+function toWinAnsiSafe(s){
+  return String(s || '').replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
+}
+
+async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualStamp=true){
+  await ensureLocalA1CryptoLibs();
+  const PDFLib = window.PDFLib;
+  const forge = window.forge;
+
+  const certInfo = parsePkcs12Certificate(pfxUint8, password);
+  if (certInfo.expired) {
+    throw new Error(`Este Certificado A1 expirou em ${certInfo.notAfter.toLocaleDateString('pt-BR')}.`);
+  }
+
+  const pdfDoc = await PDFLib.PDFDocument.load(pdfUint8, { ignoreEncryption: true });
+  const pages = pdfDoc.getPages();
+  if (!pages.length) throw new Error('O arquivo PDF selecionado não possui páginas.');
+  const lastPage = pages[pages.length - 1];
+  const now = new Date();
+  const dtBR = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR');
+
+  if (addVisualStamp) {
+    const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    const fontReg = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+    const { width } = lastPage.getSize();
+    const boxW = 245, boxH = 40;
+    const boxX = Math.max(24, width - boxW - 28);
+    const boxY = 18;
+    lastPage.drawRectangle({
+      x: boxX, y: boxY, width: boxW, height: boxH,
+      color: PDFLib.rgb(0.98, 0.98, 0.99),
+      borderColor: PDFLib.rgb(0.43, 0.11, 0.20),
+      borderWidth: 0.8
+    });
+    const cleanCn = toWinAnsiSafe(certInfo.cn).slice(0, 44);
+    const docCrm = toWinAnsiSafe([CFG.DOCTOR?.crm, formatDoctorRqe(CFG.DOCTOR?.rqe)].filter(Boolean).join(' - '));
+    lastPage.drawText('ASSINADO DIGITALMENTE (ICP-Brasil A1)', { x: boxX + 7, y: boxY + 28, size: 7.2, font: fontBold, color: PDFLib.rgb(0.32, 0.06, 0.14) });
+    lastPage.drawText(cleanCn, { x: boxX + 7, y: boxY + 18, size: 6.8, font: fontBold, color: PDFLib.rgb(0.12, 0.16, 0.23) });
+    lastPage.drawText(toWinAnsiSafe(`${docCrm ? docCrm + ' | ' : ''}Data: ${dtBR}`), { x: boxX + 7, y: boxY + 8, size: 6.3, font: fontReg, color: PDFLib.rgb(0.28, 0.33, 0.41) });
+  }
+
+  // Reserva dicionário /Sig PAdES (adbe.pkcs7.detached) com ByteRange de largura fixa (sem deslocar xref!)
+  const SIG_HEX_LEN = 32768; // 16 KB reservados para assinatura CMS + cadeia ICP-Brasil completa
+  const ctx = pdfDoc.context;
+  const byteRangeArr = PDFLib.PDFArray.withContext(ctx);
+  byteRangeArr.push(PDFLib.PDFNumber.of(0));
+  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_1_X')); // '/BR_SLOT_1_X' = 12 bytes exatos
+  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_2_X')); // '/BR_SLOT_2_X' = 12 bytes exatos
+  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_3_X')); // '/BR_SLOT_3_X' = 12 bytes exatos
+
+  const pad2 = n => String(n).padStart(2, '0');
+  const pdfDateStr = `D:${now.getUTCFullYear()}${pad2(now.getUTCMonth()+1)}${pad2(now.getUTCDate())}${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
+
+  const sigDict = ctx.obj({
+    Type: 'Sig',
+    Filter: 'Adobe.PPKLite',
+    SubFilter: 'adbe.pkcs7.detached',
+    ByteRange: byteRangeArr,
+    Contents: PDFLib.PDFHexString.of('0'.repeat(SIG_HEX_LEN)),
+    Reason: PDFLib.PDFString.of('Documento medico assinado digitalmente (ICP-Brasil A1)'),
+    M: PDFLib.PDFString.of(pdfDateStr),
+    Name: PDFLib.PDFString.of(toWinAnsiSafe(certInfo.cn).slice(0, 80))
+  });
+  const sigRef = ctx.register(sigDict);
+
+  const widgetDict = ctx.obj({
+    Type: 'Annot',
+    Subtype: 'Widget',
+    FT: 'Sig',
+    Rect: [0, 0, 0, 0],
+    V: sigRef,
+    T: PDFLib.PDFString.of('AssinaturaICP_' + Date.now()),
+    F: 4,
+    P: lastPage.ref
+  });
+  const widgetRef = ctx.register(widgetDict);
+
+  let annots = lastPage.node.lookup(PDFLib.PDFName.of('Annots'), PDFLib.PDFArray);
+  if (!annots) {
+    annots = PDFLib.PDFArray.withContext(ctx);
+    lastPage.node.set(PDFLib.PDFName.of('Annots'), annots);
+  }
+  annots.push(widgetRef);
+
+  let acroForm = pdfDoc.catalog.lookup(PDFLib.PDFName.of('AcroForm'), PDFLib.PDFDict);
+  if (!acroForm) {
+    acroForm = ctx.obj({ Fields: [widgetRef], SigFlags: 3 });
+    pdfDoc.catalog.set(PDFLib.PDFName.of('AcroForm'), ctx.register(acroForm));
+  } else {
+    let fields = acroForm.lookup(PDFLib.PDFName.of('Fields'), PDFLib.PDFArray);
+    if (!fields) {
+      fields = PDFLib.PDFArray.withContext(ctx);
+      acroForm.set(PDFLib.PDFName.of('Fields'), fields);
+    }
+    fields.push(widgetRef);
+    acroForm.set(PDFLib.PDFName.of('SigFlags'), PDFLib.PDFNumber.of(3));
+  }
+
+  const outBytes = new Uint8Array(await pdfDoc.save({ useObjectStreams: false }));
+
+  // Converte para string binária Latin-1 (1 caractere = 1 byte exato) para localizar offsets
+  let pdfLat1 = '';
+  const cSize = 0x8000;
+  for (let i = 0; i < outBytes.length; i += cSize) {
+    pdfLat1 += String.fromCharCode.apply(null, outBytes.subarray(i, i + cSize));
+  }
+
+  const zeroHexTarget = '<' + '0'.repeat(SIG_HEX_LEN) + '>';
+  const contentsIdx = pdfLat1.indexOf(zeroHexTarget);
+  if (contentsIdx < 0) throw new Error('Falha interna ao localizar marcador /Contents no PDF.');
+
+  const r1Len = contentsIdx;
+  const r2Start = contentsIdx + zeroHexTarget.length;
+  const r2Len = outBytes.length - r2Start;
+
+  const writeFixed12 = (tokenStr, numVal) => {
+    const pos = pdfLat1.indexOf(tokenStr);
+    if (pos < 0) throw new Error('Marcador ByteRange não encontrado: ' + tokenStr);
+    const rep = ' ' + String(numVal).padEnd(11, ' '); // 12 bytes exatos ('/BR_SLOT_1_X' tem 12 bytes!)
+    for (let k = 0; k < 12; k++) outBytes[pos + k] = rep.charCodeAt(k);
+  };
+  writeFixed12('/BR_SLOT_1_X', r1Len);
+  writeFixed12('/BR_SLOT_2_X', r2Start);
+  writeFixed12('/BR_SLOT_3_X', r2Len);
+
+  // Reconstrói as duas fatias exatas assinadas pelo ByteRange [0, r1Len, r2Start, r2Len]
+  let signedBin = '';
+  for (let i = 0; i < r1Len; i += cSize) {
+    signedBin += String.fromCharCode.apply(null, outBytes.subarray(i, Math.min(r1Len, i + cSize)));
+  }
+  for (let i = r2Start; i < outBytes.length; i += cSize) {
+    signedBin += String.fromCharCode.apply(null, outBytes.subarray(i, Math.min(outBytes.length, i + cSize)));
+  }
+
+  const p7 = forge.pkcs7.createSignedData();
+  p7.content = forge.util.createBuffer(signedBin, 'raw');
+  certInfo.chainCerts.forEach(c => { try { p7.addCertificate(c); } catch(e){} });
+  p7.addSigner({
+    key: certInfo.privateKey,
+    certificate: certInfo.signerCert,
+    digestAlgorithm: forge.pki.oids.sha256,
+    authenticatedAttributes: [
+      { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
+      { type: forge.pki.oids.messageDigest },
+      { type: forge.pki.oids.signingTime, value: now }
+    ]
+  });
+  p7.sign({ detached: true });
+
+  const derBytes = forge.asn1.toDer(p7.toAsn1()).getBytes();
+  const hexSig = forge.util.bytesToHex(derBytes).toUpperCase();
+  if (hexSig.length > SIG_HEX_LEN) {
+    throw new Error(`Cadeia de certificados excedeu o buffer reservado (${hexSig.length} > ${SIG_HEX_LEN}).`);
+  }
+  const paddedHex = hexSig.padEnd(SIG_HEX_LEN, '0');
+  for (let i = 0; i < SIG_HEX_LEN; i++) {
+    outBytes[contentsIdx + 1 + i] = paddedHex.charCodeAt(i);
+  }
+
+  return { signedBytes: outBytes, certInfo };
+}
+
+function openLocalA1SignerModal(){
+  const hasCached = Boolean(_a1Session && _a1Session.pfxBytes);
+  openModal(`
+    <div class="modal-hd">
+      <h3>🔏 Assinador Digital Local — Certificado A1 (.pfx / .p12)</h3>
+      <button class="btn-outline btn-sm" data-action="close-modal">✕</button>
+    </div>
+    <div class="alert green" style="margin-top:0;">
+      <strong>🛡️ 100% Local &amp; Privado (Padrão PAdES ICP-Brasil):</strong> Seu arquivo <code>.pfx / .p12</code> e sua senha são processados <strong>exclusivamente na memória deste navegador</strong> — nenhum dado é enviado para servidores externos.
+    </div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label>1. Certificado Digital A1 (.pfx ou .p12 — e-CPF) *</label>
+        ${hasCached
+          ? `<div style="padding:7px 10px;background:var(--primary-soft);border:1px solid var(--border);border-radius:7px;font-size:12.5px;">
+               <strong>✅ Carregado na sessão:</strong> ${esc(_a1Session.cn || _a1Session.fileName)}<br>
+               <span class="muted">${_a1Session.validTo ? 'Válido até ' + esc(_a1Session.validTo) + ' • ' : ''}<a href="#" data-action="a1-clear-cached" style="color:var(--primary);font-weight:700;">Trocar arquivo .pfx</a></span>
+             </div>`
+          : `<input type="file" id="a1_pfx_file" accept=".pfx,.p12,application/x-pkcs12">`}
+      </div>
+      <div class="field">
+        <label>2. Senha do Certificado A1 *</label>
+        <input type="password" id="a1_pfx_pass" value="${esc(hasCached ? _a1Session.password : '')}" placeholder="Digite a senha do seu .pfx..." autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>3. Selecione o Arquivo PDF para Assinar (ex.: PDF salvo do seu Timbrado) *</label>
+      <input type="file" id="a1_pdf_file" accept=".pdf,application/pdf">
+    </div>
+
+    <div style="display:grid;gap:4px;margin:6px 0 10px;">
+      <label class="chk-item" style="padding:4px 0;border:none;">
+        <input type="checkbox" id="a1_visual_stamp" checked>
+        <span>Estampar selo visual discreto de assinatura ICP-Brasil no rodapé da última página (além da assinatura criptográfica PAdES no arquivo)</span>
+      </label>
+      <label class="chk-item" style="padding:4px 0;border:none;">
+        <input type="checkbox" id="a1_keep_session" checked>
+        <span>Manter certificado A1 carregado na memória apenas enquanto esta aba estiver aberta (apaga ao clicar em 🔒 Bloquear ou 🚪 Encerrar PC)</span>
+      </label>
+    </div>
+
+    <div id="a1_sign_log" style="margin-bottom:8px;"></div>
+
+    <div class="btn-row">
+      <button class="btn-primary" data-action="a1-run-sign-pdf">✒️ Assinar PDF com Certificado A1 &amp; Baixar</button>
+      <button class="btn-outline btn-sm" data-action="a1-open-cfm-portal" title="Para receitas controladas/antimicrobianos impressas que precisam de QR Code verificável pela farmácia">🏥 Portal CFM (QR Code c/ A1)</button>
+      <button class="btn-outline btn-sm" data-action="a1-open-iti-validator" title="Conferir um PDF assinado no Validador Oficial do Governo Federal">✓ Validador ITI Gov.br</button>
+    </div>
+  `);
+}
+
 function openChosenPdfDigitalSigner(){
-  const mode = customBrand.pdfSigner || 'iti';
+  const mode = customBrand.pdfSigner || 'a1_local';
+  if (mode === 'a1_local') {
+    openLocalA1SignerModal();
+    return;
+  }
   const map = {
     iti: 'https://assinador.iti.br/',
     vidaas: 'https://app.vidaas.com.br/',
@@ -5454,11 +5795,22 @@ function readPersonalizarTextInputs(showToastMsg=true){
   if (mmId) customBrand.memedPrescriberId = mmId.value.trim();
   const psg = document.getElementById('br_pdf_signer');
   if (psg) customBrand.pdfSigner = psg.value || 'iti';
-  const lPed = document.getElementById('br_lnk_pedbook');
+  customBrand.links = Object.assign(defaultBrand().links, customBrand.links || {});
+  const mapIds = [
+    ['br_lnk_pedbook', 'pedbook', 'https://pedbook.com.br'],
+    ['br_lnk_elact', 'elactancia', 'https://www.e-lactancia.org/'],
+    ['br_lnk_dr_inter', 'drugsInter', 'https://www.drugs.com/drug_interactions.html'],
+    ['br_lnk_dr_info', 'drugsInfo', 'https://www.drugs.com/search.php?searchterm={q}'],
+    ['br_lnk_bulario', 'bulario', 'https://consultas.anvisa.gov.br/#/bulario/'],
+    ['br_lnk_rename', 'rename', 'https://www.gov.br/saude/pt-br/composicao/sectics/daf/rename'],
+    ['br_lnk_remume', 'remumeSp', 'https://remume.prefeitura.sp.gov.br/']
+  ];
+  mapIds.forEach(([elId, key, defVal]) => {
+    const el = document.getElementById(elId);
+    if (el) customBrand.links[key] = el.value.trim() || defVal;
+  });
   const lExL = document.getElementById('br_lnk_ext_lbl');
   const lExU = document.getElementById('br_lnk_ext_url');
-  customBrand.links = customBrand.links || { pedbook: 'https://pedbook.com.br', extraLabel: '', extraUrl: '' };
-  if (lPed) customBrand.links.pedbook = lPed.value.trim() || 'https://pedbook.com.br';
   if (lExL) customBrand.links.extraLabel = lExL.value.trim();
   if (lExU) customBrand.links.extraUrl = lExU.value.trim();
 
@@ -5480,17 +5832,13 @@ function renderPersonalizarView(){
       <button class="btn-outline btn-sm" data-action="go-home">← Voltar às Unidades</button>
     </div>
 
-    <div class="alert blue" style="margin-top:0;">
-      <strong>🎁 Pronto para Usar "As Is" ou Personalizar do Seu Jeito:</strong> Tudo abaixo é <strong>opcional</strong> e fica salvo diretamente neste aparelho (sem precisar editar código). Lembre-se: quando o botão do topo estiver em <strong>🏥 SUS</strong>, todas as receitas e folhas saem 100% limpas; quando estiver em <strong>💼 Consultório</strong>, o app usa seu timbrado, cabeçalho, rodapé e dados cadastrados aqui!
-    </div>
-
     <!-- 1. IDENTIDADE DO APP, CORES E PIN -->
     <div class="card">
       <h3>🎨 1. Nome do Aplicativo, Paleta de Cores &amp; PIN de Acesso</h3>
       <div class="form-grid-3">
         <div class="field">
           <label>Nome do Aplicativo (Topo &amp; Tela Inicial)</label>
-          <input type="text" id="br_app_name" value="${esc(customBrand.appName)}" placeholder="Ex.: MedBook / PedBook / Dr. João">
+          <input type="text" id="br_app_name" value="${esc(customBrand.appName)}" placeholder="Ex.: MaluBook">
         </div>
         <div class="field">
           <label>Subtítulo (Ao lado do nome)</label>
@@ -5498,7 +5846,7 @@ function renderPersonalizarView(){
         </div>
         <div class="field">
           <label>PIN de Desbloqueio (4 números)</label>
-          <input type="text" inputmode="numeric" maxlength="4" id="br_pin_code" value="${esc(customBrand.pinCode)}" placeholder="1234">
+          <input type="text" inputmode="numeric" maxlength="4" id="br_pin_code" value="${esc(customBrand.pinCode)}" placeholder="0400">
         </div>
       </div>
 
@@ -5565,7 +5913,7 @@ function renderPersonalizarView(){
         <div style="display:flex;align-items:center;gap:12px;min-width:220px;flex:1;">
           <img src="${esc(customBrand.logoData || './icon-192.png')}" alt="Logo atual" style="width:54px;height:54px;border-radius:12px;object-fit:contain;background:#fff;padding:3px;border:1px solid var(--border);">
           <div>
-            <strong style="font-size:14px;color:var(--navy);">A) Logo / Ícone do Aplicativo</strong>
+            <strong style="font-size:14px;color:var(--heading);">A) Logo / Ícone do Aplicativo</strong>
             <div class="muted">${hasLogo ? '✅ Logo personalizado ativo no topo e na tela de PIN.' : 'Usando ícone médico neutro padrão. Envie um PNG/JPG quadrado se desejar.'}</div>
           </div>
         </div>
@@ -5578,7 +5926,7 @@ function renderPersonalizarView(){
       <!-- 3B. PAPEL TIMBRADO A4 OU CABEÇALHO/RODAPÉ SEPARADOS -->
       <div class="form-grid">
         <div style="padding:12px;background:var(--zebra);border:1px solid var(--line);border-radius:9px;">
-          <strong style="font-size:14px;color:var(--navy);display:block;margin-bottom:4px;">B1) Enviar Papel Timbrado A4 Inteiro (Ex.: arte A4 do Canva)</strong>
+          <strong style="font-size:14px;color:var(--heading);display:block;margin-bottom:4px;">B1) Enviar Papel Timbrado A4 Inteiro (Ex.: arte A4 do Canva)</strong>
           <p class="muted" style="margin-bottom:8px;">O app recorta automaticamente a faixa do topo para o cabeçalho (1ª folha) e a base para o rodapé (última folha), deixando o miolo livre para receitas de várias páginas.</p>
           <div class="form-grid" style="margin-bottom:8px;">
             <div class="field" style="margin:0;"><label>Corte Topo (% altura A4)</label><input type="number" min="6" max="24" step="1" id="br_top_pct" value="${customBrand.timbTopPct || 12}"></div>
@@ -5588,7 +5936,7 @@ function renderPersonalizarView(){
         </div>
 
         <div style="padding:12px;background:var(--zebra);border:1px solid var(--line);border-radius:9px;">
-          <strong style="font-size:14px;color:var(--navy);display:block;margin-bottom:4px;">B2) Ou Enviar Cabeçalho e/ou Rodapé Separados</strong>
+          <strong style="font-size:14px;color:var(--heading);display:block;margin-bottom:4px;">B2) Ou Enviar Cabeçalho e/ou Rodapé Separados</strong>
           <p class="muted" style="margin-bottom:8px;">Ideal se você tiver apenas o banner/logotipo horizontal do cabeçalho ou apenas a tirinha de rodapé.</p>
           <div class="field" style="margin-bottom:8px;">
             <label>Alinhamento na faixa A4</label>
@@ -5608,7 +5956,7 @@ function renderPersonalizarView(){
       <!-- 3C. GERADOR AUTOMÁTICO 1 CLIQUE + PRÉ-VISUALIZAÇÃO A4 -->
       <div style="margin-top:12px;padding:12px;background:var(--primary-soft);border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
         <div>
-          <strong style="color:var(--navy);">✨ Não tem arte de papel timbrado pronta?</strong>
+          <strong style="color:var(--heading);">✨ Não tem arte de papel timbrado pronta?</strong>
           <div class="muted">Gere um cabeçalho e rodapé A4 limpos em alta definição usando seu Logo + Nome, CRM, Endereço e Contato preenchidos acima!</div>
         </div>
         <button class="btn-primary btn-sm" data-action="br-gen-auto-timb">✨ Gerar Cabeçalho &amp; Rodapé Automáticos</button>
@@ -5616,7 +5964,7 @@ function renderPersonalizarView(){
 
       <div style="margin-top:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong style="font-size:13.8px;color:var(--navy);">Pré-visualização da Folha A4 (Modo 💼 Consultório):</strong>
+          <strong style="font-size:13.8px;color:var(--heading);">Pré-visualização da Folha A4 (Modo 💼 Consultório):</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-primary btn-sm" data-action="br-test-print">🖨️ Testar Impressão A4 Agora</button>
             ${hasHdr ? `<button class="btn-outline btn-sm" data-action="br-clear-hdr">🗑️ Remover Cabeçalho</button>` : ''}
@@ -5646,7 +5994,7 @@ function renderPersonalizarView(){
       <!-- 3D. RUBRICA / CARIMBO VISUAL OPCIONAL -->
       <div style="margin-top:12px;padding:10px 12px;background:var(--zebra);border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
-          <strong style="font-size:13.8px;color:var(--navy);">D) Rubrica / Carimbo Visual em PNG (Opcional — p/ PDFs e Rascunhos)</strong>
+          <strong style="font-size:13.8px;color:var(--heading);">D) Rubrica / Carimbo Visual em PNG (Opcional — p/ PDFs e Rascunhos)</strong>
           <div class="muted">${customBrand.signatureData ? '✅ Imagem de rubrica/carimbo carregada.' : 'Nenhuma imagem enviada (imprime apenas a linha de assinatura com Nome/CRM/RQE).'} Nota: para validade jurídica ICP-Brasil sem assinar à caneta, assine o PDF gerado via VIDaaS/Bird ID/Gov.br ou emita via Memed/CFM com QR Code.</div>
           <label class="chk-item" style="padding:4px 0 0;border:none;">
             <input type="checkbox" id="br_show_sign_img" ${customBrand.showSignImg ? 'checked' : ''}>
@@ -5668,41 +6016,50 @@ function renderPersonalizarView(){
       </div>
     </div>
 
-    <!-- 4. INTEGRAÇÕES EXTERNAS: MEMED SINAPSE, ASSINATURA DIGITAL & PESQUISA DISCRETA -->
+    <!-- 4. INTEGRAÇÕES EXTERNAS: CERTIFICADO A1 LOCAL, VIDaaS/BIRD ID, MEMED & LINKS CLÍNICOS -->
     <div class="card">
-      <h3>⚡ 4. Integrações: Memed Sinapse, Assinatura Digital (VIDaaS / Bird ID / ITI) &amp; Links</h3>
+      <h3>⚡ 4. Assinatura Digital (Certificado A1 Local / VIDaaS / Bird ID), Memed &amp; Links da Barra 🔎</h3>
       <div class="form-grid-3">
         <div class="field">
-          <label>ID do Prescritor na Memed Sinapse (CRM+UF ou CPF)</label>
-          <input type="text" id="br_memed_id" value="${esc(customBrand.memedPrescriberId||'')}" placeholder="Ex.: 123456SP">
-        </div>
-        <div class="field">
-          <label>Portal Preferido p/ Assinar PDF do Timbrado</label>
+          <label>Método Preferido p/ Assinar PDF do Timbrado</label>
           <select id="br_pdf_signer">
-            <option value="iti" ${(customBrand.pdfSigner||'iti')==='iti'?'selected':''}>Assinador Gov.br / ITI (Gratuito ICP-Brasil)</option>
+            <option value="a1_local" ${(customBrand.pdfSigner||'a1_local')==='a1_local'?'selected':''}>🔏 Certificado Local A1 (.pfx / .p12 — Direto no App)</option>
+            <option value="iti" ${customBrand.pdfSigner==='iti'?'selected':''}>Assinador Gov.br / ITI (Gratuito ICP-Brasil)</option>
             <option value="vidaas" ${customBrand.pdfSigner==='vidaas'?'selected':''}>Portal Web VIDaaS (Valid — Nuvem A3)</option>
             <option value="birdid" ${customBrand.pdfSigner==='birdid'?'selected':''}>Portal Web Bird ID (Soluti — Nuvem A3)</option>
           </select>
         </div>
         <div class="field">
-          <label>Endereço do Botão 🧸 Pedbook (Pesquisa 🔎)</label>
+          <label>ID do Prescritor na Memed Sinapse (CRM+UF ou CPF)</label>
+          <input type="text" id="br_memed_id" value="${esc(customBrand.memedPrescriberId||'')}" placeholder="Ex.: 295794SP">
+        </div>
+        <div class="field">
+          <label>Endereço do Botão 🧸 Pedbook (Barra 🔎)</label>
           <input type="text" id="br_lnk_pedbook" value="${esc((customBrand.links&&customBrand.links.pedbook)||'https://pedbook.com.br')}" placeholder="https://pedbook.com.br">
         </div>
       </div>
-      <div class="form-grid">
-        <div class="field">
-          <label>Atalho Extra na Barra 🔎 — Nome do Botão (opcional)</label>
-          <input type="text" id="br_lnk_ext_lbl" value="${esc((customBrand.links&&customBrand.links.extraLabel)||'')}" placeholder="Ex.: Whitebook / e-lactancia / Bulário">
+
+      <details style="margin:6px 0 10px;padding:8px 10px;background:var(--zebra);border:1px solid var(--line);border-radius:8px;">
+        <summary style="cursor:pointer;font-weight:700;font-size:12.8px;color:var(--primary);">🔗 Ver / Personalizar Endereços dos Atalhos Clínicos da Barra 🔎 (e-lactancia, Drugs.com, Bulário ANVISA, RENAME, REMUME SP)</summary>
+        <div class="form-grid-3" style="margin-top:10px;">
+          <div class="field"><label>🤱 e-lactancia</label><input type="text" id="br_lnk_elact" value="${esc((customBrand.links&&customBrand.links.elactancia)||'https://www.e-lactancia.org/')}"></div>
+          <div class="field"><label>⚠️ Drugs.com (Interações)</label><input type="text" id="br_lnk_dr_inter" value="${esc((customBrand.links&&customBrand.links.drugsInter)||'https://www.drugs.com/drug_interactions.html')}"></div>
+          <div class="field"><label>💊 Drugs.com (Informações — {q} = busca)</label><input type="text" id="br_lnk_dr_info" value="${esc((customBrand.links&&customBrand.links.drugsInfo)||'https://www.drugs.com/search.php?searchterm={q}')}"></div>
+          <div class="field"><label>📄 Bulário Eletrônico ANVISA</label><input type="text" id="br_lnk_bulario" value="${esc((customBrand.links&&customBrand.links.bulario)||'https://consultas.anvisa.gov.br/#/bulario/')}"></div>
+          <div class="field"><label>🏥 RENAME SUS</label><input type="text" id="br_lnk_rename" value="${esc((customBrand.links&&customBrand.links.rename)||'https://www.gov.br/saude/pt-br/composicao/sectics/daf/rename')}"></div>
+          <div class="field"><label>🏛️ REMUME São Paulo (SMS-SP)</label><input type="text" id="br_lnk_remume" value="${esc((customBrand.links&&customBrand.links.remumeSp)||'https://remume.prefeitura.sp.gov.br/')}"></div>
         </div>
-        <div class="field">
-          <label>Atalho Extra na Barra 🔎 — URL (use {q} se quiser busca direta)</label>
-          <input type="text" id="br_lnk_ext_url" value="${esc((customBrand.links&&customBrand.links.extraUrl)||'')}" placeholder="Ex.: https://e-lactancia.org/buscar?q={q}">
+        <div class="form-grid">
+          <div class="field"><label>Atalho Extra Opcional — Nome do Botão</label><input type="text" id="br_lnk_ext_lbl" value="${esc((customBrand.links&&customBrand.links.extraLabel)||'')}" placeholder="Ex.: Whitebook"></div>
+          <div class="field"><label>Atalho Extra Opcional — URL</label><input type="text" id="br_lnk_ext_url" value="${esc((customBrand.links&&customBrand.links.extraUrl)||'')}" placeholder="https://..."></div>
         </div>
-      </div>
+      </details>
+
       <div class="btn-row">
         <button class="btn-primary btn-sm" data-action="br-save-all">💾 Salvar Integrações &amp; Links</button>
-        <button class="btn-outline btn-sm" data-action="memed-test-ping">🔌 Testar Function Memed (Netlify)</button>
-        <button class="btn-outline btn-sm" data-action="memed-open-reg-modal">📝 Cadastrar / Atualizar Médico na API Memed (RDC 1000/25)</button>
+        <button class="btn-outline btn-sm" data-action="open-a1-modal">🔏 Abrir Assinador Local A1 (.pfx)</button>
+        <button class="btn-outline btn-sm" data-action="memed-test-ping">🔌 Testar Function Memed</button>
+        <button class="btn-outline btn-sm" data-action="memed-open-reg-modal">📝 Cadastrar Médico na Homologação Memed</button>
       </div>
       <div id="mm_ping_log" style="margin-top:8px;"></div>
     </div>`;
@@ -6014,7 +6371,7 @@ function renderPatientListItems(filtered){
     <div class="pt-list-row ${isAct ? 'active-row' : ''}">
       <div class="pt-list-main" data-action="select-pt" data-ptid="${esc(p.id)}">
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <strong style="font-size:14px;color:var(--navy);">${isAct ? '✅ ' : ''}${esc(p.name)}</strong>
+          <strong style="font-size:14px;color:var(--heading);">${isAct ? '✅ ' : ''}${esc(p.name)}</strong>
           <span class="badge ${p.setting==='consultorio'?'blue':'gray'}">${(p.profile||'rn').toUpperCase()} • ${p.setting==='consultorio'?'Consultório':'Hospital'}</span>
         </div>
         <div class="muted" style="margin-top:2px;">
@@ -6210,6 +6567,82 @@ async function handleAction(action, target){
     customBrand.showSignImg = false;
     saveBrand(); render();
     toast('Rubrica visual removida.');
+    return;
+  }
+  if (action === 'open-a1-modal') {
+    readPersonalizarTextInputs(false);
+    openLocalA1SignerModal();
+    return;
+  }
+  if (action === 'a1-clear-cached') {
+    clearA1SessionCache();
+    openLocalA1SignerModal();
+    return;
+  }
+  if (action === 'a1-open-cfm-portal') {
+    openDiscreetWindow('https://prescricaoeletronica.cfm.org.br/', 'mb_cfm_portal');
+    return;
+  }
+  if (action === 'a1-open-iti-validator') {
+    openDiscreetWindow('https://validar.iti.gov.br/', 'mb_iti_val');
+    return;
+  }
+  if (action === 'a1-run-sign-pdf') {
+    const logEl = document.getElementById('a1_sign_log');
+    const pass = (document.getElementById('a1_pfx_pass')?.value || '').trim();
+    const pfxFile = document.getElementById('a1_pfx_file')?.files?.[0];
+    const pdfFile = document.getElementById('a1_pdf_file')?.files?.[0];
+    const addStamp = !!document.getElementById('a1_visual_stamp')?.checked;
+    const keepSess = !!document.getElementById('a1_keep_session')?.checked;
+
+    if (!_a1Session.pfxBytes && !pfxFile) {
+      toast('Selecione seu arquivo de Certificado A1 (.pfx ou .p12).');
+      return;
+    }
+    if (!pass) {
+      toast('Digite a senha do seu Certificado A1.');
+      return;
+    }
+    if (!pdfFile) {
+      toast('Selecione o arquivo PDF que deseja assinar.');
+      return;
+    }
+    if (logEl) logEl.innerHTML = '<div class="alert blue" style="margin:0;">⏳ Lendo Certificado A1 localmente e assinando PDF no padrão PAdES ICP-Brasil...</div>';
+
+    try {
+      const pfxBytes = pfxFile ? new Uint8Array(await pfxFile.arrayBuffer()) : _a1Session.pfxBytes;
+      const pdfBytes = new Uint8Array(await pdfFile.arrayBuffer());
+      const { signedBytes, certInfo } = await signPdfBytesWithLocalA1(pdfBytes, pfxBytes, pass, addStamp);
+
+      if (keepSess) {
+        _a1Session = {
+          pfxBytes,
+          fileName: pfxFile ? pfxFile.name : _a1Session.fileName,
+          cn: certInfo.cn,
+          validTo: certInfo.notAfter ? certInfo.notAfter.toLocaleDateString('pt-BR') : '',
+          password: pass
+        };
+      } else {
+        clearA1SessionCache();
+      }
+
+      const outName = pdfFile.name.replace(/\.pdf$/i, '') + '_ASSINADO_A1.pdf';
+      const blob = new Blob([signedBytes], { type: 'application/pdf' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = outName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+
+      if (logEl) {
+        logEl.innerHTML = `<div class="alert green" style="margin:0;">✅ <strong>PDF Assinado Digitalmente com Sucesso!</strong><br>Titular: <b>${esc(certInfo.cn)}</b> • Arquivo baixado: <code>${esc(outName)}</code>.</div>`;
+      }
+      toast('✅ PDF assinado com Certificado A1!');
+    } catch (err) {
+      if (logEl) logEl.innerHTML = `<div class="alert red" style="margin:0;">❌ ${esc(err.message || String(err))}</div>`;
+      toast('Erro ao assinar: ' + (err.message || String(err)));
+    }
     return;
   }
   if (action === 'ext-sign-pdf') { openChosenPdfDigitalSigner(); return; }
@@ -6620,6 +7053,7 @@ async function handleAction(action, target){
     if (window.MdHub && MdHub.command) {
       try { await MdHub.command.send('plataforma.sdk', 'logout'); } catch(e){}
     }
+    clearA1SessionCache();
     _vaultKey = null;
     _vaultLocked = false;
     Object.keys(_encCache).forEach(k => delete _encCache[k]);

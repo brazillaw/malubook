@@ -1043,7 +1043,7 @@ function handleAction(action, target, ctx){
     document.getElementById('aud_out').innerHTML = `
       <div class="alert ${sev}" style="margin-top:12px;">
         <div style="font-size:16px;font-weight:800;margin-bottom:4px;">${verdict}</div>
-        <div style="font-size:17px;font-weight:800;color:var(--navy);">Dose real: ${F(doseVal,3)} ${d.outUnit}</div>
+        <div style="font-size:17px;font-weight:800;color:var(--heading);">Dose real: ${F(doseVal,3)} ${d.outUnit}</div>
         <div><strong>Concentração da solução:</strong> ${concLbl} • <strong>Cada 1 mL/h entrega:</strong> ${F(oneMlhVal,3)} ${d.outUnit}</div>
         ${flags.length ? `<ul class="tight" style="margin-top:6px;">${flags.map(f=>`<li><strong>${esc(f)}</strong></li>`).join('')}</ul>` : ''}
         <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.1);font-size:13px;">

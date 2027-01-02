@@ -1,4 +1,4 @@
-const CACHE_NAME = 'malubook-unificado-2027-v9';
+const CACHE_NAME = 'malubook-unificado-2027-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -26,7 +26,9 @@ const OPTIONAL_EXTERNAL_ASSETS = [
   'https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
-  'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js'
+  'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js',
+  'https://cdnjs.cloudflare.com/ajax/libs/forge/1.3.1/forge.min.js'
 ];
 
 self.addEventListener('install', (event) => {

@@ -7,7 +7,7 @@
  * "Nova versão" em Implantar -> Gerenciar implantações e digite o mesmo token na aba Sync/Drive!
  */
 const FIXED_FOLDER_ID = '1pNKAeZfcWykPSp6nEssCkvCgWjHHE7Hn';
-const SYNC_TOKEN = ''; // Recomendado: defina um token secreto aqui e no app para blindar a URL /exec
+const SYNC_TOKEN = 'sync_malubook_Malu123!'; //
 const DEFAULT_FOLDER_NAME = 'MaluBook_Prontuarios_Fixos';
 const DB_FILENAME = 'Neonatologia_Backup_Total.json';
 const ALT_FILENAMES = ['Neonatologia_Backup_Total.json', 'MaluBook_Prontuarios_DB.json', 'MaluBook_Database.json'];

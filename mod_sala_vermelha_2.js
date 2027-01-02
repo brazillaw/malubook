@@ -816,7 +816,7 @@ PRESCRIÇÃO AMBULATORIAL (APÓS LIBERAÇÃO PELA JANELA ACIMA • ClCr ${F(A.cl
 
           <div class="res-box" style="border-left:4px solid var(--banner-bd);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <strong style="font-size:15px;color:var(--navy);">Escolha o Fibrinolítico Disponível no Serviço (Calculado p/ ${F(kg,1)} kg):</strong>
+              <strong style="font-size:15px;color:var(--heading);">Escolha o Fibrinolítico Disponível no Serviço (Calculado p/ ${F(kg,1)} kg):</strong>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button class="pill ${AVC_STATE.lytic==='alteplase'?'active':''}" style="min-height:31px;font-size:12.2px;" data-action="u4-avc-lytic" data-ly="alteplase">Alteplase (rtPA 0,9 mg/kg)</button>
                 <button class="pill ${AVC_STATE.lytic==='tenecteplase'?'active':''}" style="min-height:31px;font-size:12.2px;" data-action="u4-avc-lytic" data-ly="tenecteplase">Tenecteplase AVC (0,25 mg/kg • máx 25 mg)</button>
@@ -881,7 +881,7 @@ PRESCRIÇÃO AMBULATORIAL (APÓS LIBERAÇÃO PELA JANELA ACIMA • ClCr ${F(A.cl
       <!-- FOLHA CRONOMETRADA DO CÓDIGO AVC -->
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong style="font-size:13.6px;color:var(--navy);">Folha Cronometrada do Código AVC (${AVC_STATE.log.length} registro(s))</strong>
+          <strong style="font-size:13.6px;color:var(--heading);">Folha Cronometrada do Código AVC (${AVC_STATE.log.length} registro(s))</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-copy" onclick="doCopy(${ctx.regCopy(logPlain, 'Folha Código AVC copiada!')})">📋 Copiar Folha AVC</button>
             <button class="btn-outline btn-sm" data-action="save-note" data-title="Protocolo Código AVC" data-detail="${esc(logPlain)}">💾 Salvar no Prontuário</button>
@@ -1227,7 +1227,7 @@ ORIENTAÇÕES GERAIS DE ALTA:
 
           <div class="res-box" style="border-left:4px solid var(--banner-bd);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <strong style="font-size:15px;color:var(--navy);">Fibrinolítico Disponível no Serviço (${F(kg,0)} kg • ${age} anos):</strong>
+              <strong style="font-size:15px;color:var(--heading);">Fibrinolítico Disponível no Serviço (${F(kg,0)} kg • ${age} anos):</strong>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 <button class="pill ${SCA_STATE.lytic==='tenecteplase'?'active':''}" style="min-height:30px;font-size:12px;" data-action="u4-sca-lytic" data-ly="tenecteplase">Tenecteplase (TNK Bolus)</button>
                 <button class="pill ${SCA_STATE.lytic==='alteplase'?'active':''}" style="min-height:30px;font-size:12px;" data-action="u4-sca-lytic" data-ly="alteplase">Alteplase (rtPA 90 min)</button>
@@ -1313,7 +1313,7 @@ ORIENTAÇÕES GERAIS DE ALTA:
       <!-- FOLHA CRONOMETRADA DO CÓDIGO IAM / DOR TORÁCICA -->
       <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line);">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <strong style="font-size:13.6px;color:var(--navy);">Folha Cronometrada do Código Dor Torácica / SCA (${SCA_STATE.log.length} registro(s))</strong>
+          <strong style="font-size:13.6px;color:var(--heading);">Folha Cronometrada do Código Dor Torácica / SCA (${SCA_STATE.log.length} registro(s))</strong>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="btn-copy" onclick="doCopy(${ctx.regCopy(logPlain, 'Folha Código SCA copiada!')})">📋 Copiar Folha SCA</button>
             <button class="btn-outline btn-sm" data-action="save-note" data-title="Protocolo Código Dor Torácica / SCA" data-detail="${esc(logPlain)}">💾 Salvar no Prontuário</button>
