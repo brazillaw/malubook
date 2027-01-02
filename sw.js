@@ -1,4 +1,4 @@
-const CACHE_NAME = 'malubook-unificado-2027-v10';
+const CACHE_NAME = 'malubook-unificado-2027-v11';
 const CORE_ASSETS = [
   './',
   './index.html',

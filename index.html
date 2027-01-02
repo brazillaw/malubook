@@ -3218,11 +3218,21 @@ function parsePkcs12Certificate(pfxUint8, password){
     derStr += String.fromCharCode.apply(null, pfxUint8.subarray(i, i + chunk));
   }
   let p12;
+  const rawPwd = String(password ?? '');
   try {
     const asn1 = forge.asn1.fromDer(derStr);
-    p12 = forge.pkcs12.pkcs12FromAsn1(asn1, false, String(password || ''));
-  } catch (e) {
-    throw new Error('Senha do Certificado A1 incorreta ou arquivo .pfx/.p12 inválido.');
+    p12 = forge.pkcs12.pkcs12FromAsn1(asn1, false, rawPwd);
+  } catch (e1) {
+    if (rawPwd.trim() !== rawPwd) {
+      try {
+        const asn1Retry = forge.asn1.fromDer(derStr);
+        p12 = forge.pkcs12.pkcs12FromAsn1(asn1Retry, false, rawPwd.trim());
+      } catch (e2) {
+        throw new Error('Senha do Certificado A1 incorreta ou arquivo .pfx/.p12 inválido.');
+      }
+    } else {
+      throw new Error('Senha do Certificado A1 incorreta ou arquivo .pfx/.p12 inválido.');
+    }
   }
   const kBags1 = p12.getBags({ bagType: forge.pki.oids.pkcs8ShroudedKeyBag })[forge.pki.oids.pkcs8ShroudedKeyBag] || [];
   const kBags2 = p12.getBags({ bagType: forge.pki.oids.keyBag })[forge.pki.oids.keyBag] || [];
@@ -3300,8 +3310,8 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualSt
     lastPage.drawText(toWinAnsiSafe(`${docCrm ? docCrm + ' | ' : ''}Data: ${dtBR}`), { x: boxX + 7, y: boxY + 8, size: 6.3, font: fontReg, color: PDFLib.rgb(0.28, 0.33, 0.41) });
   }
 
-  // Reserva dicionário /Sig PAdES (adbe.pkcs7.detached) com ByteRange de largura fixa (sem deslocar xref!)
-  const SIG_HEX_LEN = 32768; // 16 KB reservados para assinatura CMS + cadeia ICP-Brasil completa
+  // Reserva dicionário /Sig PAdES Baseline-B (ETSI.CAdES.detached • DOC-ICP-15) com ByteRange fixo
+  const SIG_HEX_LEN = 49152; // 24 KB reservados para assinatura CMS + cadeia ICP-Brasil completa
   const ctx = pdfDoc.context;
   const byteRangeArr = PDFLib.PDFArray.withContext(ctx);
   byteRangeArr.push(PDFLib.PDFNumber.of(0));
@@ -3315,7 +3325,7 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualSt
   const sigDict = ctx.obj({
     Type: 'Sig',
     Filter: 'Adobe.PPKLite',
-    SubFilter: 'adbe.pkcs7.detached',
+    SubFilter: 'ETSI.CAdES.detached',
     ByteRange: byteRangeArr,
     Contents: PDFLib.PDFHexString.of('0'.repeat(SIG_HEX_LEN)),
     Reason: PDFLib.PDFString.of('Documento medico assinado digitalmente (ICP-Brasil A1)'),
@@ -3324,34 +3334,48 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualSt
   });
   const sigRef = ctx.register(sigDict);
 
-  const widgetDict = ctx.obj({
+  const widgetObj = {
     Type: 'Annot',
     Subtype: 'Widget',
     FT: 'Sig',
     Rect: [0, 0, 0, 0],
     V: sigRef,
     T: PDFLib.PDFString.of('AssinaturaICP_' + Date.now()),
-    F: 4,
+    F: 132,
     P: lastPage.ref
-  });
+  };
+  try {
+    if (typeof ctx.stream === 'function') {
+      const apRef = ctx.register(ctx.stream(new Uint8Array(0), { Type: 'XObject', Subtype: 'Form', BBox: [0, 0, 0, 0] }));
+      widgetObj.AP = ctx.obj({ N: apRef });
+    }
+  } catch (eAp) {}
+  const widgetDict = ctx.obj(widgetObj);
   const widgetRef = ctx.register(widgetDict);
 
-  let annots = lastPage.node.lookup(PDFLib.PDFName.of('Annots'), PDFLib.PDFArray);
+  // Lookup opcional seguro (sem 2º argumento assertivo do pdf-lib, que lançava erro quando a chave não existia!)
+  const annotsKey = PDFLib.PDFName.of('Annots');
+  const rawAnnots = ctx.lookup(lastPage.node.get(annotsKey));
+  let annots = (rawAnnots instanceof PDFLib.PDFArray) ? rawAnnots : null;
   if (!annots) {
     annots = PDFLib.PDFArray.withContext(ctx);
-    lastPage.node.set(PDFLib.PDFName.of('Annots'), annots);
+    lastPage.node.set(annotsKey, annots);
   }
   annots.push(widgetRef);
 
-  let acroForm = pdfDoc.catalog.lookup(PDFLib.PDFName.of('AcroForm'), PDFLib.PDFDict);
+  const acroKey = PDFLib.PDFName.of('AcroForm');
+  const rawAcro = ctx.lookup(pdfDoc.catalog.get(acroKey));
+  let acroForm = (rawAcro instanceof PDFLib.PDFDict) ? rawAcro : null;
   if (!acroForm) {
     acroForm = ctx.obj({ Fields: [widgetRef], SigFlags: 3 });
-    pdfDoc.catalog.set(PDFLib.PDFName.of('AcroForm'), ctx.register(acroForm));
+    pdfDoc.catalog.set(acroKey, ctx.register(acroForm));
   } else {
-    let fields = acroForm.lookup(PDFLib.PDFName.of('Fields'), PDFLib.PDFArray);
+    const fieldsKey = PDFLib.PDFName.of('Fields');
+    const rawFields = ctx.lookup(acroForm.get(fieldsKey));
+    let fields = (rawFields instanceof PDFLib.PDFArray) ? rawFields : null;
     if (!fields) {
       fields = PDFLib.PDFArray.withContext(ctx);
-      acroForm.set(PDFLib.PDFName.of('Fields'), fields);
+      acroForm.set(fieldsKey, fields);
     }
     fields.push(widgetRef);
     acroForm.set(PDFLib.PDFName.of('SigFlags'), PDFLib.PDFNumber.of(3));
@@ -3367,7 +3391,7 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualSt
   }
 
   const zeroHexTarget = '<' + '0'.repeat(SIG_HEX_LEN) + '>';
-  const contentsIdx = pdfLat1.indexOf(zeroHexTarget);
+  const contentsIdx = pdfLat1.lastIndexOf(zeroHexTarget);
   if (contentsIdx < 0) throw new Error('Falha interna ao localizar marcador /Contents no PDF.');
 
   const r1Len = contentsIdx;
@@ -3375,10 +3399,10 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualSt
   const r2Len = outBytes.length - r2Start;
 
   const writeFixed12 = (tokenStr, numVal) => {
-    const pos = pdfLat1.indexOf(tokenStr);
+    const pos = pdfLat1.lastIndexOf(tokenStr);
     if (pos < 0) throw new Error('Marcador ByteRange não encontrado: ' + tokenStr);
-    const rep = ' ' + String(numVal).padEnd(11, ' '); // 12 bytes exatos ('/BR_SLOT_1_X' tem 12 bytes!)
-    for (let k = 0; k < 12; k++) outBytes[pos + k] = rep.charCodeAt(k);
+    const rep = ' ' + String(numVal).padEnd(tokenStr.length - 1, ' ');
+    for (let k = 0; k < tokenStr.length; k++) outBytes[pos + k] = rep.charCodeAt(k);
   };
   writeFixed12('/BR_SLOT_1_X', r1Len);
   writeFixed12('/BR_SLOT_2_X', r2Start);
@@ -3393,9 +3417,51 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualSt
     signedBin += String.fromCharCode.apply(null, outBytes.subarray(i, Math.min(outBytes.length, i + cSize)));
   }
 
+  // Atributo obrigatório PAdES / ICP-Brasil (RFC 5035): id-aa-signingCertificateV2 (1.2.840.113549.1.9.16.2.47)
+  const signerCertAsn1 = forge.pki.certificateToAsn1(certInfo.signerCert);
+  const signerCertDer = forge.asn1.toDer(signerCertAsn1).getBytes();
+  const certMd = forge.md.sha256.create();
+  certMd.update(signerCertDer, 'raw');
+  const certSha256Bytes = certMd.digest().getBytes();
+
+  const essCertChildren = [
+    forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.OCTETSTRING, false, certSha256Bytes)
+  ];
+  try {
+    const tbs = certInfo.signerCert.tbsCertificate;
+    if (tbs && Array.isArray(tbs.value)) {
+      const hasVer = Boolean(tbs.value[0] && tbs.value[0].tagClass === forge.asn1.Class.CONTEXT_SPECIFIC);
+      const serialNode = tbs.value[hasVer ? 1 : 0];
+      const issuerNode = tbs.value[hasVer ? 3 : 2];
+      if (serialNode && issuerNode && serialNode.type === forge.asn1.Type.INTEGER && issuerNode.type === forge.asn1.Type.SEQUENCE) {
+        const dirName = forge.asn1.create(forge.asn1.Class.CONTEXT_SPECIFIC, 4, true, [issuerNode]);
+        const genNames = forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SEQUENCE, true, [dirName]);
+        const issuerSerial = forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SEQUENCE, true, [genNames, serialNode]);
+        essCertChildren.push(issuerSerial);
+      }
+    }
+  } catch (eEss) {}
+
+  const essCertIdV2 = forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SEQUENCE, true, essCertChildren);
+  const signingCertV2Asn1 = forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SEQUENCE, true, [
+    forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SEQUENCE, true, [essCertIdV2])
+  ]);
+
   const p7 = forge.pkcs7.createSignedData();
   p7.content = forge.util.createBuffer(signedBin, 'raw');
-  certInfo.chainCerts.forEach(c => { try { p7.addCertificate(c); } catch(e){} });
+  const seenCertDers = new Set();
+  [certInfo.signerCert].concat(certInfo.chainCerts || []).forEach(c => {
+    if (!c) return;
+    try {
+      const cDer = forge.asn1.toDer(forge.pki.certificateToAsn1(c)).getBytes();
+      if (!seenCertDers.has(cDer)) {
+        seenCertDers.add(cDer);
+        p7.addCertificate(c);
+      }
+    } catch (eCert) {}
+  });
+
+  // Ordem canônica DER X.690 SET OF (comprimentos crescentes: 24 B < 47 B < 55+ B) exigida pelo Validador ITI Gov.br
   p7.addSigner({
     key: certInfo.privateKey,
     certificate: certInfo.signerCert,
@@ -3403,7 +3469,7 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, addVisualSt
     authenticatedAttributes: [
       { type: forge.pki.oids.contentType, value: forge.pki.oids.data },
       { type: forge.pki.oids.messageDigest },
-      { type: forge.pki.oids.signingTime, value: now }
+      { type: '1.2.840.113549.1.9.16.2.47', value: signingCertV2Asn1 }
     ]
   });
   p7.sign({ detached: true });
@@ -6589,7 +6655,7 @@ async function handleAction(action, target){
   }
   if (action === 'a1-run-sign-pdf') {
     const logEl = document.getElementById('a1_sign_log');
-    const pass = (document.getElementById('a1_pfx_pass')?.value || '').trim();
+    const pass = document.getElementById('a1_pfx_pass')?.value || '';
     const pfxFile = document.getElementById('a1_pfx_file')?.files?.[0];
     const pdfFile = document.getElementById('a1_pdf_file')?.files?.[0];
     const addStamp = !!document.getElementById('a1_visual_stamp')?.checked;
