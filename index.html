@@ -1223,6 +1223,7 @@ function defaultBrand(){
     stripAlign: 'center',
     compactPopup: true,
     pdfSigner: 'a1_local', // 'a1_local' | 'iti' | 'vidaas' | 'birdid'
+    a1DefaultLayout: 'timbrado', // 'timbrado' | 'auto_topo' | 'limpo'
     a1StampStyle: 'rodape_dir', // 'rodape_dir' | 'linha_dir' | 'rodape_esq' | 'acima_rodape' | 'invisivel'
     memedPrescriberId: CFG.MEMED_PRESCRIBER_DEFAULT || '',
     links: {
@@ -1470,6 +1471,7 @@ function pinKey(k){
   }
 }
 async function unlockApp(){
+  await restoreA1PasswordWithCurrentPin();
   const vInp = document.getElementById('pinVaultPass');
   const typedVaultPass = vInp ? vInp.value : '';
   if (vInp) vInp.value = '';
@@ -1485,8 +1487,8 @@ async function unlockApp(){
 }
 function lockApp(){
   sessionStorage.removeItem(CFG.UNLOCK_SESSION_KEY || 'medbook_unlocked');
-  // Limpa certificado A1 e chave criptográfica da memória RAM imediatamente ao bloquear a tela!
-  clearA1SessionCache();
+  // Limpa apenas a senha aberta da RAM ao bloquear, preservando o arquivo .pfx salvo no aparelho!
+  lockA1SessionPasswordOnly();
   if (state.vaultMeta && state.vaultMeta.enabled) {
     _vaultKey = null;
     _vaultLocked = true;
@@ -1518,6 +1520,12 @@ document.addEventListener('keydown', (e) => {
       saveState(); closeModal(); render();
       toast(`✅ Ficha aberta: ${filtered[0].name}`);
     }
+    return;
+  }
+  if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'a1_pfx_pass') {
+    e.preventDefault();
+    const btn = document.querySelector('[data-action="a1-run-sign-pdf"]');
+    if (btn) handleAction('a1-run-sign-pdf', btn);
     return;
   }
   if (e.key === 'Enter' && document.activeElement && document.activeElement.id === 'resQueryInp') {
@@ -3369,13 +3377,117 @@ function openMemedWebBridge(rawText){
   openDiscreetWindow('https://prescricao.memed.com.br/', 'mb_memed_web');
 }
 
-// ===== ASSINADOR DIGITAL LOCAL ICP-BRASIL A1 (.PFX / .P12 • 100% NO NAVEGADOR SEM UPLOAD) =====
-let _a1Session = { pfxBytes: null, fileName: '', cn: '', validTo: '', password: '' };
+// ===== ASSINADOR DIGITAL LOCAL ICP-BRASIL A1 (.PFX / .P12 • PERSISTENTE NO APARELHO + GERADOR PDF A4 NATIVO 1-CLIQUE) =====
+const A1_DEVICE_STORE_KEY = (CFG.BRAND_KEY || 'malubook') + '_a1_device_v14';
+let _a1Session = { pfxBytes: null, fileName: '', cn: '', validTo: '', password: '', hasEncryptedPass: false };
+let _pendingA1DocSpec = null;
 let _a1LibsPromise = null;
 
-function clearA1SessionCache(){
-  _a1Session = { pfxBytes: null, fileName: '', cn: '', validTo: '', password: '' };
+function getA1PinSecretString(pinOverride){
+  return 'MB_A1_PIN_KEY_V14::' + String(pinOverride || CFG.PIN_CODE || '0400').trim();
 }
+
+function loadSavedA1MetadataFromDevice(){
+  try {
+    const raw = safeStorage.get(A1_DEVICE_STORE_KEY);
+    if (!raw) return false;
+    const obj = JSON.parse(raw);
+    if (!obj || !obj.pfxB64) return false;
+    _a1Session.pfxBytes = b64ToBytes(obj.pfxB64);
+    _a1Session.fileName = obj.fileName || 'certificado_a1.pfx';
+    _a1Session.cn = obj.cn || 'Titular ICP-Brasil';
+    _a1Session.validTo = obj.validTo || '';
+    _a1Session.hasEncryptedPass = Boolean(obj.encPassSalt && obj.encPassIv && obj.encPassCt);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function restoreA1PasswordWithCurrentPin(){
+  loadSavedA1MetadataFromDevice();
+  if (!_a1Session.pfxBytes || _a1Session.password) return Boolean(_a1Session.password);
+  try {
+    const raw = safeStorage.get(A1_DEVICE_STORE_KEY);
+    if (!raw) return false;
+    const obj = JSON.parse(raw);
+    if (!obj || !obj.encPassSalt || !obj.encPassIv || !obj.encPassCt) return false;
+    const key = await deriveVaultAesKey(getA1PinSecretString(), obj.encPassSalt);
+    const dec = await aesDecryptJson(key, obj.encPassIv, obj.encPassCt);
+    if (dec && typeof dec.pwd === 'string' && dec.pwd.length > 0) {
+      _a1Session.password = dec.pwd;
+      _a1Session.hasEncryptedPass = true;
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function reencryptSavedA1PasswordForNewPin(newPinStr){
+  if (!_a1Session.pfxBytes || !_a1Session.password || !_a1Session.hasEncryptedPass) return;
+  try {
+    const raw = safeStorage.get(A1_DEVICE_STORE_KEY);
+    if (!raw) return;
+    const obj = JSON.parse(raw);
+    const saltB64 = bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+    const key = await deriveVaultAesKey(getA1PinSecretString(newPinStr), saltB64);
+    const enc = await aesEncryptJson(key, { pwd: _a1Session.password });
+    obj.encPassSalt = saltB64;
+    obj.encPassIv = enc.iv;
+    obj.encPassCt = enc.ct;
+    safeStorage.set(A1_DEVICE_STORE_KEY, JSON.stringify(obj));
+  } catch (e) {}
+}
+
+async function saveA1CertificateToDevice(pfxUint8, fileName, password, rememberPass=true){
+  await ensureLocalA1CryptoLibs();
+  const certInfo = parsePkcs12Certificate(pfxUint8, password);
+  if (certInfo.expired) {
+    throw new Error(`Este Certificado A1 expirou em ${certInfo.notAfter.toLocaleDateString('pt-BR')}.`);
+  }
+  const validToStr = certInfo.notAfter ? certInfo.notAfter.toLocaleDateString('pt-BR') : '';
+  const payload = {
+    pfxB64: bytesToB64(pfxUint8),
+    fileName: fileName || 'certificado_a1.pfx',
+    cn: certInfo.cn,
+    validTo: validToStr,
+    savedAt: new Date().toISOString()
+  };
+  if (rememberPass && password) {
+    const saltB64 = bytesToB64(crypto.getRandomValues(new Uint8Array(16)));
+    const key = await deriveVaultAesKey(getA1PinSecretString(), saltB64);
+    const enc = await aesEncryptJson(key, { pwd: password });
+    payload.encPassSalt = saltB64;
+    payload.encPassIv = enc.iv;
+    payload.encPassCt = enc.ct;
+  }
+  try {
+    safeStorage.set(A1_DEVICE_STORE_KEY, JSON.stringify(payload));
+  } catch (e) {
+    throw new Error('Armazenamento local cheio para salvar o arquivo .pfx permanente (limpe logos gigantes ou use apenas na sessão).');
+  }
+  _a1Session = {
+    pfxBytes: pfxUint8,
+    fileName: payload.fileName,
+    cn: certInfo.cn,
+    validTo: validToStr,
+    password: password,
+    hasEncryptedPass: Boolean(payload.encPassCt)
+  };
+  return certInfo;
+}
+
+function lockA1SessionPasswordOnly(){
+  _a1Session.password = '';
+}
+
+function clearA1SessionCache(){
+  try { window.localStorage.removeItem(A1_DEVICE_STORE_KEY); } catch (e) {}
+  try { delete memStore[A1_DEVICE_STORE_KEY]; } catch (e) {}
+  _a1Session = { pfxBytes: null, fileName: '', cn: '', validTo: '', password: '', hasEncryptedPass: false };
+}
+
+loadSavedA1MetadataFromDevice();
 
 function loadExternalScriptOnce(src, globalCheckFn){
   if (globalCheckFn()) return Promise.resolve();
@@ -3435,7 +3547,6 @@ function parsePkcs12Certificate(pfxUint8, password){
   const certBags = (p12.getBags({ bagType: forge.pki.oids.certBag })[forge.pki.oids.certBag] || []).filter(b => b && b.cert);
   if (!certBags.length) throw new Error('Certificado X.509 não encontrado no arquivo .pfx/.p12.');
 
-  // Localiza o certificado folha correspondente à chave privada (comparando o módulo RSA n)
   let signerCert = null;
   for (let i = 0; i < certBags.length; i++) {
     const c = certBags[i].cert;
@@ -3461,8 +3572,31 @@ function parsePkcs12Certificate(pfxUint8, password){
   };
 }
 
+// Converte texto clínico para WinAnsi 100% seguro no pdf-lib (preservando todos os acentos do português!)
 function toWinAnsiSafe(s){
-  return String(s || '').replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
+  return String(s ?? '')
+    .replace(/\u00A0/g, ' ')
+    .replace(/\u00AD/g, '')
+    .replace(/\t/g, '  ')
+    .replace(/[\u2018\u2019\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u2033]/g, '"')
+    .replace(/[\u2013\u2014\u2212]/g, '-')
+    .replace(/\u2026/g, '...')
+    .replace(/[\u2022\u25CF\u25AA\u25AB]/g, '\xB7')
+    .replace(/\u21B3/g, '-> ')
+    .replace(/[\u2192\u279C\u2794\u27A1]/g, '->')
+    .replace(/\u2190/g, '<-')
+    .replace(/\u2265/g, '>=')
+    .replace(/\u2264/g, '<=')
+    .replace(/\u2248/g, '~')
+    .replace(/\u2260/g, '!=')
+    .replace(/\u03BC/g, '\xB5')
+    .replace(/\u0394/g, 'Delta ')
+    .replace(/\u03B2/g, 'beta')
+    .replace(/\u03B1/g, 'alfa')
+    .replace(/\u25B2/g, '[ACIMA]')
+    .replace(/\u25BC/g, '[ABAIXO]')
+    .replace(/[^\x20-\x7E\xA1-\xFF]/g, '');
 }
 
 function formatCertSubjectForVisualStamp(rawCn){
@@ -3476,6 +3610,311 @@ function formatCertSubjectForVisualStamp(rawCn){
     };
   }
   return { name: s || 'Titular ICP-Brasil', maskedCpf: '' };
+}
+
+function hexToPdfRgb(PDFLib, hex, fallback=[0.43, 0.11, 0.20]){
+  const m = String(hex || '').trim().match(/^#?([0-9a-fA-F]{6})$/);
+  if (!m) return PDFLib.rgb(fallback[0], fallback[1], fallback[2]);
+  const n = parseInt(m[1], 16);
+  return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
+
+async function embedDataUrlInPdfDoc(pdfDoc, dataUrl){
+  if (!dataUrl || typeof dataUrl !== 'string') return null;
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx < 0) return null;
+  const meta = dataUrl.slice(0, commaIdx).toLowerCase();
+  const bytes = b64ToBytes(dataUrl.slice(commaIdx + 1));
+  try {
+    if (meta.includes('image/png')) return await pdfDoc.embedPng(bytes);
+    return await pdfDoc.embedJpg(bytes);
+  } catch (e1) {
+    try { return await pdfDoc.embedPng(bytes); } catch (e2) {}
+    try { return await pdfDoc.embedJpg(bytes); } catch (e3) {}
+    return null;
+  }
+}
+
+function wrapPdfParagraphs(rawText, font, fontSize, maxWidth){
+  const rawLines = String(rawText ?? '').replace(/\r\n?/g, '\n').split('\n');
+  const out = [];
+  for (let r = 0; r < rawLines.length; r++) {
+    const clean = toWinAnsiSafe(rawLines[r]);
+    if (!clean.trim()) {
+      out.push('');
+      continue;
+    }
+    const leadMatch = clean.match(/^\s*/);
+    const indent = leadMatch ? leadMatch[0].slice(0, 10) : '';
+    const words = clean.trim().split(/\s+/);
+    let cur = indent;
+    for (let wIdx = 0; wIdx < words.length; wIdx++) {
+      let word = words[wIdx];
+      while (font.widthOfTextAtSize(word, fontSize) > maxWidth - 10) {
+        let cut = Math.max(1, Math.floor((maxWidth - 14) / Math.max(2.5, fontSize * 0.55)));
+        while (cut > 1 && font.widthOfTextAtSize(word.slice(0, cut), fontSize) > maxWidth - 10) cut--;
+        if (cur.trim()) { out.push(cur); cur = indent; }
+        out.push(indent + word.slice(0, cut));
+        word = word.slice(cut);
+      }
+      const cand = cur.trim() ? (cur + ' ' + word) : (indent + word);
+      if (font.widthOfTextAtSize(cand, fontSize) <= maxWidth) {
+        cur = cand;
+      } else {
+        if (cur.trim()) out.push(cur);
+        cur = indent + word;
+      }
+    }
+    if (cur.trim()) out.push(cur);
+  }
+  return out.length ? out : [''];
+}
+
+function shouldUseTimbradoForPdf(forceMode){
+  if (forceMode === 'timbrado') return true;
+  if (forceMode === 'limpo') return false;
+  const pref = customBrand.a1DefaultLayout || (CFG.HAS_BUILTIN_TIMBRADO ? 'timbrado' : 'auto_topo');
+  if (pref === 'timbrado') return true;
+  if (pref === 'limpo') return false;
+  return !isSusMode();
+}
+
+// Gera nativamente em memória um PDF A4 multipágina vetorial (com timbrado.jpg, rubrica PNG e cartões visuais da Devolutiva!)
+async function buildNativeClinicalPdfBytes(docSpec){
+  await ensureLocalA1CryptoLibs();
+  const PDFLib = window.PDFLib;
+  const pdfDoc = await PDFLib.PDFDocument.create();
+  const fontReg = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+  const W = 595.28, H = 841.89;
+  const marginX = 34;
+  const contentW = W - marginX * 2;
+
+  const useTimbrado = shouldUseTimbradoForPdf(docSpec && docSpec.forceLayout);
+  const slices = useTimbrado ? await preloadTimbradoAsset() : null;
+  const hdrImg = (slices && slices.header) ? await embedDataUrlInPdfDoc(pdfDoc, slices.header) : null;
+  const ftrImg = (slices && slices.footer) ? await embedDataUrlInPdfDoc(pdfDoc, slices.footer) : null;
+  const signImg = (useTimbrado && customBrand.showSignImg && customBrand.signatureData)
+    ? await embedDataUrlInPdfDoc(pdfDoc, customBrand.signatureData)
+    : null;
+
+  const hdrH = hdrImg ? Math.min(115, (hdrImg.height / Math.max(1, hdrImg.width)) * W) : 0;
+  const ftrH = ftrImg ? Math.min(88, (ftrImg.height / Math.max(1, ftrImg.width)) * W) : 0;
+
+  const pal = THEME_PALETTES[customBrand.theme] || THEME_PALETTES.bordo || THEME_PALETTES.azul;
+  const primaryHex = useTimbrado ? ((pal && pal.light && pal.light.primary) || '#6E1D34') : '#1E293B';
+  const colPrimary = hexToPdfRgb(PDFLib, primaryHex);
+  const colText = PDFLib.rgb(0.12, 0.16, 0.23);
+  const colMuted = PDFLib.rgb(0.30, 0.35, 0.43);
+  const colRule = PDFLib.rgb(0.79, 0.83, 0.88);
+
+  const p = activePt();
+  const isFull = Boolean(docSpec && docSpec.isFullChart) || /^PRONTU[AÁ]RIO\s+(?:CL[IÍ]NICO|COMPLETO)/i.test(String(docSpec?.title || ''));
+  const lgpd = Boolean(docSpec && docSpec.lgpd);
+  const pacName = lgpd ? '[ANONIMIZADO LGPD]' : (p ? p.name : (STATE.doc4Patient || ''));
+  const dateLbl = (docSpec && docSpec.dateStr) ? docSpec.dateStr : new Date().toLocaleDateString('pt-BR');
+  const regMeta = (!lgpd && p && p.reg) ? ('  |  Reg: ' + p.reg) : '';
+  const metaStr = toWinAnsiSafe(`${pacName ? 'Paciente: ' + pacName + '  |  ' : ''}Data: ${dateLbl}${regMeta}`);
+  const displayTitle = toWinAnsiSafe(stripLeadEmoji(isFull ? 'PRONTUÁRIO COMPLETO' : (docSpec?.title || 'DOCUMENTO MÉDICO'))).toUpperCase();
+  const signTxt = toWinAnsiSafe(buildDoctorSignatureLine(useTimbrado));
+
+  const pages = [];
+  const openNewPage = (isFirstPage) => {
+    const pg = pdfDoc.addPage([W, H]);
+    pages.push(pg);
+    let y = H - 36;
+    if (isFirstPage && hdrImg) {
+      pg.drawImage(hdrImg, { x: 0, y: H - hdrH, width: W, height: hdrH });
+      y = H - hdrH - 10;
+    }
+    if (isFirstPage) {
+      const titleLines = wrapPdfParagraphs(displayTitle, fontBold, 11.4, contentW);
+      titleLines.forEach(tl => {
+        y -= 13.5;
+        pg.drawText(tl, { x: marginX, y, size: 11.4, font: fontBold, color: colPrimary });
+      });
+      y -= 4.5;
+      pg.drawLine({ start: { x: marginX, y }, end: { x: W - marginX, y }, thickness: 1.0, color: colRule });
+      y -= 11.5;
+      pg.drawText(metaStr, { x: marginX, y, size: 8.8, font: fontBold, color: colMuted });
+      y -= 11;
+    }
+    return { pg, y };
+  };
+
+  let cur = openNewPage(true);
+  const midPageMinY = 38;
+
+  // MODO 1: DEVOLUTIVA VISUAL DE EXAMES (CARTÕES COLORIDOS MULTIPÁGINA)
+  if (docSpec && docSpec.isDevol && Array.isArray(docSpec.devolRows) && docSpec.devolRows.length) {
+    const rows = docSpec.devolRows.filter(r => r && (r.nome || r.valor));
+    for (let idx = 0; idx < rows.length; idx++) {
+      const r = rows[idx];
+      const stRaw = String(r.status || 'No ideal');
+      const isLow = /abaixo/i.test(stRaw);
+      const isHigh = /acima/i.test(stRaw);
+
+      const badgeTxt = isLow ? 'Abaixo do ideal' : (isHigh ? 'Acima do ideal' : 'No ideal');
+      const colAccent = isLow ? PDFLib.rgb(0.71, 0.33, 0.04) : (isHigh ? PDFLib.rgb(0.73, 0.11, 0.11) : PDFLib.rgb(0.02, 0.47, 0.34));
+      const colBadgeBg = isLow ? PDFLib.rgb(1.0, 0.984, 0.92) : (isHigh ? PDFLib.rgb(0.996, 0.949, 0.949) : PDFLib.rgb(0.925, 0.992, 0.961));
+
+      const badgeFontSz = 7.8;
+      const badgeW = fontBold.widthOfTextAtSize(badgeTxt, badgeFontSz) + 18;
+      const headMaxW = contentW - badgeW - 24;
+      const headStr = [r.nome, r.valor].map(x => String(x || '').trim()).filter(Boolean).join('  -  ');
+      const headLines = wrapPdfParagraphs(headStr || ('Exame #' + (idx + 1)), fontBold, 9.6, headMaxW);
+      const obsLines = r.obs ? wrapPdfParagraphs(String(r.obs), fontReg, 8.8, contentW - 20) : [];
+
+      const cardH = 10 + (headLines.length * 12.2) + (obsLines.length ? (obsLines.length * 11.4 + 3) : 0) + 6;
+      if (cur.y - cardH < midPageMinY) {
+        cur = openNewPage(false);
+      }
+
+      const cardBotY = cur.y - cardH;
+      cur.pg.drawRectangle({
+        x: marginX, y: cardBotY, width: contentW, height: cardH,
+        color: PDFLib.rgb(0.984, 0.986, 0.992),
+        borderColor: PDFLib.rgb(0.80, 0.84, 0.88),
+        borderWidth: 0.65
+      });
+      cur.pg.drawRectangle({
+        x: marginX, y: cardBotY, width: 3.2, height: cardH,
+        color: colAccent
+      });
+
+      const pillH = 13.5;
+      const pillX = marginX + contentW - badgeW - 7;
+      const pillY = cur.y - pillH - 5.5;
+      cur.pg.drawRectangle({
+        x: pillX, y: pillY, width: badgeW, height: pillH,
+        color: colBadgeBg,
+        borderColor: colAccent,
+        borderWidth: 0.5
+      });
+      cur.pg.drawCircle({ x: pillX + 6.5, y: pillY + pillH / 2, size: 2.3, color: colAccent });
+      cur.pg.drawText(badgeTxt, { x: pillX + 12, y: pillY + 3.8, size: badgeFontSz, font: fontBold, color: colAccent });
+
+      let ty = cur.y - 4.5;
+      headLines.forEach(hl => {
+        ty -= 11.6;
+        cur.pg.drawText(hl, { x: marginX + 9, y: ty, size: 9.6, font: fontBold, color: colText });
+      });
+      if (obsLines.length) {
+        ty -= 2.5;
+        obsLines.forEach(ol => {
+          ty -= 11.2;
+          cur.pg.drawText(ol, { x: marginX + 9, y: ty, size: 8.8, font: fontReg, color: colMuted });
+        });
+      }
+      cur.y = cardBotY - 5.5;
+    }
+
+    const noteClean = String(docSpec.devolNote || '').trim();
+    if (noteClean) {
+      const noteLines = wrapPdfParagraphs(noteClean, fontReg, 9.0, contentW - 20);
+      const noteCardH = 22 + noteLines.length * 11.8;
+      if (cur.y - noteCardH < midPageMinY) cur = openNewPage(false);
+      const nBotY = cur.y - noteCardH;
+      cur.pg.drawRectangle({
+        x: marginX, y: nBotY, width: contentW, height: noteCardH,
+        color: useTimbrado ? PDFLib.rgb(0.992, 0.965, 0.969) : PDFLib.rgb(0.973, 0.980, 0.988),
+        borderColor: colPrimary,
+        borderWidth: 0.7
+      });
+      let ny = cur.y - 13.5;
+      cur.pg.drawText(toWinAnsiSafe('Conclusão & Orientações Gerais:'), { x: marginX + 9, y: ny, size: 9.3, font: fontBold, color: colPrimary });
+      ny -= 2;
+      noteLines.forEach(nl => {
+        ny -= 11.6;
+        cur.pg.drawText(nl, { x: marginX + 9, y: ny, size: 9.0, font: fontReg, color: colText });
+      });
+      cur.y = nBotY - 6;
+    }
+  } else {
+    // MODO 2: TEXTO CLÍNICO MULTIPÁGINA (RECEITA, MUC, ATESTADO, PEDIDO DE EXAMES, EVOLUÇÃO, PRONTUÁRIO)
+    const rawBody = String(docSpec?.bodyText || '').trim() || ' ';
+    const bodyFontSz = isFull ? 9.2 : 10.0;
+    const lineStep = isFull ? 12.8 : 14.2;
+    const wrapped = wrapPdfParagraphs(rawBody, fontReg, bodyFontSz, contentW);
+
+    for (let i = 0; i < wrapped.length; i++) {
+      const ln = wrapped[i];
+      if (!ln) {
+        cur.y -= 7.5;
+        continue;
+      }
+      if (cur.y - lineStep < midPageMinY) {
+        cur = openNewPage(false);
+      }
+      const isBoldLine = /^(?:\d+\s*[).:-]|USO\s+[A-ZÇÃÕÁÉÍÓÚ]+|ORIENTA[CÇ][OÕ]ES|ALERTA|---)/.test(ln.trim());
+      cur.y -= lineStep;
+      cur.pg.drawText(ln, {
+        x: marginX,
+        y: cur.y,
+        size: bodyFontSz,
+        font: isBoldLine ? fontBold : fontReg,
+        color: colText
+      });
+    }
+  }
+
+  let signImgDrawW = 0, signImgDrawH = 0;
+  if (signImg) {
+    const sc = Math.min(155 / Math.max(1, signImg.width), 40 / Math.max(1, signImg.height), 1);
+    signImgDrawW = signImg.width * sc;
+    signImgDrawH = signImg.height * sc;
+  }
+  const signBlockH = 28 + (signImg ? (signImgDrawH + 4) : 0);
+  const lastPageFloorY = (ftrImg ? (ftrH + 10) : 34);
+
+  if (cur.y - signBlockH < lastPageFloorY) {
+    cur = openNewPage(false);
+  }
+
+  const lastPg = cur.pg;
+  if (ftrImg) {
+    lastPg.drawImage(ftrImg, { x: 0, y: 0, width: W, height: ftrH });
+  }
+
+  const signRuleY = Math.max(lastPageFloorY + 13, Math.min(cur.y - 18 - signImgDrawH, cur.y - 22));
+  if (signImg) {
+    lastPg.drawImage(signImg, {
+      x: (W - signImgDrawW) / 2,
+      y: signRuleY + 2.5,
+      width: signImgDrawW,
+      height: signImgDrawH
+    });
+  }
+  const lineHalf = 108;
+  lastPg.drawLine({
+    start: { x: W / 2 - lineHalf, y: signRuleY },
+    end:   { x: W / 2 + lineHalf, y: signRuleY },
+    thickness: 0.75,
+    color: PDFLib.rgb(0.28, 0.33, 0.41)
+  });
+  const signW = fontReg.widthOfTextAtSize(signTxt, 8.8);
+  lastPg.drawText(signTxt, {
+    x: Math.max(marginX, (W - signW) / 2),
+    y: signRuleY - 10.5,
+    size: 8.8,
+    font: fontReg,
+    color: PDFLib.rgb(0.20, 0.25, 0.33)
+  });
+
+  if (pages.length > 1) {
+    for (let idx = 0; idx < pages.length; idx++) {
+      const pg = pages[idx];
+      const isLast = (idx === pages.length - 1);
+      const pgStr = `${idx + 1} / ${pages.length}`;
+      const pw = fontBold.widthOfTextAtSize(pgStr, 8.0);
+      const px = (isLast && ftrImg) ? (W - marginX - pw) : ((W - pw) / 2);
+      const py = (isLast && ftrImg) ? Math.max(19, ftrH - 12) : 18;
+      pg.drawText(pgStr, { x: px, y: py, size: 8.0, font: fontBold, color: PDFLib.rgb(0.39, 0.45, 0.55) });
+    }
+  }
+
+  return new Uint8Array(await pdfDoc.save({ useObjectStreams: false }));
 }
 
 async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle='rodape_dir'){
@@ -3507,14 +3946,12 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
     const docCrm = toWinAnsiSafe([CFG.DOCTOR?.crm, formatDoctorRqe(CFG.DOCTOR?.rqe)].filter(Boolean).join(' - '));
 
     if (effStyle === 'linha_dir') {
-      // Linha única minimalista sem caixa na margem branca inferior direita (y = 6.2 pt da borda inferior)
       const oneLine = toWinAnsiSafe(`Assinado digitalmente (ICP-Brasil A1): ${cleanName}${docCrm ? ' | ' + docCrm : ''}${subj.maskedCpf ? ' | ' + subj.maskedCpf : ''} | ${dtShort}`);
       const sz = 5.1;
       const tw = fontReg.widthOfTextAtSize(oneLine, sz);
       const tx = Math.max(14, width - tw - 14);
       lastPage.drawText(oneLine, { x: tx, y: 6.2, size: sz, font: fontReg, color: PDFLib.rgb(0.30, 0.34, 0.40) });
     } else {
-      // Faixa micro-compacta de largura ajustada ao texto (altura 13.0 pt em y = 3.6..16.6 pt: 100% abaixo do texto do rodapé!)
       const line1 = toWinAnsiSafe(`ASSINADO DIGITALMENTE (ICP-Brasil A1)  |  ${dtShort}`);
       const line2 = toWinAnsiSafe([cleanName, docCrm, subj.maskedCpf].filter(Boolean).join('  |  '));
       const sz1 = 5.3, sz2 = 5.1;
@@ -3531,11 +3968,9 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
         borderColor: PDFLib.rgb(0.76, 0.58, 0.63),
         borderWidth: 0.45
       });
-      // Filete lateral bordô discreto
       lastPage.drawRectangle({
         x: boxX, y: boxY, width: 2.0, height: boxH,
-        color: PDFLib.rgb(0.43, 0.11, 0.20),
-        borderWidth: 0
+        color: PDFLib.rgb(0.43, 0.11, 0.20)
       });
       lastPage.drawText(line1, { x: boxX + 5.5, y: boxY + 7.4, size: sz1, font: fontBold, color: PDFLib.rgb(0.32, 0.06, 0.14) });
       lastPage.drawText(line2, { x: boxX + 5.5, y: boxY + 2.3, size: sz2, font: fontReg, color: PDFLib.rgb(0.22, 0.27, 0.34) });
@@ -3543,13 +3978,13 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
   }
 
   // Reserva dicionário /Sig PAdES Baseline-B (ETSI.CAdES.detached • DOC-ICP-15) com ByteRange fixo
-  const SIG_HEX_LEN = 49152; // 24 KB reservados para assinatura CMS + cadeia ICP-Brasil completa
+  const SIG_HEX_LEN = 49152;
   const ctx = pdfDoc.context;
   const byteRangeArr = PDFLib.PDFArray.withContext(ctx);
   byteRangeArr.push(PDFLib.PDFNumber.of(0));
-  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_1_X')); // '/BR_SLOT_1_X' = 12 bytes exatos
-  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_2_X')); // '/BR_SLOT_2_X' = 12 bytes exatos
-  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_3_X')); // '/BR_SLOT_3_X' = 12 bytes exatos
+  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_1_X'));
+  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_2_X'));
+  byteRangeArr.push(PDFLib.PDFName.of('BR_SLOT_3_X'));
 
   const pad2 = n => String(n).padStart(2, '0');
   const pdfDateStr = `D:${now.getUTCFullYear()}${pad2(now.getUTCMonth()+1)}${pad2(now.getUTCDate())}${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
@@ -3585,7 +4020,6 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
   const widgetDict = ctx.obj(widgetObj);
   const widgetRef = ctx.register(widgetDict);
 
-  // Lookup opcional seguro (sem 2º argumento assertivo do pdf-lib, que lançava erro quando a chave não existia!)
   const annotsKey = PDFLib.PDFName.of('Annots');
   const rawAnnots = ctx.lookup(lastPage.node.get(annotsKey));
   let annots = (rawAnnots instanceof PDFLib.PDFArray) ? rawAnnots : null;
@@ -3615,7 +4049,6 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
 
   const outBytes = new Uint8Array(await pdfDoc.save({ useObjectStreams: false }));
 
-  // Converte para string binária Latin-1 (1 caractere = 1 byte exato) para localizar offsets
   let pdfLat1 = '';
   const cSize = 0x8000;
   for (let i = 0; i < outBytes.length; i += cSize) {
@@ -3640,7 +4073,6 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
   writeFixed12('/BR_SLOT_2_X', r2Start);
   writeFixed12('/BR_SLOT_3_X', r2Len);
 
-  // Reconstrói as duas fatias exatas assinadas pelo ByteRange [0, r1Len, r2Start, r2Len]
   let signedBin = '';
   for (let i = 0; i < r1Len; i += cSize) {
     signedBin += String.fromCharCode.apply(null, outBytes.subarray(i, Math.min(r1Len, i + cSize)));
@@ -3649,7 +4081,6 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
     signedBin += String.fromCharCode.apply(null, outBytes.subarray(i, Math.min(outBytes.length, i + cSize)));
   }
 
-  // Atributo obrigatório PAdES / ICP-Brasil (RFC 5035): id-aa-signingCertificateV2 (1.2.840.113549.1.9.16.2.47)
   const signerCertAsn1 = forge.pki.certificateToAsn1(certInfo.signerCert);
   const signerCertDer = forge.asn1.toDer(signerCertAsn1).getBytes();
   const certMd = forge.md.sha256.create();
@@ -3693,7 +4124,6 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
     } catch (eCert) {}
   });
 
-  // Ordem canônica DER X.690 SET OF (comprimentos crescentes: 24 B < 47 B < 55+ B) exigida pelo Validador ITI Gov.br
   p7.addSigner({
     key: certInfo.privateKey,
     certificate: certInfo.signerCert,
@@ -3719,79 +4149,297 @@ async function signPdfBytesWithLocalA1(pdfUint8, pfxUint8, password, stampStyle=
   return { signedBytes: outBytes, certInfo };
 }
 
-function openLocalA1SignerModal(){
+function downloadPdfBytesNow(uint8Bytes, filename){
+  const cleanName = /\.pdf$/i.test(filename) ? filename : (filename + '.pdf');
+  const blob = new Blob([uint8Bytes], { type: 'application/pdf' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = cleanName;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 900);
+}
+
+function buildTimelineDocSpecFromRecord(t, overrideTitle, overrideDetail, overrideDateStr){
+  const title = overrideTitle || (t && t.title) || 'DOCUMENTO MÉDICO';
+  const detail = (overrideDetail !== undefined ? overrideDetail : (t && t.detail)) || '';
+  const dateStr = overrideDateStr || (t && t.at ? new Date(t.at).toLocaleDateString('pt-BR') : new Date().toLocaleDateString('pt-BR'));
+  const metaObj = t && t.meta ? t.meta : null;
+  const parsed = parseDevolutivaFromText(detail);
+  const isDevol = /devolutiva/i.test(String(title || '')) || parsed.rows.length >= 2 || Boolean(metaObj && metaObj.kind === 'devolutiva');
+  if (isDevol) {
+    const rows = parsed.rows.length ? parsed.rows : ((metaObj && metaObj.rows) || []);
+    const note = parsed.rows.length ? parsed.note : ((metaObj && metaObj.note) || '');
+    if (rows.length) {
+      return { title: title || 'DEVOLUTIVA COMENTADA DE EXAMES', isDevol: true, devolRows: rows, devolNote: note, dateStr, recordAt: t && t.at, skipAutoLog: true };
+    }
+  }
+  return { title, bodyText: detail, dateStr, recordAt: t && t.at, skipAutoLog: true };
+}
+
+function readLiveDevolRowsFromDom(){
+  const domRows = [];
+  document.querySelectorAll('#u5_devol_list .u5-dv-inp').forEach(el => {
+    const i = Number(el.dataset.idx);
+    const f = el.dataset.f;
+    if (!isNaN(i) && f) {
+      if (!domRows[i]) domRows[i] = { nome: '', valor: '', status: '● No ideal', obs: '' };
+      domRows[i][f] = el.value;
+    }
+  });
+  if (domRows.length) {
+    window._devolRows = domRows.filter(Boolean);
+    return window._devolRows;
+  }
+  return Array.isArray(window._devolRows) ? window._devolRows : [];
+}
+
+// Detecta automaticamente o documento exato da tela ou card onde o botão "✒️ Assinar PDF" foi clicado!
+function resolveContextualDocForPdfSigning(target){
+  const p = activePt();
+  const modalOpen = document.getElementById('modalBg')?.classList.contains('open');
+
+  // 1. Se foi clicado dentro do Modal de Registro da Linha do Tempo (#tlm_detail)
+  if (modalOpen && document.getElementById('tlm_detail')) {
+    const tlId = (target && target.dataset && target.dataset.tlid) || document.querySelector('[data-action="tlm-save"]')?.dataset?.tlid || '';
+    const t = (p && tlId) ? ensureTimelineIds(p).find(x => x && x.id === tlId) : null;
+    const title = valS('tlm_title') || (t && t.title) || 'DOCUMENTO MÉDICO';
+    const detail = valS('tlm_detail');
+    const dateStr = valS('tlm_datemode') || new Date().toLocaleDateString('pt-BR');
+    return buildTimelineDocSpecFromRecord(t, title, detail, dateStr);
+  }
+
+  // 2. Se estiver na Unidade 5 (Consultório): Devolutiva Visual, Pacotes de Exames ou Atestados
+  if (document.getElementById('u5_devol_list')) {
+    const rows = readLiveDevolRowsFromDom().filter(r => r && (r.nome || r.valor));
+    const note = valS('u5_devol_note');
+    if (rows.length) {
+      if (p) {
+        const txt = 'DEVOLUTIVA COMENTADA DE EXAMES\n\n' +
+          rows.map(r => `• ${r.nome}: ${r.valor} [${r.status}]\n  ↳ ${r.obs}`).join('\n\n') +
+          (note ? `\n\nConclusão: ${note}` : '');
+        autoArchiveToTimeline('Devolutiva Comentada de Exames', txt, { kind: 'devolutiva', rows: JSON.parse(JSON.stringify(rows)), note });
+      }
+      return { title: 'DEVOLUTIVA COMENTADA DE EXAMES', isDevol: true, devolRows: JSON.parse(JSON.stringify(rows)), devolNote: note, dateStr: new Date().toLocaleDateString('pt-BR') };
+    }
+  }
+  if (document.getElementById('u5_pkg_txt')) {
+    const bodyText = valS('u5_pkg_txt');
+    if (bodyText) {
+      if (p) autoArchiveToTimeline('SOLICITAÇÃO DE EXAMES', bodyText);
+      return { title: 'SOLICITAÇÃO DE EXAMES', bodyText, dateStr: new Date().toLocaleDateString('pt-BR') };
+    }
+  }
+  if (document.getElementById('at_body')) {
+    const bodyText = valS('at_body');
+    const atTitle = document.querySelector('[data-action="u5-print-at"]')?.dataset?.title || 'ATESTADO MÉDICO';
+    if (bodyText) {
+      if (p) autoArchiveToTimeline(atTitle, bodyText);
+      return { title: atTitle, bodyText, dateStr: new Date().toLocaleDateString('pt-BR') };
+    }
+  }
+
+  // 3. Se estiver nas abas do Prontuário (Prescrição, MUC, Exames ou Exportar Prontuário)
+  if (currentView === 'prontuario') {
+    if (ptTab === 'exames' && valS('ex_fmt_txt')) {
+      return { title: 'RELATÓRIO DE EXAMES LABORATORIAIS', bodyText: valS('ex_fmt_txt'), dateStr: valS('ex_dt') || new Date().toLocaleDateString('pt-BR'), skipAutoLog: true };
+    }
+    if (p && ptTab === 'prescricao') {
+      const rxs = p.rx || [];
+      if (rxs.length) {
+        const bodyText = rxs.map((r, i) => `${i + 1}) ${r.text}`).join('\n\n');
+        autoArchiveToTimeline('RECEITUÁRIO MÉDICO', bodyText);
+        return { title: 'RECEITUÁRIO MÉDICO', bodyText, dateStr: new Date().toLocaleDateString('pt-BR') };
+      }
+    }
+    if (p && ptTab === 'muc') {
+      const mucs = p.muc || [];
+      if (mucs.length) {
+        const bodyText = 'USO CONTÍNUO:\n\n' + mucs.map((m, i) => `${i + 1}) ${m.nome.toUpperCase()}${m.posologia ? '\n   ' + m.posologia : ''}${m.obs ? ' (' + m.obs + ')' : ''}`).join('\n\n');
+        autoArchiveToTimeline('RECEITUÁRIO — USO CONTÍNUO', bodyText);
+        return { title: 'RECEITUÁRIO — USO CONTÍNUO', bodyText, dateStr: new Date().toLocaleDateString('pt-BR') };
+      }
+    }
+    if (p && ptTab === 'sync') {
+      const lgpd = !!document.getElementById('exp_lgpd')?.checked;
+      return { title: 'PRONTUÁRIO COMPLETO', bodyText: buildPatientReport(p, lgpd), isFullChart: true, lgpd, dateStr: new Date().toLocaleDateString('pt-BR'), skipAutoLog: true };
+    }
+  }
+  return null;
+}
+
+async function executeDirectDocSignAndDownload(docSpec, pfxUint8, password, stampStyle){
+  const pdfBytes = await buildNativeClinicalPdfBytes(docSpec);
+  const { signedBytes, certInfo } = await signPdfBytesWithLocalA1(pdfBytes, pfxUint8, password, stampStyle);
+  const baseName = buildStandardDocFilename(docSpec.title || 'DOCUMENTO', {
+    isFullChart: Boolean(docSpec.isFullChart),
+    lgpd: Boolean(docSpec.lgpd),
+    dateStr: docSpec.dateStr,
+    recordAt: docSpec.recordAt
+  });
+  const outName = baseName + '_ASSINADO_A1.pdf';
+  downloadPdfBytesNow(signedBytes, outName);
+  return { outName, certInfo };
+}
+
+function openLocalA1SignerModal(docSpec=null){
+  loadSavedA1MetadataFromDevice();
+  _pendingA1DocSpec = docSpec || null;
   const hasCached = Boolean(_a1Session && _a1Session.pfxBytes);
+  const subj = hasCached ? formatCertSubjectForVisualStamp(_a1Session.cn || _a1Session.fileName) : null;
+  const curLayout = (docSpec && docSpec.forceLayout) || customBrand.a1DefaultLayout || 'timbrado';
+
   openModal(`
     <div class="modal-hd">
-      <h3>🔏 Assinador Digital Local — Certificado A1 (.pfx / .p12)</h3>
+      <h3>🔏 ${docSpec ? 'Assinar Documento com Certificado A1' : 'Assinador Digital Local — Certificado A1 (.pfx / .p12)'}</h3>
       <button class="btn-outline btn-sm" data-action="close-modal">✕</button>
     </div>
-    <div class="alert green" style="margin-top:0;">
-      <strong>🛡️ 100% Local &amp; Privado (Padrão PAdES ICP-Brasil):</strong> Seu arquivo <code>.pfx / .p12</code> e sua senha são processados <strong>exclusivamente na memória deste navegador</strong> — nenhum dado é enviado para servidores externos.
-    </div>
+
+    ${docSpec ? `
+      <div class="alert green" style="margin-top:0;">
+        <strong>📄 Documento pronto na memória (sem precisar procurar arquivo!):</strong><br>
+        <b>${esc(docSpec.title || 'DOCUMENTO MÉDICO')}</b>${activePt() ? ` • Paciente: <b>${esc(activePt().name)}</b>` : ''}${docSpec.isDevol ? ' • <span class="badge green">Cartões Visuais Coloridos</span>' : ''}
+      </div>
+    ` : `
+      <div class="alert green" style="margin-top:0;">
+        <strong>🛡️ 100% Local &amp; Privado (Padrão PAdES ICP-Brasil):</strong> Seu certificado <code>.pfx / .p12</code> fica salvo apenas neste aparelho — nenhum dado sai do seu navegador.
+      </div>
+    `}
 
     <div class="form-grid">
       <div class="field">
         <label>1. Certificado Digital A1 (.pfx ou .p12 — e-CPF) *</label>
         ${hasCached
           ? `<div style="padding:7px 10px;background:var(--primary-soft);border:1px solid var(--border);border-radius:7px;font-size:12.5px;">
-               <strong>✅ Carregado na sessão:</strong> ${esc(_a1Session.cn || _a1Session.fileName)}<br>
-               <span class="muted">${_a1Session.validTo ? 'Válido até ' + esc(_a1Session.validTo) + ' • ' : ''}<a href="#" data-action="a1-clear-cached" style="color:var(--primary);font-weight:700;">Trocar arquivo .pfx</a></span>
+               <strong>✅ Salvo neste aparelho:</strong> ${esc(subj.name)}<br>
+               <span class="muted">${_a1Session.validTo ? 'Válido até ' + esc(_a1Session.validTo) + ' • ' : ''}<a href="#" data-action="a1-clear-cached" style="color:var(--primary);font-weight:700;">Trocar / Remover .pfx</a></span>
              </div>`
           : `<input type="file" id="a1_pfx_file" accept=".pfx,.p12,application/x-pkcs12">`}
       </div>
       <div class="field">
         <label>2. Senha do Certificado A1 *</label>
-        <input type="password" id="a1_pfx_pass" value="${esc(hasCached ? _a1Session.password : '')}" placeholder="Digite a senha do seu .pfx..." autocomplete="off">
+        <div style="display:flex;gap:5px;align-items:center;">
+          <input type="password" id="a1_pfx_pass" value="${esc(_a1Session.password || '')}" placeholder="Digite a senha do seu .pfx..." autocomplete="off" style="flex:1;">
+          <button type="button" class="btn-outline btn-sm" data-action="toggle-pass-vis" data-target="a1_pfx_pass" title="Mostrar / ocultar senha">👁️</button>
+        </div>
       </div>
     </div>
 
-    <div class="field">
-      <label>3. Selecione o Arquivo PDF para Assinar (ex.: PDF salvo do seu Timbrado) *</label>
-      <input type="file" id="a1_pdf_file" accept=".pdf,application/pdf">
-    </div>
-
-    <div class="field" style="margin-top:6px;">
-      <label>4. Estilo &amp; Posição do Selo Visual na Última Página</label>
-      <select id="a1_stamp_style">
-        <option value="rodape_dir" ${(customBrand.a1StampStyle||'rodape_dir')==='rodape_dir'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Canto Inferior Direito (Padrão Timbrado)</option>
-        <option value="linha_dir" ${customBrand.a1StampStyle==='linha_dir'?'selected':''}>Linha Única Minimalista s/ Borda — Canto Inferior Direito</option>
-        <option value="rodape_esq" ${customBrand.a1StampStyle==='rodape_esq'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Canto Inferior Esquerdo</option>
-        <option value="acima_rodape" ${customBrand.a1StampStyle==='acima_rodape'?'selected':''}>Acima da Barra do Rodapé — Direita</option>
-        <option value="invisivel" ${customBrand.a1StampStyle==='invisivel'?'selected':''}>Sem Selo Visual (Apenas Assinatura Criptográfica Invisível PAdES)</option>
-      </select>
-    </div>
+    ${docSpec ? `
+      <div class="form-grid">
+        <div class="field">
+          <label>3. Layout da Folha A4 Gerada</label>
+          <select id="a1_doc_layout">
+            <option value="timbrado" ${curLayout==='timbrado'?'selected':''}>💼 Papel Timbrado do Consultório (Cabeçalho + Rodapé)</option>
+            <option value="limpo" ${curLayout==='limpo'?'selected':''}>🏥 Folha Limpa SUS (Sem Timbrado)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>4. Estilo do Selo Visual ICP-Brasil</label>
+          <select id="a1_stamp_style">
+            <option value="rodape_dir" ${(customBrand.a1StampStyle||'rodape_dir')==='rodape_dir'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Direita</option>
+            <option value="linha_dir" ${customBrand.a1StampStyle==='linha_dir'?'selected':''}>Linha Única Minimalista s/ Borda — Direita</option>
+            <option value="rodape_esq" ${customBrand.a1StampStyle==='rodape_esq'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Esquerda</option>
+            <option value="acima_rodape" ${customBrand.a1StampStyle==='acima_rodape'?'selected':''}>Acima da Barra do Rodapé — Direita</option>
+            <option value="invisivel" ${customBrand.a1StampStyle==='invisivel'?'selected':''}>Sem Selo Visual (Assinatura PAdES Invisível)</option>
+          </select>
+        </div>
+      </div>
+      <details style="margin:4px 0 8px;font-size:12.3px;">
+        <summary style="cursor:pointer;color:var(--muted);font-weight:700;">📎 Ou selecionar manualmente um arquivo PDF externo do aparelho...</summary>
+        <div class="field" style="margin-top:6px;">
+          <input type="file" id="a1_pdf_file" accept=".pdf,application/pdf">
+        </div>
+      </details>
+    ` : `
+      <div class="form-grid">
+        <div class="field">
+          <label>3. Arquivo PDF Externo p/ Assinar (opcional se quiser apenas salvar o A1 no aparelho)</label>
+          <input type="file" id="a1_pdf_file" accept=".pdf,application/pdf">
+        </div>
+        <div class="field">
+          <label>4. Estilo do Selo Visual ICP-Brasil</label>
+          <select id="a1_stamp_style">
+            <option value="rodape_dir" ${(customBrand.a1StampStyle||'rodape_dir')==='rodape_dir'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Direita</option>
+            <option value="linha_dir" ${customBrand.a1StampStyle==='linha_dir'?'selected':''}>Linha Única Minimalista s/ Borda — Direita</option>
+            <option value="rodape_esq" ${customBrand.a1StampStyle==='rodape_esq'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Esquerda</option>
+            <option value="acima_rodape" ${customBrand.a1StampStyle==='acima_rodape'?'selected':''}>Acima da Barra do Rodapé — Direita</option>
+            <option value="invisivel" ${customBrand.a1StampStyle==='invisivel'?'selected':''}>Sem Selo Visual (Assinatura PAdES Invisível)</option>
+          </select>
+        </div>
+      </div>
+    `}
 
     <div style="display:grid;gap:4px;margin:4px 0 10px;">
       <label class="chk-item" style="padding:4px 0;border:none;">
-        <input type="checkbox" id="a1_keep_session" checked>
-        <span>Manter certificado A1 carregado na memória apenas enquanto esta aba estiver aberta (apaga ao clicar em 🔒 Bloquear ou 🚪 Encerrar PC)</span>
+        <input type="checkbox" id="a1_remember_pin" ${(_a1Session.hasEncryptedPass || !hasCached) ? 'checked' : ''}>
+        <span><strong>🔑 Salvar certificado e senha cifrada pelo meu PIN neste aparelho pessoal</strong> (nas próximas vezes, o botão <code>✒️ Assinar PDF</code> baixa o PDF assinado em <b>1 único clique</b>! Desmarque em PC de hospital — o botão 🚪 Encerrar PC também apaga tudo).</span>
       </label>
     </div>
 
     <div id="a1_sign_log" style="margin-bottom:8px;"></div>
 
     <div class="btn-row">
-      <button class="btn-primary" data-action="a1-run-sign-pdf">✒️ Assinar PDF com Certificado A1 &amp; Baixar</button>
-      <button class="btn-outline btn-sm" data-action="a1-open-cfm-portal" title="Para receitas controladas/antimicrobianos impressas que precisam de QR Code verificável pela farmácia">🏥 Portal CFM (QR Code c/ A1)</button>
+      <button class="btn-primary" data-action="a1-run-sign-pdf">${docSpec ? '✒️ Gerar PDF A4, Assinar c/ A1 &amp; Baixar Agora' : '✒️ Assinar PDF Selecionado (ou Validar &amp; Salvar A1)'}</button>
+      ${!docSpec ? `<button class="btn-outline btn-sm" data-action="a1-save-cert-only">💾 Apenas Validar &amp; Salvar Certificado A1</button>` : ''}
+      <button class="btn-outline btn-sm" data-action="a1-open-cfm-portal" title="Para receitas controladas/antimicrobianos impressas que precisam de QR Code verificável pela farmácia">🏥 Portal CFM (QR Code)</button>
       <button class="btn-outline btn-sm" data-action="a1-open-iti-validator" title="Conferir um PDF assinado no Validador Oficial do Governo Federal">✓ Validador ITI Gov.br</button>
     </div>
   `);
+  if (hasCached && !_a1Session.password) {
+    setTimeout(() => document.getElementById('a1_pfx_pass')?.focus(), 50);
+  }
 }
 
-function openChosenPdfDigitalSigner(){
+async function triggerContextualPdfSigning(docSpec=null){
   const mode = customBrand.pdfSigner || 'a1_local';
-  if (mode === 'a1_local') {
-    openLocalA1SignerModal();
+  if (mode !== 'a1_local') {
+    if (docSpec) {
+      try {
+        toast('⏳ Gerando PDF A4 do documento para você arrastar no portal...');
+        const rawBytes = await buildNativeClinicalPdfBytes(docSpec);
+        const fName = buildStandardDocFilename(docSpec.title || 'DOCUMENTO', {
+          isFullChart: Boolean(docSpec.isFullChart),
+          lgpd: Boolean(docSpec.lgpd),
+          dateStr: docSpec.dateStr,
+          recordAt: docSpec.recordAt
+        }) + '.pdf';
+        downloadPdfBytesNow(rawBytes, fName);
+      } catch (e) {}
+    }
+    const map = {
+      iti: 'https://assinador.iti.br/',
+      vidaas: 'https://app.vidaas.com.br/',
+      birdid: 'https://portal.birdid.com.br/'
+    };
+    toast('✒️ PDF baixado! Arraste-o para o portal de assinatura.');
+    openDiscreetWindow(map[mode] || map.iti, 'mb_pdf_signer');
     return;
   }
-  const map = {
-    iti: 'https://assinador.iti.br/',
-    vidaas: 'https://app.vidaas.com.br/',
-    birdid: 'https://portal.birdid.com.br/'
-  };
-  toast('✒️ Selecione o PDF salvo do seu timbrado para assinar digitalmente!');
-  openDiscreetWindow(map[mode] || map.iti, 'mb_pdf_signer');
+
+  await restoreA1PasswordWithCurrentPin();
+  if (docSpec && _a1Session.pfxBytes && _a1Session.password) {
+    try {
+      toast('⏳ Gerando PDF A4 no timbrado e assinando com seu Certificado A1...');
+      const { outName } = await executeDirectDocSignAndDownload(
+        docSpec,
+        _a1Session.pfxBytes,
+        _a1Session.password,
+        customBrand.a1StampStyle || 'rodape_dir'
+      );
+      if (currentView === 'prontuario') render();
+      toast(`✅ Assinado em 1 clique: ${outName}`);
+      return;
+    } catch (err) {
+      toast('⚠️ Abrindo confirmação do A1: ' + (err.message || String(err)));
+    }
+  }
+  openLocalA1SignerModal(docSpec);
+}
+
+function openChosenPdfDigitalSigner(targetEl=null){
+  const autoSpec = resolveContextualDocForPdfSigning(targetEl);
+  triggerContextualPdfSigning(autoSpec);
 }
 
 // ===== INTEGRAÇÃO OFICIAL MEMED SINAPSE PRESCRIÇÃO (TELA INTEIRA + SETPACIENTE + ADDITEM + CALLBACKS) =====
@@ -5344,7 +5992,25 @@ function renderUnitHome(unitId){
   return html;
 }
 
+function injectA1ButtonsOnPrintRxCards(){
+  document.querySelectorAll('button[onclick^="doPrintRx("]').forEach(btn => {
+    if (btn.dataset.a1Injected === '1') return;
+    btn.dataset.a1Injected = '1';
+    const m = (btn.getAttribute('onclick') || '').match(/doPrintRx\((\d+)\)/);
+    if (!m) return;
+    const signBtn = document.createElement('button');
+    signBtn.type = 'button';
+    signBtn.className = btn.className.includes('btn-copy') ? 'btn-copy' : 'btn-outline btn-sm';
+    signBtn.dataset.action = 'sign-printbank-rx';
+    signBtn.dataset.pbid = m[1];
+    signBtn.title = 'Gerar PDF A4 no seu timbrado e assinar digitalmente com Certificado A1 em 1 clique';
+    signBtn.textContent = '✒️ PDF A1';
+    btn.insertAdjacentElement('afterend', signBtn);
+  });
+}
+
 function enhanceMobileTables(){
+  injectA1ButtonsOnPrintRxCards();
   document.querySelectorAll('table.med-tbl').forEach(tbl => {
     if (tbl.closest('.sheet-paper') || tbl.closest('.keep-table')) return;
     const ths = Array.from(tbl.querySelectorAll('thead th')).map(th => th.textContent.trim());
@@ -5420,6 +6086,7 @@ function renderMucTab(p){
           <button class="btn-outline btn-sm" data-action="muc-to-evo">📝 Inserir na Evolução</button>
           <button class="btn-outline btn-sm" data-action="muc-renew-all-rx">💊 Enviar p/ Aba Prescrição</button>
           <button class="btn-outline btn-sm" data-action="muc-print" data-mode="timbrado">🖨️ Receita A4 (Timbrado)</button>
+          <button class="btn-outline btn-sm" data-action="ext-sign-pdf" title="Gera o PDF A4 de Uso Contínuo no timbrado e assina com seu Certificado A1 em 1 clique">✒️ Assinar PDF (A1)</button>
           <button class="btn-outline btn-sm" data-action="muc-print" data-mode="limpo">📄 Receita A4 (SUS)</button>
           <button class="btn-outline btn-sm" data-action="muc-copy-all">📋 Copiar MUC</button>
         </div>` : ''}
@@ -5713,6 +6380,7 @@ function renderTimelineCardItems(list){
         <div class="tl-actions">
           <button class="btn-outline btn-sm" data-action="tl-open" data-tlid="${esc(t.id)}">👁️ Abrir / Editar</button>
           <button class="btn-primary btn-sm" data-action="tl-quick-print" data-tlid="${esc(t.id)}" data-mode="timbrado">🖨️ Timbrado A4</button>
+          <button class="btn-outline btn-sm" data-action="tl-quick-sign" data-tlid="${esc(t.id)}" title="Gera o PDF A4 deste registro (com cartões visuais se Devolutiva) e assina com Certificado A1 em 1 clique">✒️ PDF Assinado (A1)</button>
           <button class="btn-outline btn-sm" data-action="tl-quick-print" data-tlid="${esc(t.id)}" data-mode="limpo">📄 Limpo (SUS)</button>
           <button class="btn-outline btn-sm" data-action="tl-quick-copy" data-tlid="${esc(t.id)}">📋 Copiar</button>
         </div>
@@ -5827,7 +6495,7 @@ function openTimelineItemModal(tlId){
       <button class="btn-primary btn-sm" data-action="tlm-print" data-tlid="${esc(t.id)}" data-mode="timbrado">🖨️ ${isDevol ? 'Reimprimir Cartões Visuais (Timbrado A4)' : 'Imprimir no Timbrado A4'}</button>
       <button class="btn-outline btn-sm" data-action="tlm-print" data-tlid="${esc(t.id)}" data-mode="limpo">📄 ${isDevol ? 'Reimprimir Cartões Limpo (SUS)' : 'Imprimir Limpo (SUS)'}</button>
       <button class="btn-outline btn-sm" data-action="tlm-cfm" title="Copia o conteúdo e abre o Portal do CFM p/ assinar com QR Code">🔏 Portal CFM</button>
-      <button class="btn-outline btn-sm" data-action="ext-sign-pdf" title="Assinar PDF salvo no Gov.br/ITI, VIDaaS ou Bird ID">✒️ Assinar PDF</button>
+      <button class="btn-outline btn-sm" data-action="ext-sign-pdf" data-tlid="${esc(t.id)}" title="Gera o PDF A4 deste registro e assina digitalmente com Certificado A1 em 1 clique">✒️ Assinar PDF (A1)</button>
       <button class="btn-outline btn-sm" data-action="tlm-copy">📋 Copiar Texto</button>
       <button class="btn-outline btn-sm" data-action="tlm-wa">💬 WhatsApp</button>
       ${isDevol ? `<button class="btn-outline btn-sm" data-action="tlm-open-devol" data-tlid="${esc(t.id)}">📊 Abrir no Editor Visual de Devolutiva</button>` : ''}
@@ -5872,6 +6540,7 @@ function openNewQuickDocModal(){
     <div class="btn-row">
       <button class="btn-primary btn-sm" data-action="nqd-save-only">💾 Apenas Salvar no Histórico</button>
       <button class="btn-primary btn-sm" data-action="nqd-save-print" data-mode="timbrado">🖨️ Salvar &amp; Imprimir (Timbrado A4)</button>
+      <button class="btn-primary btn-sm" data-action="nqd-save-sign" title="Salva na Linha do Tempo e já baixa o PDF A4 assinado com Certificado A1">✒️ Salvar &amp; Assinar PDF (A1)</button>
       <button class="btn-outline btn-sm" data-action="nqd-save-print" data-mode="limpo">📄 Salvar &amp; Imprimir Limpo (SUS)</button>
     </div>
   `);
@@ -5903,6 +6572,7 @@ function renderExamesTab(p){
           <button class="btn-primary btn-sm" data-action="copy-fmt-ex">📋 Copiar p/ Prontuário</button>
           <button class="btn-outline btn-sm" data-action="save-fmt-ex">💾 Salvar na Ficha + Conduta</button>
           <button class="btn-outline btn-sm" data-action="send-devol-ex">📊 Abrir na Devolutiva Visual (Família)</button>
+          <button class="btn-outline btn-sm" data-action="ext-sign-pdf" title="Gera o PDF A4 deste relatório de exames no timbrado e assina com Certificado A1">✒️ Assinar PDF (A1)</button>
         </div>
       </div>
     </div>`;
@@ -6120,7 +6790,10 @@ function readPersonalizarTextInputs(showToastMsg=true){
   if (pc) {
     const cleanPin = pc.value.replace(/\D/g, '').slice(0, 4);
     if (cleanPin.length === 4) {
-      if (cleanPin !== customBrand.pinCode) customBrand.pinChangedOnce = true;
+      if (cleanPin !== customBrand.pinCode) {
+        customBrand.pinChangedOnce = true;
+        reencryptSavedA1PasswordForNewPin(cleanPin);
+      }
       customBrand.pinCode = cleanPin;
     } else if (pc.value.trim() !== '') {
       toast('⚠️ O PIN deve ter exatamente 4 números (mantido o anterior).');
@@ -6151,7 +6824,11 @@ function readPersonalizarTextInputs(showToastMsg=true){
   const mmId = document.getElementById('br_memed_id');
   if (mmId) customBrand.memedPrescriberId = mmId.value.trim();
   const psg = document.getElementById('br_pdf_signer');
-  if (psg) customBrand.pdfSigner = psg.value || 'iti';
+  if (psg) customBrand.pdfSigner = psg.value || 'a1_local';
+  const a1Lay = document.getElementById('br_a1_layout');
+  if (a1Lay) customBrand.a1DefaultLayout = a1Lay.value || 'timbrado';
+  const a1Stp = document.getElementById('br_a1_stamp_style');
+  if (a1Stp) customBrand.a1StampStyle = a1Stp.value || 'rodape_dir';
   customBrand.links = Object.assign(defaultBrand().links, customBrand.links || {});
   const mapIds = [
     ['br_lnk_pedbook', 'pedbook', 'https://pedbook.com.br'],
@@ -6373,19 +7050,85 @@ function renderPersonalizarView(){
       </div>
     </div>
 
-    <!-- 4. INTEGRAÇÕES EXTERNAS: CERTIFICADO A1 LOCAL, VIDaaS/BIRD ID, MEMED & LINKS CLÍNICOS -->
+    <!-- 4. INTEGRAÇÕES EXTERNAS: CERTIFICADO A1 LOCAL PERSISTENTE, VIDaaS/BIRD ID, MEMED & LINKS CLÍNICOS -->
     <div class="card">
-      <h3>⚡ 4. Assinatura Digital (Certificado A1 Local / VIDaaS / Bird ID), Memed &amp; Links da Barra 🔎</h3>
+      <h3>⚡ 4. Assinatura Digital 1-Clique (Certificado A1 Salvo no Aparelho / VIDaaS / Bird ID), Memed &amp; Links 🔎</h3>
+
+      <!-- PAINEL DIRETO DE SALVAMENTO PERSISTENTE DO CERTIFICADO A1 NO APARELHO -->
+      ${(() => {
+        loadSavedA1MetadataFromDevice();
+        const hasSavedA1 = Boolean(_a1Session && _a1Session.pfxBytes);
+        const a1Subj = hasSavedA1 ? formatCertSubjectForVisualStamp(_a1Session.cn || _a1Session.fileName) : null;
+        return `<div style="padding:12px;background:var(--zebra);border:1px solid var(--line);border-left:4px solid ${hasSavedA1 ? 'var(--green)' : 'var(--primary)'};border-radius:9px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+            <div>
+              <strong style="font-size:14px;color:var(--heading);">🔏 Certificado Digital A1 (.pfx / .p12) Salvo neste Aparelho</strong>
+              <div class="muted">${hasSavedA1
+                ? `✅ <b>${esc(a1Subj.name)}</b>${_a1Session.validTo ? ' • Válido até <b>' + esc(_a1Session.validTo) + '</b>' : ''} • Assinatura 1-Clique: <b>${_a1Session.hasEncryptedPass ? '🟢 Ativa (senha cifrada pelo PIN)' : '🟡 Pedir senha ao assinar'}</b>`
+                : 'Salve seu arquivo .pfx uma única vez abaixo para assinar qualquer Receita, Devolutiva, Atestado ou Pedido de Exame em 1 clique (sem reenviar arquivo!).'}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-outline btn-sm" data-action="open-a1-modal">📎 Assinar PDF Externo Avulso</button>
+              ${hasSavedA1 ? `<button class="btn-danger btn-sm" data-action="br-remove-a1-device">🗑️ Remover A1 deste Aparelho</button>` : ''}
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field" style="margin:0;">
+              <label>${hasSavedA1 ? 'Substituir Arquivo .pfx / .p12 (opcional)' : '1. Selecionar Arquivo .pfx / .p12 (e-CPF) *'}</label>
+              <input type="file" id="br_a1_pfx_file" accept=".pfx,.p12,application/x-pkcs12">
+            </div>
+            <div class="field" style="margin:0;">
+              <label>${hasSavedA1 ? 'Senha do Certificado A1 (p/ validar ou atualizar)' : '2. Senha do Certificado A1 *'}</label>
+              <div style="display:flex;gap:5px;align-items:center;">
+                <input type="password" id="br_a1_pfx_pass" value="${esc(_a1Session.password || '')}" placeholder="Senha do .pfx..." autocomplete="off" style="flex:1;">
+                <button type="button" class="btn-outline btn-sm" data-action="toggle-pass-vis" data-target="br_a1_pfx_pass" title="Mostrar / ocultar senha">👁️</button>
+              </div>
+            </div>
+            <div class="field" style="margin:0;justify-content:flex-end;">
+              <button class="btn-primary btn-sm" data-action="br-save-a1-cert" style="height:36px;">💾 Validar &amp; Salvar Certificado A1 no Aparelho</button>
+            </div>
+          </div>
+
+          <label class="chk-item" style="padding:6px 0 2px;border:none;">
+            <input type="checkbox" id="br_a1_rem_pass" ${(_a1Session.hasEncryptedPass || !hasSavedA1) ? 'checked' : ''}>
+            <span><strong>🔑 Lembrar senha cifrada pelo meu PIN neste aparelho pessoal</strong> (permite baixar o PDF A4 no timbrado já assinado em <b>1 único clique</b>; o botão <code>🚪 Encerrar PC</code> remove tudo em computador compartilhado)</span>
+          </label>
+          <div id="br_a1_save_log" style="margin-top:4px;"></div>
+        </div>`;
+      })()}
+
       <div class="form-grid-3">
         <div class="field">
-          <label>Método Preferido p/ Assinar PDF do Timbrado</label>
+          <label>Método Preferido no Botão "✒️ Assinar PDF"</label>
           <select id="br_pdf_signer">
-            <option value="a1_local" ${(customBrand.pdfSigner||'a1_local')==='a1_local'?'selected':''}>🔏 Certificado Local A1 (.pfx / .p12 — Direto no App)</option>
-            <option value="iti" ${customBrand.pdfSigner==='iti'?'selected':''}>Assinador Gov.br / ITI (Gratuito ICP-Brasil)</option>
-            <option value="vidaas" ${customBrand.pdfSigner==='vidaas'?'selected':''}>Portal Web VIDaaS (Valid — Nuvem A3)</option>
-            <option value="birdid" ${customBrand.pdfSigner==='birdid'?'selected':''}>Portal Web Bird ID (Soluti — Nuvem A3)</option>
+            <option value="a1_local" ${(customBrand.pdfSigner||'a1_local')==='a1_local'?'selected':''}>🔏 Certificado Local A1 (.pfx — 1 Clique no App)</option>
+            <option value="iti" ${customBrand.pdfSigner==='iti'?'selected':''}>Assinador Gov.br / ITI (Baixa PDF + Abre Portal)</option>
+            <option value="vidaas" ${customBrand.pdfSigner==='vidaas'?'selected':''}>Portal Web VIDaaS (Baixa PDF + Abre Portal)</option>
+            <option value="birdid" ${customBrand.pdfSigner==='birdid'?'selected':''}>Portal Web Bird ID (Baixa PDF + Abre Portal)</option>
           </select>
         </div>
+        <div class="field">
+          <label>Layout Padrão dos PDFs Assinados no App</label>
+          <select id="br_a1_layout">
+            <option value="timbrado" ${(customBrand.a1DefaultLayout||'timbrado')==='timbrado'?'selected':''}>💼 Sempre usar Papel Timbrado do Consultório</option>
+            <option value="auto_topo" ${customBrand.a1DefaultLayout==='auto_topo'?'selected':''}>🔄 Seguir botão do topo (🏥 SUS vs 💼 Consultório)</option>
+            <option value="limpo" ${customBrand.a1DefaultLayout==='limpo'?'selected':''}>🏥 Folha Limpa SUS (Sem Timbrado)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estilo do Selo Visual ICP-Brasil no Rodapé</label>
+          <select id="br_a1_stamp_style">
+            <option value="rodape_dir" ${(customBrand.a1StampStyle||'rodape_dir')==='rodape_dir'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Direita</option>
+            <option value="linha_dir" ${customBrand.a1StampStyle==='linha_dir'?'selected':''}>Linha Única Minimalista s/ Borda — Direita</option>
+            <option value="rodape_esq" ${customBrand.a1StampStyle==='rodape_esq'?'selected':''}>Faixa Compacta Abaixo do Rodapé — Esquerda</option>
+            <option value="acima_rodape" ${customBrand.a1StampStyle==='acima_rodape'?'selected':''}>Acima da Barra do Rodapé — Direita</option>
+            <option value="invisivel" ${customBrand.a1StampStyle==='invisivel'?'selected':''}>Sem Selo Visual (Assinatura PAdES Invisível)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-grid">
         <div class="field">
           <label>ID do Prescritor na Memed Sinapse (CRM+UF ou CPF)</label>
           <input type="text" id="br_memed_id" value="${esc(customBrand.memedPrescriberId||'')}" placeholder="Ex.: 295794SP">
@@ -6431,6 +7174,7 @@ function renderSyncTab(p){
       <label class="chk-item" style="padding:4px 0 10px;"><input type="checkbox" id="exp_lgpd"><span><strong>Modo LGPD:</strong> ocultar nome completo, responsável e registro ao exportar</span></label>
       <div class="btn-row">
         <button class="btn-primary btn-sm" data-action="exp-print-timb">🖨️ Imprimir no Timbrado A4</button>
+        <button class="btn-primary btn-sm" data-action="ext-sign-pdf" title="Gera o PDF A4 multipágina do prontuário completo e assina com seu Certificado A1">✒️ Baixar PDF Assinado (A1)</button>
         <button class="btn-outline btn-sm" data-action="exp-print">📄 Imprimir Limpo (SUS/PDF)</button>
         <button class="btn-outline btn-sm" data-action="exp-doc">📄 Baixar Word (.doc)</button>
         <button class="btn-outline btn-sm" data-action="exp-txt">📝 Baixar Texto (.txt)</button>
@@ -6933,14 +7677,48 @@ async function handleAction(action, target){
     toast('Rubrica visual removida.');
     return;
   }
+  if (action === 'br-save-a1-cert') {
+    readPersonalizarTextInputs(false);
+    const logEl = document.getElementById('br_a1_save_log');
+    const pfxFile = document.getElementById('br_a1_pfx_file')?.files?.[0];
+    const pass = document.getElementById('br_a1_pfx_pass')?.value || '';
+    const remPass = !!document.getElementById('br_a1_rem_pass')?.checked;
+    if (!pfxFile && !_a1Session.pfxBytes) {
+      toast('Selecione seu arquivo .pfx ou .p12 primeiro.');
+      return;
+    }
+    if (!pass) {
+      toast('Digite a senha do seu Certificado A1 para validar e salvar.');
+      return;
+    }
+    if (logEl) logEl.innerHTML = '<div class="alert blue" style="margin:4px 0 0;">⏳ Validando Certificado A1 localmente e salvando neste aparelho...</div>';
+    try {
+      const pfxBytes = pfxFile ? new Uint8Array(await pfxFile.arrayBuffer()) : _a1Session.pfxBytes;
+      const fName = pfxFile ? pfxFile.name : _a1Session.fileName;
+      const certInfo = await saveA1CertificateToDevice(pfxBytes, fName, pass, remPass);
+      render();
+      toast(`✅ Certificado A1 salvo no aparelho (${formatCertSubjectForVisualStamp(certInfo.cn).name})!`);
+    } catch (err) {
+      if (logEl) logEl.innerHTML = `<div class="alert red" style="margin:4px 0 0;">❌ ${esc(err.message || String(err))}</div>`;
+      toast('Erro no A1: ' + (err.message || String(err)));
+    }
+    return;
+  }
+  if (action === 'br-remove-a1-device') {
+    clearA1SessionCache();
+    render();
+    toast('🗑️ Certificado A1 removido deste aparelho.');
+    return;
+  }
   if (action === 'open-a1-modal') {
     readPersonalizarTextInputs(false);
-    openLocalA1SignerModal();
+    openLocalA1SignerModal(null);
     return;
   }
   if (action === 'a1-clear-cached') {
+    const keepDoc = _pendingA1DocSpec;
     clearA1SessionCache();
-    openLocalA1SignerModal();
+    openLocalA1SignerModal(keepDoc);
     return;
   }
   if (action === 'a1-open-cfm-portal') {
@@ -6951,15 +7729,37 @@ async function handleAction(action, target){
     openDiscreetWindow('https://validar.iti.gov.br/', 'mb_iti_val');
     return;
   }
+  if (action === 'a1-save-cert-only') {
+    const logEl = document.getElementById('a1_sign_log');
+    const pass = document.getElementById('a1_pfx_pass')?.value || '';
+    const pfxFile = document.getElementById('a1_pfx_file')?.files?.[0];
+    const remPass = !!document.getElementById('a1_remember_pin')?.checked;
+    if (!_a1Session.pfxBytes && !pfxFile) { toast('Selecione seu arquivo .pfx ou .p12.'); return; }
+    if (!pass) { toast('Digite a senha do Certificado A1.'); return; }
+    try {
+      const pfxBytes = pfxFile ? new Uint8Array(await pfxFile.arrayBuffer()) : _a1Session.pfxBytes;
+      const fName = pfxFile ? pfxFile.name : _a1Session.fileName;
+      const certInfo = await saveA1CertificateToDevice(pfxBytes, fName, pass, remPass);
+      if (logEl) logEl.innerHTML = `<div class="alert green" style="margin:0;">✅ <strong>Certificado A1 salvo neste aparelho!</strong><br>Titular: <b>${esc(formatCertSubjectForVisualStamp(certInfo.cn).name)}</b>. Agora basta clicar em <code>✒️ Assinar PDF</code> em qualquer documento!</div>`;
+      if (currentView === 'personalizar') render();
+      toast('✅ Certificado A1 validado e salvo no aparelho!');
+    } catch (err) {
+      if (logEl) logEl.innerHTML = `<div class="alert red" style="margin:0;">❌ ${esc(err.message || String(err))}</div>`;
+      toast('Erro: ' + (err.message || String(err)));
+    }
+    return;
+  }
   if (action === 'a1-run-sign-pdf') {
     const logEl = document.getElementById('a1_sign_log');
     const pass = document.getElementById('a1_pfx_pass')?.value || '';
     const pfxFile = document.getElementById('a1_pfx_file')?.files?.[0];
     const pdfFile = document.getElementById('a1_pdf_file')?.files?.[0];
     const stampStyle = document.getElementById('a1_stamp_style')?.value || 'rodape_dir';
+    const docLayout = document.getElementById('a1_doc_layout')?.value || '';
+    const remPass = !!document.getElementById('a1_remember_pin')?.checked;
     customBrand.a1StampStyle = stampStyle;
+    if (docLayout) customBrand.a1DefaultLayout = docLayout;
     saveBrand();
-    const keepSess = !!document.getElementById('a1_keep_session')?.checked;
 
     if (!_a1Session.pfxBytes && !pfxFile) {
       toast('Selecione seu arquivo de Certificado A1 (.pfx ou .p12).');
@@ -6969,41 +7769,38 @@ async function handleAction(action, target){
       toast('Digite a senha do seu Certificado A1.');
       return;
     }
-    if (!pdfFile) {
-      toast('Selecione o arquivo PDF que deseja assinar.');
-      return;
-    }
-    if (logEl) logEl.innerHTML = '<div class="alert blue" style="margin:0;">⏳ Lendo Certificado A1 localmente e assinando PDF no padrão PAdES ICP-Brasil...</div>';
 
     try {
       const pfxBytes = pfxFile ? new Uint8Array(await pfxFile.arrayBuffer()) : _a1Session.pfxBytes;
-      const pdfBytes = new Uint8Array(await pdfFile.arrayBuffer());
-      const { signedBytes, certInfo } = await signPdfBytesWithLocalA1(pdfBytes, pfxBytes, pass, stampStyle);
+      const fName = pfxFile ? pfxFile.name : _a1Session.fileName;
 
-      if (keepSess) {
-        _a1Session = {
-          pfxBytes,
-          fileName: pfxFile ? pfxFile.name : _a1Session.fileName,
-          cn: certInfo.cn,
-          validTo: certInfo.notAfter ? certInfo.notAfter.toLocaleDateString('pt-BR') : '',
-          password: pass
-        };
-      } else {
-        clearA1SessionCache();
+      if (!pdfFile && !_pendingA1DocSpec) {
+        const certInfo = await saveA1CertificateToDevice(pfxBytes, fName, pass, remPass);
+        if (logEl) logEl.innerHTML = `<div class="alert green" style="margin:0;">✅ <strong>Certificado A1 validado e salvo neste aparelho!</strong><br>Titular: <b>${esc(formatCertSubjectForVisualStamp(certInfo.cn).name)}</b>. Agora clique em <code>✒️ Assinar PDF</code> em qualquer Receita, Devolutiva ou Atestado para assinar em 1 clique!</div>`;
+        if (currentView === 'personalizar') render();
+        toast('✅ Certificado A1 salvo no aparelho!');
+        return;
       }
 
-      const outName = pdfFile.name.replace(/\.pdf$/i, '') + '_ASSINADO_A1.pdf';
-      const blob = new Blob([signedBytes], { type: 'application/pdf' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = outName;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+      if (logEl) logEl.innerHTML = '<div class="alert blue" style="margin:0;">⏳ Gerando/assinando PDF no padrão PAdES ICP-Brasil...</div>';
+      const certInfo = await saveA1CertificateToDevice(pfxBytes, fName, pass, remPass);
+
+      let outName = '';
+      if (pdfFile) {
+        const pdfBytes = new Uint8Array(await pdfFile.arrayBuffer());
+        const { signedBytes } = await signPdfBytesWithLocalA1(pdfBytes, pfxBytes, pass, stampStyle);
+        outName = pdfFile.name.replace(/\.pdf$/i, '') + '_ASSINADO_A1.pdf';
+        downloadPdfBytesNow(signedBytes, outName);
+      } else if (_pendingA1DocSpec) {
+        const specWithLayout = Object.assign({}, _pendingA1DocSpec, docLayout ? { forceLayout: docLayout } : {});
+        const res = await executeDirectDocSignAndDownload(specWithLayout, pfxBytes, pass, stampStyle);
+        outName = res.outName;
+      }
 
       if (logEl) {
-        logEl.innerHTML = `<div class="alert green" style="margin:0;">✅ <strong>PDF Assinado Digitalmente com Sucesso!</strong><br>Titular: <b>${esc(certInfo.cn)}</b> • Arquivo baixado: <code>${esc(outName)}</code>.</div>`;
+        logEl.innerHTML = `<div class="alert green" style="margin:0;">✅ <strong>PDF Assinado Digitalmente com Sucesso!</strong><br>Titular: <b>${esc(formatCertSubjectForVisualStamp(certInfo.cn).name)}</b> • Baixado: <code>${esc(outName)}</code>.</div>`;
       }
+      if (currentView === 'prontuario' || currentView === 'personalizar') render();
       toast('✅ PDF assinado com Certificado A1!');
     } catch (err) {
       if (logEl) logEl.innerHTML = `<div class="alert red" style="margin:0;">❌ ${esc(err.message || String(err))}</div>`;
@@ -7011,7 +7808,21 @@ async function handleAction(action, target){
     }
     return;
   }
-  if (action === 'ext-sign-pdf') { openChosenPdfDigitalSigner(); return; }
+  if (action === 'tl-quick-sign') {
+    const p = activePt(); if (!p) return;
+    const t = ensureTimelineIds(p).find(x => x && x.id === target.dataset.tlid);
+    if (!t) return;
+    await triggerContextualPdfSigning(buildTimelineDocSpecFromRecord(t));
+    return;
+  }
+  if (action === 'sign-printbank-rx') {
+    const it = PRINT_BANK[Number(target.dataset.pbid)];
+    if (!it) return;
+    if (activePt()) autoArchiveToTimeline(it.title || 'RECEITUÁRIO MÉDICO', it.text || '');
+    await triggerContextualPdfSigning({ title: it.title || 'RECEITUÁRIO MÉDICO', bodyText: it.text || '', dateStr: new Date().toLocaleDateString('pt-BR'), skipAutoLog: true });
+    return;
+  }
+  if (action === 'ext-sign-pdf') { openChosenPdfDigitalSigner(target); return; }
   if (action === 'ext-memed-web') {
     const p = activePt();
     const rxTxt = (p && Array.isArray(p.rx) && p.rx.length) ? p.rx.map((r, i) => `${i+1}) ${r.text}`).join('\n') : '';
@@ -7132,7 +7943,28 @@ async function handleAction(action, target){
   if (action === 'go-personalizar') { document.getElementById('unitDialog')?.close?.(); currentView = 'personalizar'; render(); return; }
   if (action === 'go-prontuario') { currentView = 'prontuario'; ptTab = 'evolucao'; render(); return; }
   if (action === 'go-sync') { currentView = 'prontuario'; ptTab = 'sync'; render(); return; }
-  if (action === 'br-save-all') { readPersonalizarTextInputs(true); render(); return; }
+  if (action === 'br-save-all') {
+    readPersonalizarTextInputs(false);
+    const pfxFile = document.getElementById('br_a1_pfx_file')?.files?.[0];
+    const pass = document.getElementById('br_a1_pfx_pass')?.value || '';
+    const remPass = !!document.getElementById('br_a1_rem_pass')?.checked;
+    if (pfxFile && pass) {
+      try {
+        const pfxBytes = new Uint8Array(await pfxFile.arrayBuffer());
+        await saveA1CertificateToDevice(pfxBytes, pfxFile.name, pass, remPass);
+        render();
+        toast('💾 Personalização e Certificado A1 salvos com sucesso!');
+        return;
+      } catch (err) {
+        render();
+        toast('⚠️ Personalização salva, mas erro no Certificado A1: ' + (err.message || String(err)));
+        return;
+      }
+    }
+    render();
+    toast('💾 Personalização salva!');
+    return;
+  }
   if (action === 'br-pick-theme') {
     readPersonalizarTextInputs(false);
     customBrand.theme = target.dataset.theme || 'azul';
@@ -7764,7 +8596,7 @@ async function handleAction(action, target){
   // Ações da Linha do Tempo (Abrir, Editar, Duplicar, Excluir e Reimprimir)
   if (action === 'tl-open') { openTimelineItemModal(target.dataset.tlid); return; }
   if (action === 'open-new-tl-doc') { openNewQuickDocModal(); return; }
-  if (action === 'nqd-save-only' || action === 'nqd-save-print') {
+  if (action === 'nqd-save-only' || action === 'nqd-save-print' || action === 'nqd-save-sign') {
     const p = activePt(); if (!p) return;
     const bucket = valS('nqd_bucket') || 'documentos';
     const title = valS('nqd_title') || 'DOCUMENTO MÉDICO';
@@ -7789,6 +8621,9 @@ async function handleAction(action, target){
     saveState(); closeModal(); render(); scheduleAutoSync();
     if (action === 'nqd-save-print') {
       reprintTimelineRecord(title, detail, target.dataset.mode === 'timbrado', new Date().toLocaleDateString('pt-BR'));
+    } else if (action === 'nqd-save-sign') {
+      const topRec = p.timeline && p.timeline[0];
+      await triggerContextualPdfSigning(buildTimelineDocSpecFromRecord(topRec, title, detail, new Date().toLocaleDateString('pt-BR')));
     } else {
       toast('Registro salvo na Linha do Tempo!');
     }
