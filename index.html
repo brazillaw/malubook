@@ -866,7 +866,10 @@ body.dark select option{background:#18181B;color:#F4F4F5;}
     <div class="pin-msg" id="pin-msg"></div>
     <div id="pinVaultWrap" style="display:none;margin-bottom:10px;text-align:left;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:8px;padding:7px 9px;">
       <label style="display:block;font-size:11px;font-weight:800;color:#334155;margin-bottom:3px;">🔐 Chave dos Prontuários (AES-256 • opcional p/ Modo Avulso)</label>
-      <input type="password" id="pinVaultPass" placeholder="Digite p/ destrancar fichas ou deixe vazio" autocomplete="off" style="width:100%;height:32px;padding:0 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;">
+      <div style="display:flex;gap:5px;align-items:center;">
+        <input type="password" id="pinVaultPass" placeholder="Digite p/ destrancar fichas ou deixe vazio" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1;height:32px;padding:0 8px;border:1px solid #CBD5E1;border-radius:6px;font-size:12.5px;color:#0F172A;background:#fff;">
+        <button type="button" data-pin-eye="pinVaultPass" title="Mostrar / ocultar chave" style="height:32px;padding:0 8px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;cursor:pointer;font-size:13px;">👁️</button>
+      </div>
     </div>
     <div class="pin-pad">
       <button class="pin-btn" data-pin="1">1</button>
@@ -1148,7 +1151,7 @@ try {
     const parsed = JSON.parse(saved);
     state = Object.assign(defaultState(), parsed);
     state.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
-    state.encryptedPatients = Array.isArray(parsed.encryptedPatients) ? parsed.encryptedPatients : [];
+    state.encryptedPatients = Array.isArray(parsed.encryptedPatients) ? parsed.encryptedPatients.filter(x => x && x.id !== '__mb_vault_meta__' && !x._vaultMetaRecord) : [];
     state.vaultMeta = Object.assign(defaultState().vaultMeta, parsed.vaultMeta || {});
     state.checklists = Object.assign(defaultState().checklists, parsed.checklists || {});
     state.sync = Object.assign(defaultState().sync, parsed.sync || {});
@@ -2916,27 +2919,70 @@ function generateStrongVaultPassphrase(){
   return out;
 }
 
+function normalizeMobilePassphrase(raw){
+  return String(raw || '')
+    .replace(/[\u00A0\u200B-\u200D\uFEFF]/g, ' ')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, '-')
+    .trim();
+}
+
+function buildPassphraseCandidates(raw){
+  const clean = normalizeMobilePassphrase(raw);
+  if (!clean) return [];
+  const out = [clean];
+  // Teclados de celular frequentemente colocam a 1ª letra maiúscula ao criar a senha e minúscula no campo password (ou vice-versa)
+  const c0 = clean.charAt(0);
+  const c0Low = c0.toLowerCase();
+  const c0Up = c0.toUpperCase();
+  if (c0Low !== c0Up) {
+    const flipped = (c0 === c0Up ? c0Low : c0Up) + clean.slice(1);
+    if (flipped !== clean) out.push(flipped);
+  }
+  return out;
+}
+
 let _vaultFlushPromise = Promise.resolve();
 async function encryptAllPatientsToVault(){
   if (!state.vaultMeta || !state.vaultMeta.enabled || _vaultLocked || !_vaultKey) return;
+  const activeSalt = state.vaultMeta.salt || '';
   const pts = Array.isArray(state.patients) ? state.patients : [];
+  const prevEncMap = {};
+  (state.encryptedPatients || []).forEach(e => { if (e && e.id) prevEncMap[e.id] = e; });
+
   const nextEnc = [];
   for (let i = 0; i < pts.length; i++) {
     const p = pts[i];
-    if (!p || !p.id) continue;
+    if (!p || !p.id || p.id === '__mb_vault_meta__' || p._vaultMetaRecord) continue;
     if (p._enc && p.iv && p.ct) {
       nextEnc.push(p);
       continue;
     }
+    const prevEnv = prevEncMap[p.id];
+    const missingSaltInOldEnv = Boolean(prevEnv && prevEnv.salt !== activeSalt);
+    if (missingSaltInOldEnv) {
+      // Garante que envelopes antigos sem .salt recebam timestamp atualizado p/ subir o salt p/ o Drive no próximo sync!
+      p.updatedAt = new Date().toISOString();
+      p.synced = false;
+    }
     const stamp = String(p.updatedAt || '');
     const cached = _encCache[p.id];
-    if (cached && cached.updatedAt === stamp && cached.env) {
+    if (!missingSaltInOldEnv && cached && cached.updatedAt === stamp && cached.env && cached.env.salt === activeSalt) {
       const envCopy = Object.assign({}, cached.env, { synced: Boolean(p.synced) });
       nextEnc.push(envCopy);
     } else {
       const encPair = await aesEncryptJson(_vaultKey, p);
-      const env = { id: p.id, updatedAt: p.updatedAt || new Date().toISOString(), synced: Boolean(p.synced), _enc: true, iv: encPair.iv, ct: encPair.ct };
-      _encCache[p.id] = { updatedAt: stamp, env };
+      const env = {
+        id: p.id,
+        updatedAt: p.updatedAt || new Date().toISOString(),
+        synced: Boolean(p.synced),
+        _enc: true,
+        salt: activeSalt,
+        iv: encPair.iv,
+        ct: encPair.ct
+      };
+      _encCache[p.id] = { updatedAt: String(env.updatedAt), env };
       nextEnc.push(env);
     }
   }
@@ -2961,15 +3007,39 @@ function saveState(){
 }
 
 async function enableVaultWithPassphrase(pass){
-  const clean = String(pass || '').trim();
+  const clean = normalizeMobilePassphrase(pass);
   if (clean.length < 8) { toast('⚠️ Escolha uma chave com pelo menos 8 caracteres (ideal 12 a 24).'); return false; }
+
+  // Se já existirem fichas cifradas puxadas do Drive neste aparelho (ex: celular), tenta reaproveitar o mesmo salt delas antes de criar outro!
+  const existingEnc = (state.encryptedPatients || []).filter(x => x && x._enc && x.iv && x.ct && x.id !== '__mb_vault_meta__');
+  if (existingEnc.length) {
+    const cloudSalt = (existingEnc.find(x => x.salt) || {}).salt || (state.vaultMeta && state.vaultMeta.salt) || '';
+    if (cloudSalt) {
+      for (const cand of buildPassphraseCandidates(clean)) {
+        try {
+          const testKey = await deriveVaultAesKey(cand, cloudSalt);
+          await aesDecryptJson(testKey, existingEnc[0].iv, existingEnc[0].ct);
+          const ver = await aesEncryptJson(testKey, { magic: 'MB_VAULT_OK_V9' });
+          state.vaultMeta = { enabled: true, salt: cloudSalt, verifierIv: ver.iv, verifierCt: ver.ct, updatedAt: new Date().toISOString() };
+          return await unlockEncryptedVault(cand, true);
+        } catch (e) {}
+      }
+    }
+  }
+
   const saltBytes = crypto.getRandomValues(new Uint8Array(16));
   const saltB64 = bytesToB64(saltBytes);
   const key = await deriveVaultAesKey(clean, saltB64);
   const ver = await aesEncryptJson(key, { magic: 'MB_VAULT_OK_V9' });
   _vaultKey = key;
   _vaultLocked = false;
-  state.vaultMeta = { enabled: true, salt: saltB64, verifierIv: ver.iv, verifierCt: ver.ct };
+  state.vaultMeta = {
+    enabled: true,
+    salt: saltB64,
+    verifierIv: ver.iv,
+    verifierCt: ver.ct,
+    updatedAt: new Date().toISOString()
+  };
   Object.keys(_encCache).forEach(k => delete _encCache[k]);
   await encryptAllPatientsToVault();
   updateBadges();
@@ -2979,45 +3049,164 @@ async function enableVaultWithPassphrase(pass){
 
 async function unlockEncryptedVault(pass, silent=false){
   if (!state.vaultMeta || !state.vaultMeta.enabled) return true;
-  const clean = String(pass || '').trim();
-  if (!clean) { if (!silent) toast('Digite sua Chave de Criptografia.'); return false; }
-  try {
-    const key = await deriveVaultAesKey(clean, state.vaultMeta.salt);
-    if (state.vaultMeta.verifierIv && state.vaultMeta.verifierCt) {
-      const check = await aesDecryptJson(key, state.vaultMeta.verifierIv, state.vaultMeta.verifierCt);
-      if (!check || check.magic !== 'MB_VAULT_OK_V9') throw new Error('Verificador inválido');
-    }
-    const encList = Array.isArray(state.encryptedPatients) ? state.encryptedPatients : [];
-    const decPts = [];
-    for (let i = 0; i < encList.length; i++) {
-      const item = encList[i];
-      if (!item) continue;
-      if (item._enc && item.iv && item.ct) {
-        const plain = await aesDecryptJson(key, item.iv, item.ct);
-        plain.synced = Boolean(item.synced);
-        decPts.push(plain);
-      } else if (item.name) {
-        decPts.push(item);
-      }
-    }
-    _vaultKey = key;
-    _vaultLocked = false;
-    state.patients = decPts;
-    await encryptAllPatientsToVault();
-    updateBadges();
-    updateSyncUI();
-    return true;
-  } catch (err) {
-    if (!silent) toast('❌ Chave de criptografia incorreta.');
+  const passCandidates = buildPassphraseCandidates(pass);
+  if (!passCandidates.length) { if (!silent) toast('Digite sua Chave de Criptografia.'); return false; }
+
+  const encList = (Array.isArray(state.encryptedPatients) ? state.encryptedPatients : [])
+    .filter(x => x && x.id !== '__mb_vault_meta__' && !x._vaultMetaRecord);
+  const encItems = encList.filter(x => x._enc && x.iv && x.ct);
+
+  // Reúne todos os salts conhecidos (local, nuvem e por envelope) para evitar conflito PC vs Celular!
+  const saltSet = [];
+  const pushSalt = s => { if (s && typeof s === 'string' && !saltSet.includes(s)) saltSet.push(s); };
+  pushSalt(state.vaultMeta.salt);
+  pushSalt(state.vaultMeta.cloudSalt);
+  pushSalt(state.vaultMeta.altSalt);
+  encItems.forEach(it => pushSalt(it.salt));
+
+  if (!saltSet.length) {
+    if (!silent) toast('⚠️ Metadados do cofre ausentes. Toque em "Sincronizar Cofre c/ Drive" primeiro.');
     return false;
   }
+
+  // Mapa cache (pass + '|' + salt) -> CryptoKey p/ não repetir PBKDF2 desnecessariamente
+  const keyCache = {};
+  const getKey = async (pw, slt) => {
+    const kId = pw + '|' + slt;
+    if (!keyCache[kId]) keyCache[kId] = await deriveVaultAesKey(pw, slt);
+    return keyCache[kId];
+  };
+
+  let winningPass = '';
+  let winningSalt = '';
+  let winningKey = null;
+
+  // 1º: Tenta validar pelas fichas reais (prioridade máxima quando PC e Celular tinham salts diferentes!)
+  if (encItems.length) {
+    outerEnv:
+    for (const pw of passCandidates) {
+      for (const slt of saltSet) {
+        try {
+          const k = await getKey(pw, slt);
+          await aesDecryptJson(k, encItems[0].iv, encItems[0].ct);
+          winningPass = pw;
+          winningSalt = slt;
+          winningKey = k;
+          break outerEnv;
+        } catch (e) {}
+      }
+    }
+  }
+
+  // 2º: Se não havia fichas cifradas (ou a 1ª ficha tinha outro salt), valida pelo verificador do vaultMeta / cloudMeta
+  if (!winningKey) {
+    const verTargets = [];
+    if (state.vaultMeta.salt && state.vaultMeta.verifierIv && state.vaultMeta.verifierCt) {
+      verTargets.push({ salt: state.vaultMeta.salt, iv: state.vaultMeta.verifierIv, ct: state.vaultMeta.verifierCt });
+    }
+    if (state.vaultMeta.cloudSalt && state.vaultMeta.cloudVerIv && state.vaultMeta.cloudVerCt) {
+      verTargets.push({ salt: state.vaultMeta.cloudSalt, iv: state.vaultMeta.cloudVerIv, ct: state.vaultMeta.cloudVerCt });
+    }
+    outerVer:
+    for (const pw of passCandidates) {
+      for (const vt of verTargets) {
+        try {
+          const k = await getKey(pw, vt.salt);
+          const check = await aesDecryptJson(k, vt.iv, vt.ct);
+          if (check && check.magic === 'MB_VAULT_OK_V9') {
+            winningPass = pw;
+            winningSalt = vt.salt;
+            winningKey = k;
+            break outerVer;
+          }
+        } catch (e) {}
+      }
+    }
+  }
+
+  if (!winningKey) {
+    if (!silent) {
+      const needCloudSalt = encItems.length > 0 && encItems.every(x => !x.salt);
+      toast(needCloudSalt
+        ? '❌ Chave/Salt divergente entre PC e Celular: sincronize 1x no PC atualizado e depois toque em "☁️ Puxar Cofre do Drive" aqui!'
+        : '❌ Chave de criptografia incorreta (use o botão 👁️ para conferir maiúsculas/símbolos).');
+    }
+    return false;
+  }
+
+  // Descriptografa cada ficha testando primeiro o salt próprio do envelope e depois os demais salts conhecidos
+  const decPts = [];
+  const undecryptableEnvs = [];
+  for (let i = 0; i < encList.length; i++) {
+    const item = encList[i];
+    if (!item) continue;
+    if (item._enc && item.iv && item.ct) {
+      const trySalts = [];
+      if (item.salt) trySalts.push(item.salt);
+      if (!trySalts.includes(winningSalt)) trySalts.push(winningSalt);
+      saltSet.forEach(s => { if (!trySalts.includes(s)) trySalts.push(s); });
+
+      let plain = null;
+      for (const slt of trySalts) {
+        try {
+          const k = await getKey(winningPass, slt);
+          plain = await aesDecryptJson(k, item.iv, item.ct);
+          break;
+        } catch (e) {}
+      }
+      if (plain) {
+        plain.synced = Boolean(item.synced);
+        decPts.push(plain);
+      } else {
+        undecryptableEnvs.push(item);
+      }
+    } else if (item.name) {
+      decPts.push(item);
+    }
+  }
+
+  // Se havia fichas na nuvem cifradas com o salt do outro aparelho e nenhuma abriu com o salt local antigo, avisa claramente
+  if (encItems.length > 0 && decPts.length === 0 && undecryptableEnvs.length > 0) {
+    if (!silent) {
+      toast('⚠️ As fichas vieram de outro aparelho com Salt diferente: sincronize 1x no Computador atualizado e toque em "☁️ Puxar Cofre do Drive" no celular!');
+    }
+    return false;
+  }
+
+  // Unifica o vaultMeta deste aparelho com o winningSalt vencedor
+  const newVer = await aesEncryptJson(winningKey, { magic: 'MB_VAULT_OK_V9' });
+  state.vaultMeta = {
+    enabled: true,
+    salt: winningSalt,
+    verifierIv: newVer.iv,
+    verifierCt: newVer.ct,
+    updatedAt: state.vaultMeta.updatedAt || new Date().toISOString()
+  };
+
+  _vaultKey = winningKey;
+  _vaultLocked = false;
+  state.patients = decPts;
+  Object.keys(_encCache).forEach(k => delete _encCache[k]);
+  await encryptAllPatientsToVault();
+  if (undecryptableEnvs.length) {
+    // Preserva eventuais envelopes antigos sem perda de dados
+    state.encryptedPatients = mergeEnvelopeListsByTimestamp(state.encryptedPatients, undecryptableEnvs, state.deletedIds);
+    saveState();
+  }
+  updateBadges();
+  updateSyncUI();
+  if (!silent && winningPass !== normalizeMobilePassphrase(pass)) {
+    toast('💡 Dica: o teclado do celular inverteu maiúscula/minúscula na 1ª letra, mas o cofre ajustou e destrancou!');
+  }
+  return true;
 }
 
 async function disableEncryptedVault(currentPass){
   const ok = await unlockEncryptedVault(currentPass, false);
   if (!ok) return false;
-  state.vaultMeta = { enabled: false, salt: '', verifierIv: '', verifierCt: '' };
+  state.vaultMeta = { enabled: false, salt: '', verifierIv: '', verifierCt: '', updatedAt: '' };
   state.encryptedPatients = [];
+  if (!state.deletedIds.includes('__mb_vault_meta__')) state.deletedIds.push('__mb_vault_meta__');
   _vaultKey = null;
   _vaultLocked = false;
   Object.keys(_encCache).forEach(k => delete _encCache[k]);
@@ -3028,9 +3217,11 @@ async function disableEncryptedVault(currentPass){
 function mergeEnvelopeListsByTimestamp(listA, listB, deletedIds){
   const delSet = new Set(Array.isArray(deletedIds) ? deletedIds : []);
   const map = {};
-  (listA || []).forEach(p => { if (p && p.id && !delSet.has(p.id)) map[p.id] = p; });
+  (listA || []).forEach(p => {
+    if (p && p.id && p.id !== '__mb_vault_meta__' && !p._vaultMetaRecord && !delSet.has(p.id)) map[p.id] = p;
+  });
   (listB || []).forEach(p => {
-    if (!p || !p.id || delSet.has(p.id)) return;
+    if (!p || !p.id || p.id === '__mb_vault_meta__' || p._vaultMetaRecord || delSet.has(p.id)) return;
     const cur = map[p.id];
     if (!cur) map[p.id] = p;
     else {
@@ -4172,7 +4363,7 @@ function mergePatientsLocal(remoteList){
   (state.patients || []).forEach(p => { if (p && p.id && !delSet.has(p.id)) map[p.id] = p; });
   let changed = false;
   remoteList.forEach(rp => {
-    if (!rp || !rp.id || delSet.has(rp.id)) return;
+    if (!rp || !rp.id || rp.id === '__mb_vault_meta__' || rp._vaultMetaRecord || delSet.has(rp.id)) return;
     const lp = map[rp.id];
     if (!lp) {
       rp.synced = true;
@@ -4292,7 +4483,20 @@ async function runDriveSync(mode='sync', silent=false){
     if (isE2ee && !_vaultLocked && _vaultKey) {
       await encryptAllPatientsToVault();
     }
-    const outgoingPatients = isE2ee ? (state.encryptedPatients || []) : (state.patients || []);
+    let outgoingPatients = isE2ee ? (state.encryptedPatients || []).slice() : (state.patients || []);
+    if (isE2ee && state.vaultMeta && state.vaultMeta.salt) {
+      // Remove __mb_vault_meta__ de deletedIds caso criptografia tenha sido reativada
+      state.deletedIds = (state.deletedIds || []).filter(id => id !== '__mb_vault_meta__');
+      outgoingPatients.push({
+        id: '__mb_vault_meta__',
+        _vaultMetaRecord: true,
+        updatedAt: state.vaultMeta.updatedAt || new Date().toISOString(),
+        synced: true,
+        salt: state.vaultMeta.salt,
+        verifierIv: state.vaultMeta.verifierIv || '',
+        verifierCt: state.vaultMeta.verifierCt || ''
+      });
+    }
     const syncToken = state.sync.syncToken || '';
 
     const payload = (mode === 'ping' || mode === 'pull')
@@ -4322,9 +4526,29 @@ async function runDriveSync(mode='sync', silent=false){
     if (!data.ok) throw new Error(data.erro || 'Erro retornado pelo Apps Script.');
 
     if (Array.isArray(data.patients)) {
-      const hasEncInCloud = data.patients.some(x => x && x._enc && x.iv && x.ct);
+      const cloudMetaRec = data.patients.find(x => x && (x.id === '__mb_vault_meta__' || x._vaultMetaRecord));
+      const cleanCloudPts = data.patients.filter(x => x && x.id !== '__mb_vault_meta__' && !x._vaultMetaRecord);
+      const firstEncWithSalt = cleanCloudPts.find(x => x && x._enc && x.salt);
+      const cloudSalt = (cloudMetaRec && cloudMetaRec.salt) || (firstEncWithSalt && firstEncWithSalt.salt) || '';
+      const hasEncInCloud = Boolean(cloudMetaRec && cloudMetaRec.salt) || cleanCloudPts.some(x => x && x._enc && x.iv && x.ct);
+
       if (isE2ee) {
-        state.encryptedPatients = mergeEnvelopeListsByTimestamp(state.encryptedPatients || [], data.patients, state.deletedIds);
+        if (cloudSalt && cloudSalt !== state.vaultMeta.salt) {
+          // Guarda o salt da nuvem como alternativo (ou adota imediatamente se o cofre local estava trancado!)
+          if (_vaultLocked) {
+            state.vaultMeta.altSalt = state.vaultMeta.salt;
+            state.vaultMeta.salt = cloudSalt;
+            if (cloudMetaRec && cloudMetaRec.verifierIv && cloudMetaRec.verifierCt) {
+              state.vaultMeta.verifierIv = cloudMetaRec.verifierIv;
+              state.vaultMeta.verifierCt = cloudMetaRec.verifierCt;
+            }
+          } else {
+            state.vaultMeta.cloudSalt = cloudSalt;
+            state.vaultMeta.cloudVerIv = (cloudMetaRec && cloudMetaRec.verifierIv) || '';
+            state.vaultMeta.cloudVerCt = (cloudMetaRec && cloudMetaRec.verifierCt) || '';
+          }
+        }
+        state.encryptedPatients = mergeEnvelopeListsByTimestamp(state.encryptedPatients || [], cleanCloudPts, state.deletedIds);
         if (!_vaultLocked && _vaultKey) {
           const decList = [];
           for (let i = 0; i < state.encryptedPatients.length; i++) {
@@ -4344,10 +4568,27 @@ async function runDriveSync(mode='sync', silent=false){
           await encryptAllPatientsToVault();
         }
       } else if (hasEncInCloud) {
-        state.encryptedPatients = mergeEnvelopeListsByTimestamp(state.encryptedPatients || [], data.patients, state.deletedIds);
-        toast('🔒 A pasta do Drive contém fichas criptografadas! Ative/digite a mesma Chave AES-256 na aba Exportar & Drive para abri-las.');
+        state.encryptedPatients = mergeEnvelopeListsByTimestamp(state.encryptedPatients || [], cleanCloudPts, state.deletedIds);
+        if (cloudSalt) {
+          // Adota automaticamente o cofre criptografado da nuvem no novo aparelho (celular / PC)!
+          state.vaultMeta = {
+            enabled: true,
+            salt: cloudSalt,
+            verifierIv: (cloudMetaRec && cloudMetaRec.verifierIv) || '',
+            verifierCt: (cloudMetaRec && cloudMetaRec.verifierCt) || '',
+            updatedAt: (cloudMetaRec && cloudMetaRec.updatedAt) || new Date().toISOString()
+          };
+          state.patients = [];
+          _vaultKey = null;
+          _vaultLocked = true;
+          const pvWrap = document.getElementById('pinVaultWrap');
+          if (pvWrap) pvWrap.style.display = 'block';
+          if (!silent) toast('🔐 Cofre criptografado sincronizado do Drive! Digite sua Chave para destrancar.');
+        } else {
+          toast('🔒 O Drive contém fichas criptografadas da versão anterior: sincronize 1x no Computador atualizado para enviar o Salt ao celular!');
+        }
       } else {
-        mergePatientsLocal(data.patients);
+        mergePatientsLocal(cleanCloudPts);
       }
     }
     if (mode === 'sync') {
@@ -5275,8 +5516,10 @@ function renderProntuario(){
       <h3>🔒 Cofre de Prontuários Trancado (Criptografia AES-256-GCM Ativa)</h3>
       <p class="muted" style="margin-bottom:10px;">Há <strong>${(state.encryptedPatients||[]).length} prontuário(s) criptografado(s)</strong> armazenados com segurança neste aparelho. Digite sua Chave de Criptografia abaixo para destrancá-los nesta sessão (as calculadoras do Modo Avulso continuam livres!).</p>
       <div class="research-row">
-        <input type="password" class="research-inp" id="prontVaultUnlockInp" placeholder="Digite sua Chave de Criptografia AES-256..." autocomplete="off">
+        <input type="password" class="research-inp" id="prontVaultUnlockInp" placeholder="Digite sua Chave de Criptografia AES-256..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button class="btn-outline btn-sm" data-action="toggle-pass-vis" data-target="prontVaultUnlockInp" title="Mostrar / ocultar chave">👁️</button>
         <button class="btn-primary" data-action="vault-unlock-now">🔓 Destrancar Prontuários</button>
+        ${hasDriveConfigured() ? `<button class="btn-outline btn-sm" data-action="pull-drive-now" title="Atualiza o Salt e os envelopes criptografados vindos do Google Drive">☁️ Puxar Cofre do Drive</button>` : ''}
       </div>
     </div>`;
   }
@@ -6214,8 +6457,8 @@ function renderSyncTab(p){
         </div>
         <div class="form-grid">
           <div class="field">
-            <label>Criar Chave de Criptografia (mín. 8 caracteres — guarde no seu Gerenciador de Senhas!)</label>
-            <input type="text" id="vlt_new_pass" placeholder="Ex.: frase-forte-pessoal ou clique em Gerar Chave..." autocomplete="off">
+            <label>Criar Chave de Criptografia (mín. 8 caracteres — se já ativou em outro aparelho, clique antes em "⬇️ Puxar Fichas do Drive"!)</label>
+            <input type="text" id="vlt_new_pass" placeholder="Ex.: frase-forte-pessoal ou clique em Gerar Chave..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
           </div>
           <div class="field" style="justify-content:flex-end;">
             <div class="btn-row" style="margin:0;">
@@ -6226,11 +6469,13 @@ function renderSyncTab(p){
         </div>
       ` : (_vaultLocked ? `
         <div class="alert amber" style="margin-top:0;">
-          <strong>🔒 Cofre AES-256 Trancado nesta sessão:</strong> Há <strong>${encCount} prontuário(s) cifrado(s)</strong> protegidos. Digite sua chave abaixo para destrancar.
+          <strong>🔒 Cofre AES-256 Trancado nesta sessão:</strong> Há <strong>${encCount} prontuário(s) cifrado(s)</strong> protegidos. Digite sua chave abaixo para destrancar (se ativou a chave no Computador, toque uma vez em <b>☁️ Puxar Cofre do Drive</b> para alinhar o Salt entre os aparelhos).
         </div>
         <div class="research-row">
-          <input type="password" class="research-inp" id="vlt_unlock_pass" placeholder="Digite sua Chave de Criptografia AES-256..." autocomplete="off">
+          <input type="password" class="research-inp" id="vlt_unlock_pass" placeholder="Digite sua Chave de Criptografia AES-256..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <button class="btn-outline btn-sm" data-action="toggle-pass-vis" data-target="vlt_unlock_pass" title="Mostrar / ocultar chave">👁️</button>
           <button class="btn-primary btn-sm" data-action="vault-unlock-sync">🔓 Destrancar Cofre</button>
+          ${hasDriveConfigured() ? `<button class="btn-outline btn-sm" data-action="pull-drive-now">☁️ Puxar Cofre do Drive</button>` : ''}
         </div>
       ` : `
         <div class="alert green" style="margin-top:0;">
@@ -6239,8 +6484,8 @@ function renderSyncTab(p){
         <details style="margin-top:6px;">
           <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:var(--primary);">🔑 Trocar Chave ou Desativar Criptografia</summary>
           <div class="form-grid" style="margin-top:8px;">
-            <div class="field"><label>Nova Chave (para trocar)</label><input type="text" id="vlt_change_pass" placeholder="Nova chave forte..." autocomplete="off"></div>
-            <div class="field"><label>Chave Atual (para confirmar desativação)</label><input type="password" id="vlt_disable_pass" placeholder="Chave atual..." autocomplete="off"></div>
+            <div class="field"><label>Nova Chave (para trocar)</label><input type="text" id="vlt_change_pass" placeholder="Nova chave forte..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+            <div class="field"><label>Chave Atual (para confirmar desativação)</label><input type="password" id="vlt_disable_pass" placeholder="Chave atual..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
           </div>
           <div class="btn-row">
             <button class="btn-primary btn-sm" data-action="vault-change-key">🔑 Atualizar para Nova Chave</button>
@@ -6261,7 +6506,7 @@ function renderSyncTab(p){
       <div class="form-grid-3">
         <div class="field"><label>Link / ID da Pasta do Google Drive</label><input id="sy_folder" value="${esc(state.sync.folderId)}"></div>
         <div class="field"><label>URL Web App (Google Apps Script /exec)</label><input id="sy_url" value="${esc(state.sync.scriptUrl)}"></div>
-        <div class="field"><label>Token de Segurança (SYNC_TOKEN do Script)</label><input type="password" id="sy_token" value="${esc(state.sync.syncToken||'')}" placeholder="Mesmo SYNC_TOKEN do .gs"></div>
+        <div class="field"><label>Token de Segurança (SYNC_TOKEN do Script)</label><input type="password" id="sy_token" value="${esc(state.sync.syncToken||'')}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mesmo SYNC_TOKEN do .gs"></div>
       </div>
       <div class="field"><label>API Key Gemini Local (Opcional — se vazio, usa automaticamente a chave segura da função Netlify!)</label>
         <input type="password" id="sy_key" value="${esc(state.sync.apiKey)}" placeholder="Deixe vazio para usar GEMINI_API_KEY do Netlify">
@@ -6643,6 +6888,11 @@ async function handleAction(action, target){
   if (action === 'res-copy-ia') { if (window._lastResIaText) copyText(window._lastResIaText, 'Resposta copiada!'); return; }
   if (action === 'res-close-ia') { const o = document.getElementById('resIaOut'); if (o) o.style.display = 'none'; return; }
 
+  if (action === 'toggle-pass-vis') {
+    const inp = document.getElementById(target.dataset.target);
+    if (inp) inp.type = (inp.type === 'password') ? 'text' : 'password';
+    return;
+  }
   if (action === 'vault-gen-pass') {
     const pass = generateStrongVaultPassphrase();
     const inp = document.getElementById('vlt_new_pass');
@@ -7792,6 +8042,12 @@ function downloadFile(filename, content, mime='text/plain;charset=utf-8'){
 
 // ===== DELEGAÇÃO GLOBAL DE EVENTOS =====
 document.addEventListener('click', (e) => {
+  const pinEye = e.target.closest('[data-pin-eye]');
+  if (pinEye) {
+    const inp = document.getElementById(pinEye.dataset.pinEye);
+    if (inp) { inp.type = (inp.type === 'password') ? 'text' : 'password'; }
+    return;
+  }
   const pinBtn = e.target.closest('[data-pin]');
   if (pinBtn) { pinKey(pinBtn.dataset.pin); return; }
   const pinAct = e.target.closest('[data-pin-act]');
